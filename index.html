@@ -30,6 +30,8 @@ button{cursor:pointer}
 .logo{font-weight:900;font-size:20px;color:var(--pink);letter-spacing:.02em}
 .hud{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute)}
 .hud span,.logo{white-space:nowrap}
+.snd{min-height:34px;padding:0 10px;font-size:13px;border-radius:999px;margin-left:auto;white-space:nowrap;flex:none}
+@media(max-width:620px){.top:has(#hud:not(.hide)) .snd .t{display:none}.top:has(#hud:not(.hide)) .snd{padding:0 8px}}
 @media(max-width:520px){.meter{width:54px}.logo{font-size:16px}.hud{gap:6px;font-size:13px}}
 .meter{width:120px;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
 .meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9ab6,var(--pink));transition:width .5s}
@@ -65,7 +67,7 @@ h2{font-size:20px;margin:18px 0 8px}
 <div class="wrap">
   <div class="top">
     <div class="logo">心動物語</div>
-    <div class="hud hide" id="hud"><span id="hCh">序章</span><span>好感度 <b id="hScore">0</b>／100</span><div class="meter"><i id="hBar"></i></div></div>
+    <div class="hud hide" id="hud"><span id="hCh">序章</span><span>好感度 <b id="hScore">0</b>／100</span><div class="meter"><i id="hBar"></i></div></div><button class="ghost snd" id="sndBtn" type="button"></button>
   </div>
 
   <section class="panel" id="title">
@@ -231,6 +233,115 @@ h2{font-size:20px;margin:18px 0 8px}
 
 <script>
 {
+/* ===== 音樂與音效（Web Audio 即時合成，不需音檔） ===== */
+const SND=(()=>{
+  let ctx=null,master,bgmBus,sfxBus,mode=0,cur=null,timer=null,step=0,nextT=0,noiseBuf=null;
+  try{mode=+(localStorage.getItem('xd-snd')||0)||0}catch(e){}
+  const MODES=['🔊 音樂＋音效','🔉 只有音效','🔇 靜音'];
+  const hz=m=>440*Math.pow(2,(m-69)/12);
+  function init(){
+    if(ctx)return ctx.state==='suspended'&&ctx.resume();
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    ctx=new AC();
+    const comp=ctx.createDynamicsCompressor();comp.connect(ctx.destination);
+    master=ctx.createGain();master.gain.value=.9;master.connect(comp);
+    bgmBus=ctx.createGain();bgmBus.connect(master);
+    sfxBus=ctx.createGain();sfxBus.connect(master);
+    noiseBuf=ctx.createBuffer(1,ctx.sampleRate*.3,ctx.sampleRate);
+    const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    apply();
+  }
+  function apply(){if(!ctx)return;bgmBus.gain.value=mode===0?.55:0;sfxBus.gain.value=mode<2?.8:0}
+  function tone(bus,f,t,dur,type,vol,opt={}){
+    const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
+    if(opt.to)o.frequency.exponentialRampToValueAtTime(opt.to,t+dur);
+    if(opt.det)o.detune.value=opt.det;
+    const a=opt.a||.01;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+a);
+    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+    let out=g;if(opt.lp){const f2=ctx.createBiquadFilter();f2.type='lowpass';f2.frequency.value=opt.lp;g.connect(f2);out=f2}
+    o.connect(g);out.connect(bus);o.start(t);o.stop(t+dur+.05);
+  }
+  function noise(bus,t,dur,vol,hp){
+    const s=ctx.createBufferSource(),g=ctx.createGain(),f=ctx.createBiquadFilter();s.buffer=noiseBuf;f.type='highpass';f.frequency.value=hp||7000;
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(bus);s.start(t);s.stop(t+dur+.02);
+  }
+  const kick=(t,v=.5)=>tone(bgmBus,150,t,.22,'sine',v,{to:45});
+
+  /* 和弦：[根音 MIDI, 'M'大三 / 'm'小三] */
+  const tri=(r,q)=>[r,r+(q==='m'?3:4),r+7];
+  const MOODS={
+    daily:  {bpm:104,ch:[[60,'M'],[55,'M'],[57,'m'],[53,'M']],arp:'triangle',av:.07,bass:'triangle',bv:.13,bpat:[1,0,0,0,1,0,1,0],mel:'sine',mv:.06,mp:.45,kick:[0,4],hat:.015,ap:[0,1,2,1,0,1,2,1]},
+    action: {bpm:144,ch:[[57,'m'],[53,'M'],[55,'M'],[52,'M']],arp:'square',av:.035,bass:'sawtooth',bv:.07,bpat:[1,1,1,1,1,1,1,1],blp:700,mel:'square',mv:.03,mp:.35,kick:[0,2,4,6],hat:.03,ap:[0,2,1,2,0,2,1,2]},
+    rain:   {bpm:76, ch:[[57,'m'],[52,'m'],[53,'M'],[48,'M']],arp:'sine',av:.08,bass:'sine',bv:.12,bpat:[1,0,0,0,0,0,0,0],mel:'triangle',mv:.05,mp:.25,kick:[],hat:0,ap:[0,1,2,3,2,1,2,1],rain:1},
+    rival:  {bpm:128,ch:[[62,'m'],[58,'M'],[57,'M'],[62,'m']],arp:'sawtooth',av:.03,alp:1800,bass:'sawtooth',bv:.08,bpat:[1,0,1,1,1,0,1,1],blp:600,mel:'square',mv:.025,mp:.3,kick:[0,3,4,7],hat:.025,ap:[0,0,2,0,1,0,2,1]},
+    crisis: {bpm:62, ch:[[48,'m'],[44,'M'],[48,'m'],[43,'M']],arp:'sine',av:.05,bass:'sine',bv:.16,bpat:[1,0,0,0,0,0,0,0],mel:'sine',mv:.045,mp:.15,kick:[0,1],kv:.6,hat:0,ap:[0,-1,-1,2,-1,-1,1,-1],drone:1},
+    climax: {bpm:120,ch:[[57,'m'],[53,'M'],[48,'M'],[55,'M']],arp:'square',av:.03,bass:'sawtooth',bv:.075,bpat:[1,1,1,1,1,1,1,1],blp:900,mel:'triangle',mv:.075,mp:.6,kick:[0,2,4,6],hat:.03,ap:[0,1,2,1,0,1,2,1],pad:1},
+    romance:{bpm:84, ch:[[53,'M'],[60,'M'],[62,'m'],[58,'M']],arp:'sine',av:.08,bass:'triangle',bv:.11,bpat:[1,0,0,0,1,0,0,0],mel:'sine',mv:.07,mp:.5,kick:[],hat:0,ap:[0,1,2,3,2,1,2,1],bell:1,pad:1},
+    warm:   {bpm:92, ch:[[60,'M'],[52,'m'],[53,'M'],[55,'M']],arp:'triangle',av:.07,bass:'triangle',bv:.12,bpat:[1,0,0,1,1,0,0,0],mel:'sine',mv:.055,mp:.4,kick:[0],hat:.012,ap:[0,1,2,1,0,1,2,1]},
+    sad:    {bpm:68, ch:[[57,'m'],[53,'M'],[48,'M'],[52,'M']],arp:'sine',av:.07,bass:'sine',bv:.12,bpat:[1,0,0,0,0,0,0,0],mel:'triangle',mv:.05,mp:.3,kick:[],hat:0,ap:[0,1,2,1,2,1,0,-1],pad:1}
+  };
+  /* 旋律：每種氣氛用固定種子產生，8 小節循環一次，聽起來像同一首曲子 */
+  const melCache={};
+  function melody(name,m){
+    if(melCache[name])return melCache[name];
+    let seed=[...name].reduce((a,c)=>a*31+c.charCodeAt(0),7)>>>0;
+    const rnd=()=>((seed=(seed*1103515245+12345)>>>0)/4294967296);
+    const bars=[];
+    for(let b=0;b<8;b++){const c=tri(...m.ch[b%4]);const row=[];
+      for(let s=0;s<8;s++){row.push(rnd()<m.mp*(s%2?0.6:1.3)?c[Math.floor(rnd()*3)]+12+(rnd()<.2?12:0):null)}
+      if(b%4===3)row[6]=row[7]=null;bars.push(row)}
+    return melCache[name]=bars;
+  }
+  function schedule(){
+    if(!ctx||!cur)return;
+    const m=MOODS[cur],e=60/m.bpm/2; /* 八分音符 */
+    while(nextT<ctx.currentTime+.25){
+      const t=nextT,s=step%8,bar=Math.floor(step/8),[r,q]=m.ch[bar%4],c=tri(r,q);
+      if(m.bpat[s])tone(bgmBus,hz(r-24),t,e*(m.bpat[(s+1)%8]?0.9:1.8),m.bass,m.bv,{lp:m.blp});
+      const ai=m.ap[s];if(ai>=0){const n=ai===3?c[0]+12:c[ai];tone(bgmBus,hz(n),t,e*1.6,m.arp,m.av,{lp:m.alp})}
+      const mn=melody(cur,m)[bar%8][s];if(mn)tone(bgmBus,hz(mn),t,e*(m.bell?3:1.8),m.mel,m.mv,{a:.02});
+      if(m.bell&&mn)tone(bgmBus,hz(mn+12),t,e*3,'sine',m.mv*.35);
+      if(s===0&&m.pad)c.forEach(n=>tone(bgmBus,hz(n),t,e*8,'triangle',.022,{a:.4,det:6}));
+      if(s===0&&m.drone)tone(bgmBus,hz(r-12),t,e*8.5,'sawtooth',.03,{a:.8,lp:300});
+      if(m.kick.includes(s))kick(t,m.kv||.45);
+      if(m.hat&&s%2===1)noise(bgmBus,t,.05,m.hat);
+      if(m.rain&&Math.random()<.7)noise(bgmBus,t+Math.random()*e,.08,.008,3000);
+      nextT+=e;step++;
+    }
+  }
+  function bgm(name){
+    if(name===cur)return;cur=name;
+    if(!ctx)return;
+    if(!name){clearInterval(timer);timer=null;return}
+    step=0;nextT=ctx.currentTime+.15;
+    /* 換曲時先把背景音樂淡出再淡入 */
+    bgmBus.gain.cancelScheduledValues(ctx.currentTime);bgmBus.gain.setValueAtTime(0,ctx.currentTime);
+    bgmBus.gain.linearRampToValueAtTime(mode===0?.55:0,ctx.currentTime+1.2);
+    if(!timer)timer=setInterval(schedule,80);
+  }
+  const FX={
+    ok(t){tone(sfxBus,hz(84),t,.12,'sine',.25);tone(sfxBus,hz(91),t+.09,.3,'sine',.25)},
+    near(t){tone(sfxBus,hz(79),t,.25,'triangle',.2)},
+    ng(t){tone(sfxBus,hz(52),t,.28,'square',.08,{to:hz(46),lp:900})},
+    combo(t){[72,76,79,84,88].forEach((n,i)=>tone(sfxBus,hz(n),t+i*.06,.25,'triangle',.16))},
+    tick(t){tone(sfxBus,1400,t,.05,'square',.04,{lp:3000})},
+    like(t){tone(sfxBus,hz(88),t,.4,'sine',.15);tone(sfxBus,hz(93),t+.12,.5,'sine',.15)},
+    dislike(t){tone(sfxBus,hz(64),t,.25,'triangle',.12,{to:hz(58)})},
+    rival(t){tone(sfxBus,hz(33),t,.6,'sawtooth',.16,{lp:500});tone(sfxBus,hz(45),t,.35,'sawtooth',.07,{lp:1500});tone(sfxBus,hz(46),t,.35,'sawtooth',.07,{lp:1500});noise(sfxBus,t,.25,.08,1500)},
+    win(t){[67,72,76,79].forEach((n,i)=>tone(sfxBus,hz(n),t+i*.11,i===3?.7:.2,'square',.07,{lp:2500}));tone(sfxBus,hz(84),t+.33,.8,'triangle',.12)},
+    lose(t){[67,63,60,55].forEach((n,i)=>tone(sfxBus,hz(n),t+i*.16,.3,'triangle',.13))},
+    fanfare(t){[60,64,67,72,76,79,84].forEach((n,i)=>tone(sfxBus,hz(n),t+i*.08,.6,'triangle',.11));[72,76,79].forEach(n=>tone(sfxBus,hz(n),t+.6,1.6,'sine',.08,{a:.05}))},
+    shock(t){noise(sfxBus,t,.5,.15,400);tone(sfxBus,hz(30),t,.7,'sine',.35,{to:20})}
+  };
+  function sfx(k){if(!ctx||mode===2||!FX[k])return;FX[k](ctx.currentTime+.01)}
+  function setMode(m){mode=m;try{localStorage.setItem('xd-snd',m)}catch(e){}apply();label()}
+  function label(){const b=document.getElementById('sndBtn');if(b){const [ic,...tx]=MODES[mode].split(' ');b.innerHTML=ic+'<span class="t"> '+tx.join(' ')+'</span>';b.setAttribute('aria-label','聲音設定：'+MODES[mode])}}
+  document.addEventListener('visibilitychange',()=>{if(!ctx)return;document.hidden?ctx.suspend():ctx.resume()});
+  return {init,bgm,sfx,label,cycle(){init();setMode((mode+1)%3);if(mode<2)sfx('tick')},get mood(){return cur}};
+})();
+/* 依章節決定背景音樂 */
+const MOOD={c1:'daily',c2a:'daily',c2b:'action',c3a:'rain',c3b:'action',c4a:'rival',c4b:'rival',c5:'crisis',c6:'climax'};
+
 /* ===== 題庫：[課次, 類型(w單字/d衍生字/p片語), 題幹, [正解,干擾×3], 中文, 整句中譯] ===== */
 const BANK=[
 ['L7','w','Winning first prize in the dance contest was a great ____ for our small club after a year of hard work.',['triumph','faith','potential','concert'],'勝利；成就','經過一年的努力，贏得舞蹈比賽首獎對我們的小社團來說是一大成就。'],
@@ -783,6 +894,7 @@ function buildQs(lessons,spell){
 
 /* ===== 開始 ===== */
 function start(){
+  SND.init();
   const name=$('#pname').value.trim();
   const lessons=['L7','L8','L9','R3','M8','M9'];
   if(!name){$('#err').textContent='請先輸入你的名字。';$('#pname').focus();return}
@@ -815,6 +927,8 @@ function next(){
   const [who,txt,emo]=queue.shift();
   if(who==='#bg'){$('#bg').className='bg '+txt;$('#fx').className='fx';next();return}
   if(who==='#prop'){showProp(txt);next();return}
+  if(who===RIVAL&&next.last!==RIVAL){SND.sfx('rival');if(['daily','rain','action'].includes(SND.mood))SND.bgm('rival')}
+  next.last=who;
   const isN=!!NIMG[who];
   if(emo&&!isN)S.emo=emo;
   const nm=who==='C'?S.c.name:who==='P'?S.p:who===RIVAL?S.rv.name:who;
@@ -827,11 +941,11 @@ document.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!$('#
 function ask(q,opts,cb){
   $('#spk').textContent='';$('#txt').textContent=fill(q);$('#tap').classList.add('hide');
   $('#choices').innerHTML=opts.map((o,i)=>`<button data-i="${i}">${esc(fill(o[0]))}</button>`).join('');
-  $('#choices').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#choices').onclick=null;cb(+b.dataset.i)};
+  $('#choices').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#choices').onclick=null;SND.sfx('tick');cb(+b.dataset.i)};
 }
 function react(k,i){
   if(k<0)return [];
-  const like=S.c.likes[k]===i;S.emo=like?'h':'a';add(like?2:-2,'story');pop(like?'+2 ♥':'−2',!like);
+  const like=S.c.likes[k]===i;S.emo=like?'h':'a';add(like?2:-2,'story');SND.sfx(like?'like':'dislike');pop(like?'+2 ♥':'−2',!like);
   return like?[['','{n}的眼睛亮了起來，好像很開心。（好感度 +2）']]:[['','{n}的表情有點微妙……好像不太喜歡。（好感度 −2）']];
 }
 
@@ -840,12 +954,12 @@ function saveGame(){try{localStorage.setItem(SAVE,JSON.stringify({...S,c:S.c.id,
 function clearSave(){try{localStorage.removeItem(SAVE)}catch(e){}}
 function readSave(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');if(!d||!d.qs||!CH[d.chap])return null;const c=CAST.find(x=>x.id===d.c);if(!c)return null;return {...d,c,rv:RIVALS[d.pg]}}catch(e){return null}}
 function showResume(){const d=readSave(),b=$('#resume');if(!b)return;if(!d){b.classList.add('hide');return}b.classList.remove('hide');b.textContent=`繼續上次進度：${d.p}・攻略${d.c.name}・第 ${Math.min(d.qi+1,NQ)}／${NQ} 題`}
-function resume(){const d=readSave();if(!d)return;S=d;S.cg=false;$('#title').classList.add('hide');$('#end').classList.add('hide');$('#play').classList.remove('hide');$('#hud').classList.remove('hide');$('#bg').style.background='';updHud();goChap(S.chap,true)}
+function resume(){SND.init();const d=readSave();if(!d)return;S=d;S.cg=false;$('#title').classList.add('hide');$('#end').classList.add('hide');$('#play').classList.remove('hide');$('#hud').classList.remove('hide');$('#bg').style.background='';updHud();goChap(S.chap,true)}
 function goChap(id,resumed){
   if(id==='END'){ending();return}
   const ch=CH[id];if(ROUTE_NAME[id]&&!S.route.includes(ROUTE_NAME[id]))S.route.push(ROUTE_NAME[id]);
   $('#hCh').textContent=ch.t.split(' ')[0];
-  $('#bg').className='bg '+ch.bg;$('#fx').className='fx '+(ch.fx||'');
+  SND.bgm(MOOD[id]||'daily');$('#bg').className='bg '+ch.bg;$('#fx').className='fx '+(ch.fx||'');
   $('#portrait').classList.remove('away');S.emo='n';
   const n=QN[id];
   const run=()=>{S.phase='quiz';saveGame();quiz(n,c=>{
@@ -853,7 +967,7 @@ function goChap(id,resumed){
       const pass=c>=Math.ceil(n/2);
       let post=(ch.duel?win:pass)?ch.good:ch.bad;
       if(id==='c6')S.finalWin=win;
-      if(ch.duel){add(win?1:-1,'duel');pop(win?'對決勝利 +1':'對決落敗 −1',!win)}
+      if(ch.duel){add(win?1:-1,'duel');SND.sfx(win?'win':'lose');pop(win?'對決勝利 +1':'對決落敗 −1',!win)}
       say(post,()=>{
         if(ch.choice)ask(ch.choice.ask,ch.choice.opts,i=>say(react(ch.k,i),()=>goChap(ch.choice.opts[i][1])));
         else goChap(ch.next);
@@ -896,9 +1010,9 @@ function quiz(n,done){
       let msg='';
       if(res==='ok'){c++;S.stat[key].ok++;add(full,'base');S.streak++;S.best=Math.max(S.best,S.streak);
         let bonus=S.streak%10===0?1:0;if(bonus){add(1,'combo');msg=`　<b class="g">心動連擊 ×${S.streak}！+1</b>`}else if(S.streak>=3)msg=`　<b class="g">連擊 ×${S.streak}</b>`;
-        pop(`+${full+bonus} ♥`)}
-      else if(res==='near'){S.streak=0;S.wrong.push({w:q.ans,zh:q.zh,l:q.l,t:'拼字差一點'});pop('差一點！不扣分')}
-      else{add(-lose,'minus');S.streak=0;S.wrong.push({w:q.ans,zh:q.zh,l:q.l,t:label});pop(`−${lose}`,true)}
+        pop(`+${full+bonus} ♥`);SND.sfx(bonus?'combo':'ok')}
+      else if(res==='near'){S.streak=0;S.wrong.push({w:q.ans,zh:q.zh,l:q.l,t:'拼字差一點'});pop('差一點！不扣分');SND.sfx('near')}
+      else{add(-lose,'minus');S.streak=0;S.wrong.push({w:q.ans,zh:q.zh,l:q.l,t:label});pop(`−${lose}`,true);SND.sfx('ng')}
       $('#portrait').innerHTML=cimg(S.c,res==='ok'?'h':res==='near'?'s':'a');
       const line=(res==='ok'?S.c.ok:S.c.ng)[Math.floor(Math.random()*2)];
       const head=res==='ok'?`<b class="g">答對了！+${full}</b>${msg}`:res==='near'?`<b class="g">差一個字母！不扣分</b>　正確拼法：<b>${esc(q.ans)}</b>`:`<b class="r">可惜！−${lose}</b>　正解是 <b>${esc(q.ans)}</b>`;
@@ -931,6 +1045,7 @@ function ending(){
   const sc=clamp(S.raw),c=S.c;
   let r=sc>=90?'S':sc>=75?'A':sc>=55?'B':'C';
   if(S.finalWin===false&&sc<75)r='R';
+  SND.bgm({S:'romance',A:'warm',B:'warm',C:'sad',R:'sad'}[r]);if(r==='S')setTimeout(()=>SND.sfx('fanfare'),300);
   const lines={
     S:[['C',c.S],['','從那天起，你和{n}成了全校最甜的一對情侶。{rv}……據說在頂樓吹了一整晚的風。']],
     A:[['C',c.A],['','你們之間，只差一點點。再多練幾個句型，下次一定成功！']],
@@ -969,10 +1084,11 @@ function ending(){
 }
 function renderGallery(){const g=store.get();let u=[];try{u=JSON.parse(localStorage.getItem('xd-cg')||'[]')}catch(e){}
   $('#gallery').innerHTML=CAST.map(c=>`<span class="badge" style="${g[c.id]?'':'opacity:.45'}">${esc(c.name)}：${g[c.id]?END_NAME[g[c.id]]:'未攻略'}</span>`).join('')+`<div class="cgs"><p class="note" style="width:100%;margin:8px 0 2px">交往紀念圖收藏 ${u.length}／12（男女玩家各 6 張）</p>${CAST.flatMap(c=>['M','F'].map(p=>{const k=c.id+'_'+p;return u.includes(k)?`<img src="art2/cgt_${k}.jpg" alt="${esc(c.name)}">`:`<span class="lock">?</span>`})).join('')}</div>`}
-$('#again').addEventListener('click',()=>{$('#end').classList.add('hide');$('#hud').classList.add('hide');$('#title').classList.remove('hide');pickedId=null;renderCast();showResume();window.scrollTo(0,0)});
+$('#again').addEventListener('click',()=>{SND.bgm(null);$('#end').classList.add('hide');$('#hud').classList.add('hide');$('#title').classList.remove('hide');pickedId=null;renderCast();showResume();window.scrollTo(0,0)});
 $('#retry').addEventListener('click',start);
 
 renderCast();showResume();
+SND.label();$('#sndBtn').addEventListener('click',()=>SND.cycle());
 }
 </script>
 
