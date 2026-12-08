@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>心動物語</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 校園戀愛視覺小說，中二又甜
+   IDEA: 一本會動的戀愛遊戲卡帶：場景、立繪、對話框
+   PICTURE: 全幅場景＋角色立繪＋底部對話框
+   COLOUR and TYPE: 櫻花粉 #ff5c8a 為主、深夜紫 #2a1838 為底、天空藍 #39c0ff 點綴；Noto Sans TC
+   LAYOUT: 單欄手機優先，畫面最寬 760px */
+:root{color-scheme:light dark;--bg:light-dark(#fff3f6,#1b1024);--ink:light-dark(#2a1838,#fbeaf1);--pink:#ff5c8a;--deep:#2a1838;--sky:#39c0ff;--card:light-dark(#ffffff,#2a1a36);--line:light-dark(#f3c6d4,#4b2f5c);--mute:light-dark(#7a5d70,#c9a9bd)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:12px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 2px 10px}
+.logo{font-weight:900;font-size:20px;color:var(--pink);letter-spacing:.02em}
+.hud{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute)}
+.hud span,.logo{white-space:nowrap}
+@media(max-width:520px){.meter{width:54px}.logo{font-size:16px}.hud{gap:6px;font-size:13px}}
+.meter{width:120px;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ff9ab6,var(--pink));transition:width .5s}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px}
+h1{font-size:clamp(30px,7vw,46px);line-height:1.05;margin:4px 0 6px;text-wrap:balance}
+h2{font-size:20px;margin:18px 0 8px}
+.sub{color:var(--mute);margin:0 0 6px}
+.note{font-size:13px;color:var(--mute)}
+.field{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.field input[type=text]{height:46px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink);padding:0 12px;font-size:16px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0}
+.chip span{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:99px;border:2px solid var(--line);font-weight:700}
+.chip input:checked+span{background:var(--pink);border-color:var(--pink);color:#fff}
+.chip input:focus-visible+span{outline:3px solid var(--sky)}
+.kvw{position:relative;margin:-18px -18px 14px;border-radius:18px 18px 0 0;overflow:hidden}
+.kv{display:block;width:100%;height:auto}
+.kvt{position:absolute;left:0;right:0;top:6%;margin:0;text-align:center;font-family:'Noto Serif TC',serif;font-weight:900;font-size:clamp(44px,13vw,96px);letter-spacing:.08em;color:#fff6dc;text-shadow:0 3px 0 #1d2357,0 0 24px #ff5c8a88,0 6px 18px #0008;line-height:1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#pg .chip{display:inline-flex}#pg .chip img{position:absolute;left:6px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;object-fit:cover;z-index:1;pointer-events:none}#pg .chip span{padding-left:46px}
+.cast{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.who{border:2px solid var(--line);border-radius:16px;background:transparent;color:var(--ink);padding:10px;text-align:left;display:flex;flex-direction:column;gap:4px}
+.who.on{border-color:var(--pink);box-shadow:0 0 0 3px #ff5c8a40}
+.who b{font-size:17px}.who small{color:var(--mute);line-height:1.4}
+.who .tag{font-size:12px;font-weight:700;color:var(--pink)}
+.ava{width:100%;aspect-ratio:1/1;border-radius:12px;display:block}
+.big{width:100%;min-height:54px;border:0;border-radius:16px;background:var(--pink);color:#fff;font-weight:900;font-size:18px;margin-top:16px;box-shadow:0 5px 0 #c73866}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #c73866}
+.ghost{min-height:44px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--ink);font-weight:700;padding:0 14px}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div class="logo">心動物語</div>
+    <div class="hud hide" id="hud"><span id="hCh">序章</span><span>好感度 <b id="hScore">0</b>／100</span><div class="meter"><i id="hBar"></i></div></div>
+  </div>
+
+  <section class="panel" id="title">
+    <div class="kvw"><img class="kv" src="art2/title.jpg" alt=""><h1 class="kvt">心動物語</h1></div>
+    <p class="sub">高中英文 B1 L7～R3＋English 4U 12 月號 U8、U9｜單字、片語、介系詞、句型全都考。關鍵時刻英雄救美，還有情敵來嗆你。</p>
+    <details class="rules"><summary>好感度怎麼算？</summary><table><tr><th>題型</th><th>答對</th><th>答錯</th></tr><tr><td>單字／延伸字（含拼字）</td><td>+1</td><td>−1</td></tr><tr><td>片語</td><td>+1</td><td>−1</td></tr><tr><td>介系詞搭配</td><td>+1</td><td>−1</td></tr><tr><td>句型</td><td>+2</td><td>−2</td></tr><tr><td>連續答對每滿 10 題</td><td>+1</td><td>連擊中斷</td></tr><tr><td>劇情選擇（4 次）</td><td>合對方心意 +2</td><td>踩雷 −2</td></tr><tr><td>情敵對決（2 場）</td><td>勝 +1</td><td>敗 −1</td></tr></table><p class="note">每輪 75 題（約 30～35 分鐘），好感度上限 100。90 以上才能交往成功；75 戀人未滿、55 最好的朋友。終章輸給情敵又不到 75 分，對方會被情敵搶走！每答一題自動存檔，中途關掉也能接著玩。</p></details>
+    <div class="field"><label for="pname"><b>你的名字</b></label><input type="text" id="pname" maxlength="12" placeholder="例如：王小明" autocomplete="off"></div>
+    <div class="field"><b>你的角色</b>
+      <div class="chips" id="pg">
+        <label class="chip"><input type="radio" name="pg" value="M" checked><img src="art2/pl_M_t.jpg" alt=""><span>男生</span></label>
+        <label class="chip"><input type="radio" name="pg" value="F"><img src="art2/pl_F_t.jpg" alt=""><span>女生</span></label>
+      </div>
+    </div>
+    <p class="note">範圍：課本 B1 L7、L8、L9、R3＋雜誌 English 4U 12 月號 Unit 8、Unit 9，全部一起考（含拼字題）。</p>
+    <h2>選擇你的攻略對象</h2>
+    <p class="note">不限性別，選你心動的那一位。攻略完可以從頭再來，換人追。</p>
+    <div class="cast" id="cast"></div>
+    <button class="big" id="start">開始心動之旅</button>
+    <button class="ghost hide" id="resume" style="width:100%;margin-top:10px;min-height:50px"></button>
+    <p class="note" id="err" role="alert"></p>
+  </section>
+</div>
+
+<style>
+.stage{position:relative;border-radius:22px;overflow:hidden;min-height:clamp(440px,74vh,640px);display:flex;flex-direction:column;justify-content:flex-end;background:#333;isolation:isolate}
+.bg{position:absolute;inset:0;z-index:-2;transition:background .6s}
+.bg.field{background:linear-gradient(#8fd6ff 0 45%,#cdeefd 45% 52%,#5fbf6d 52% 100%)}
+.bg.store{background:linear-gradient(#f8fbff 0 18%,#2bb673 18% 24%,#f8fbff 24% 60%,#d9dee6 60%)}
+.bg.stage2{background:radial-gradient(ellipse at 50% 0,#ffd27a55,transparent 60%),linear-gradient(#5b1530,#2a0c1c 70%,#14060d)}
+.bg.rain{background:linear-gradient(#56657a,#7f8ea3 60%,#3b4655)}
+.bg.beach{background:linear-gradient(#7fd1ff 0 40%,#1e8fd6 40% 62%,#b9c0c7 62%)}
+.bg.wall{background:linear-gradient(90deg,#ffcf3f 0 25%,#ff5c8a 25% 50%,#39c0ff 50% 75%,#7bd389 75%)}
+.bg.film{background:linear-gradient(#ff9a5c,#ff5c8a 45%,#5b2a6e 80%)}
+.bg.nurse{background:linear-gradient(#eefaf6 0 62%,#cfe9e1 62%)}
+.bg.class{background:linear-gradient(#f6efe2 0 12%,#2f5d4a 12% 48%,#f6efe2 48% 70%,#c9a77c 70%)}
+.bg.wall2{background:radial-gradient(circle at 20% 30%,#fff 0 1%,transparent 2%),radial-gradient(circle at 60% 20%,#fff 0 1%,transparent 2%),radial-gradient(circle at 80% 45%,#ffd23f 0 1.5%,transparent 3%),radial-gradient(circle at 35% 55%,#fff 0 1%,transparent 2%),linear-gradient(#1b2a6b,#3a2a7a 70%,#ff5c8a)}
+.bg.night{background:radial-gradient(circle at 70% 20%,#ffffff22,transparent 30%),linear-gradient(#0b0716,#1d1230)}
+.bg.fire{background:radial-gradient(circle at 25% 25%,#ff5c8a 0 3%,transparent 12%),radial-gradient(circle at 70% 18%,#39c0ff 0 3%,transparent 13%),radial-gradient(circle at 50% 40%,#ffd23f 0 2%,transparent 10%),linear-gradient(#120a26,#2a1838 70%,#3a2240)}
+.bg.field{background:#333 url(art2/bg_field.jpg) center/cover no-repeat}
+.bg.store{background:#333 url(art2/bg_store.jpg) center/cover no-repeat}
+.bg.stage2{background:#333 url(art2/bg_stage2.jpg) center/cover no-repeat}
+.bg.rain{background:#333 url(art2/bg_rain.jpg) center/cover no-repeat}
+.bg.beach{background:#333 url(art2/bg_beach.jpg) center/cover no-repeat}
+.bg.wall{background:#333 url(art2/bg_wall.jpg) center/cover no-repeat}
+.bg.wall2{background:#333 url(art2/bg_wall2.jpg) center/cover no-repeat}
+.bg.film{background:#333 url(art2/bg_film.jpg) center/cover no-repeat}
+.bg.night{background:#333 url(art2/bg_night.jpg) center/cover no-repeat}
+.bg.fire{background:#333 url(art2/bg_fire.jpg) center/cover no-repeat}
+.bg.nurse{background:#333 url(art2/bg_nurse.jpg) center/cover no-repeat}
+.bg.class{background:#333 url(art2/bg_class.jpg) center/cover no-repeat}
+.fx{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.fx.rain{background:repeating-linear-gradient(105deg,transparent 0 14px,#ffffff40 14px 15px);animation:fall .5s linear infinite}
+@keyframes fall{to{background-position:-30px 60px}}
+.portrait{position:absolute;left:50%;bottom:150px;transform:translateX(-50%);width:min(56%,300px);transition:opacity .4s,transform .4s}
+.portrait{pointer-events:none;z-index:0;width:auto!important}
+.portrait img,.portrait svg{display:block;height:clamp(220px,44vh,320px);width:auto;border-radius:18px;box-shadow:0 8px 24px #0004;border:3px solid #fff}
+.stage.qz .portrait img,.stage.qz .portrait svg{height:140px}
+.portrait img.full{border:0;box-shadow:none;border-radius:0;background:none;filter:drop-shadow(0 8px 14px #0007);height:clamp(300px,60vh,480px)}
+.stage:not(.qz) .portrait{bottom:96px}
+.stage.qz .portrait img.full{height:190px}
+.portrait img.npc{height:auto;width:min(72vw,330px)}
+.stage.qz .portrait img.npc{width:150px}
+.prop{position:absolute;left:50%;top:14%;transform:translateX(-50%) scale(.6);opacity:0;z-index:3;width:min(46%,220px);border-radius:50%;border:5px solid #fff;box-shadow:0 10px 30px #0006;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .3s;pointer-events:none}
+.prop.on{transform:translateX(-50%) scale(1);opacity:1}
+.ava{object-fit:cover;object-position:center 6%;background:#f4eef7}
+.ava{object-fit:cover}.box,.qcard{position:relative;z-index:1}
+.stage.qz .portrait{width:min(26%,130px);left:auto;right:10px;top:10px;bottom:auto;transform:none}
+.portrait.away{opacity:0;transform:translateX(-50%) translateY(16px)}
+.box{margin:12px;background:#fffffff0;color:#2a1838;border-radius:18px;border:3px solid var(--pink);padding:14px 16px 12px;min-height:128px;position:relative}
+.spk{position:absolute;top:-16px;left:14px;background:var(--pink);color:#fff;font-weight:900;border-radius:10px;padding:2px 12px;font-size:15px}
+.spk:empty{display:none}
+.txt{font-size:17px;line-height:1.65;margin:6px 0 0}
+.tap{position:absolute;right:14px;bottom:8px;font-size:13px;color:#c73866;animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.3}}
+.choices{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.choices button{min-height:48px;border-radius:14px;border:2px solid var(--pink);background:#fff;color:#2a1838;font-weight:700;text-align:left;padding:8px 14px}
+.choices button:hover{background:#ffe4ec}
+</style>
+
+<div class="wrap hide" id="play">
+  <div class="stage" id="stage">
+    <div class="bg field" id="bg"></div>
+    <div class="fx" id="fx"></div>
+    <div class="portrait away" id="portrait"></div>
+    <div class="box" id="box">
+      <div class="spk" id="spk"></div>
+      <p class="txt" id="txt"></p>
+      <div class="choices" id="choices"></div>
+      <div class="tap" id="tap">點一下繼續 ▶</div>
+    </div>
+  </div>
+</div>
+
+<style>
+.qcard{background:#fff;color:#2a1838;border-radius:18px;border:3px solid var(--sky);padding:14px;margin:12px}
+.qmeta{display:flex;justify-content:space-between;font-size:13px;color:#5b6b80;font-weight:700}
+.stem{font-size:18px;line-height:1.6;margin:8px 0 10px}
+.stem u{text-decoration:none;display:inline-block;min-width:84px;border-bottom:3px solid var(--pink);text-align:center;color:var(--pink);font-weight:900}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:480px){.opts{grid-template-columns:1fr}}
+.opts button{min-height:48px;border-radius:12px;border:2px solid #cfe9f8;background:#f3faff;color:#2a1838;font-weight:700;font-size:17px;padding:6px 10px}
+.opts button.ok{background:#d9f7e3;border-color:#2bb673}
+.opts button.ng{background:#ffe1e6;border-color:#e5484d}
+.spell{display:flex;gap:8px}
+.spell input{flex:1;height:50px;border-radius:12px;border:2px solid #cfe9f8;padding:0 12px;font-size:18px;color:#2a1838;background:#f3faff}
+.spell button{min-width:84px;border:0;border-radius:12px;background:var(--sky);color:#fff;font-weight:900}
+.fb{margin-top:10px;font-size:15px;line-height:1.55;border-radius:12px;padding:8px 10px;background:#f6f3f8}
+.fb b.g{color:#1f9d5c}.fb b.r{color:#d33a40}
+.heart{position:absolute;left:50%;top:40%;font-size:44px;color:var(--pink);font-weight:900;transform:translate(-50%,0);animation:up 1s ease-out forwards;pointer-events:none;text-shadow:0 2px 0 #fff}
+.heart.bad{color:#7a8899}
+.spk.rv{background:#3d3d4e}
+.fb .tg{color:#c73866;font-weight:700}
+.rules{margin:8px 0 4px;border:2px solid var(--line);border-radius:14px;padding:8px 12px}
+.rules summary{cursor:pointer;font-weight:700;min-height:32px}
+.rules table,.tt{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+.rules td,.rules th,.tt td{padding:5px 4px;border-bottom:1px dashed var(--line);text-align:left}
+.rules td:not(:first-child),.rules th:not(:first-child){text-align:right;white-space:nowrap}
+.tt td:nth-child(2){text-align:right;white-space:nowrap;width:4.5em}
+.tm{height:8px;border-radius:99px;background:var(--line);overflow:hidden;min-width:60px}.tm i{display:block;height:100%;background:var(--pink)}
+@keyframes up{to{transform:translate(-50%,-80px);opacity:0}}
+</style>
+
+<style>
+.end h1{color:var(--pink)}
+.rc{border:3px solid var(--pink);border-radius:20px;padding:16px;background:var(--card);margin-top:12px}
+.rc .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
+.rc .row span:first-child{color:var(--mute)}
+.rc .row b{text-align:right}
+.score{font-size:clamp(40px,10vw,64px);font-weight:900;color:var(--pink);line-height:1;margin:6px 0}
+.wl{margin:10px 0 0;padding-left:20px;font-size:15px}
+.ecg{display:block;width:100%;border-radius:16px;margin:8px 0 4px;box-shadow:0 6px 18px #0003}
+.cgs{display:flex;flex-wrap:wrap;gap:6px;width:100%}.cgs img,.cgs .lock{width:calc((100% - 30px)/6);aspect-ratio:3/4;border-radius:8px;object-fit:cover}.cgs .lock{display:flex;align-items:center;justify-content:center;background:var(--line);color:var(--mute);font-weight:900}
+@media(max-width:480px){.cgs img,.cgs .lock{width:calc((100% - 18px)/4)}}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.badge{font-size:13px;border-radius:99px;padding:3px 10px;background:#ffe4ec;color:#c73866;font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.btns .big{flex:1;margin-top:0}
+</style>
+
+<div class="wrap hide end" id="end">
+  <section class="panel">
+    <p class="sub" id="eSub">結局</p>
+    <h1 id="eTitle"></h1>
+    <p id="eText"></p>
+    <img id="eCg" class="ecg" alt="交往成功紀念圖" hidden>
+    <div class="rc" id="resultcard">
+      <div class="row"><span>姓名</span><b id="rName"></b></div>
+      <div class="row"><span>攻略對象</span><b id="rWho"></b></div>
+      <div class="row"><span>路線</span><b id="rRoute"></b></div>
+      <div class="row"><span>範圍</span><b id="rRange"></b></div>
+      <div class="row"><span>時間</span><b id="rTime"></b></div>
+      <div style="text-align:center;margin-top:10px"><div class="note">好感度</div><div class="score" id="rScore"></div><div id="rCount"></div></div>
+      <div style="margin-top:12px" id="rBreak"></div>
+      <table class="tt"><tbody id="rType"></tbody></table>
+      <div id="rWrong"></div>
+      <p class="note" style="margin-top:10px">by Cindy Tsai</p>
+    </div>
+    <h2>攻略紀錄</h2>
+    <div class="badges" id="gallery"></div>
+    <div class="btns"><button class="big" id="again">從頭再來，攻略其他人</button><button class="ghost" id="retry">同一位再挑戰</button></div>
+  </section>
+</div>
+
+<script>
+{
+/* ===== 題庫：[課次, 類型(w單字/d衍生字/p片語), 題幹, [正解,干擾×3], 中文, 整句中譯] ===== */
+const BANK=[
+['L7','w','Winning first prize in the dance contest was a great ____ for our small club after a year of hard work.',['triumph','faith','potential','concert'],'勝利；成就','經過一年的努力，贏得舞蹈比賽首獎對我們的小社團來說是一大成就。'],
+['L7','w','Jenny decided to ____ for the summer job at the bookstore near Hualien Station.',['apply','pursue','receive','scream'],'申請；報名','Jenny 決定去申請花蓮車站附近書店的暑期工作。'],
+['L7','d','Please hand in your ____ form to the office before Friday if you want to join the trip.',['application','applicant','encouragement','determination'],'申請；申請書','如果你想參加這趟旅行，請在星期五前把申請表交到辦公室。'],
+['L7','d','Each ____ for the student council has to give a short speech in front of the whole school.',['applicant','application','instrument','customer'],'申請人','每位學生會的申請人都必須在全校面前發表簡短演講。'],
+['L7','w','The guitar is the first ____ that my brother learned to play in junior high.',['instrument','concert','strategy','triumph'],'樂器','吉他是我哥哥在國中時學會彈的第一種樂器。'],
+['L7','w','I left my umbrella on the bus, but ____ it was returned to me the next day.',['somehow','barely','overseas','similarly'],'以某種方式；不知怎麼地','我把雨傘忘在公車上，但不知怎麼地，隔天它就被送回來給我了。'],
+['L7','w','Kevin stayed up late playing games, so he could ____ keep his eyes open in math class.',['barely','overseas','similarly','eventually'],'幾乎不','Kevin 熬夜打電動，所以數學課時他幾乎睜不開眼睛。'],
+['L7','d','Many visitors walk on the beach in ____ feet to feel the warm sand.',['bare','dizzy','familiar','visible'],'赤裸的','許多遊客打赤腳走在沙灘上，感受溫暖的沙子。'],
+['L7','w','The tips from our senior about the exam were ____; they helped me get a much better score.',['invaluable','dizzy','destructive','criminal'],'非常寶貴的','學長姐給我們的考試訣竅非常寶貴，幫我考到好很多的分數。'],
+['L7','w','Thanks to my coach\'s ____, I didn\'t give up after losing the first game.',['encouragement','violence','pollution','horror'],'鼓勵；鼓舞','多虧教練的鼓勵，我輸了第一場比賽後並沒有放棄。'],
+['L7','d','Our teacher always ____ us to ask questions when we don\'t understand something.',['encourages','discourages','pursues','purchases'],'鼓勵','我們老師總是鼓勵我們在不懂的時候發問。'],
+['L7','d','The heavy rain ____ many people from going to the night market last Saturday.',['discouraged','encouraged','received','dazzled'],'阻止；勸阻','上週六的大雨讓許多人打消了去夜市的念頭。'],
+['L7','w','Thousands of fans waited outside the stadium for the singer\'s ____ to begin.',['concert','instrument','strategy','impulse'],'音樂會','成千上萬的歌迷在體育場外等待那位歌手的演唱會開始。'],
+['L7','w','Did you ____ the message I sent you about tomorrow\'s club meeting?',['receive','apply','pursue','display'],'收到；獲得','你有收到我傳給你關於明天社團會議的訊息嗎？'],
+['L7','w','The magician ____ the children with his amazing card tricks at the school fair.',['dazzled','screamed','discouraged','polluted'],'使讚嘆；使傾倒','魔術師在園遊會上用他驚人的紙牌魔術讓孩子們讚嘆不已。'],
+['L7','w','Our coach believes that Amy has the ____ to become a great runner if she keeps training.',['potential','triumph','horror','mess'],'潛力','教練相信只要 Amy 持續訓練，她有潛力成為很棒的跑者。'],
+['L7','w','When the roller coaster dropped suddenly, everyone let out a loud ____.',['scream','concert','impulse','effort'],'尖叫','雲霄飛車突然往下衝時，每個人都發出了大聲的尖叫。'],
+['L7','w','After spinning around ten times, Tom felt so ____ that he had to sit down.',['dizzy','grateful','clever','visible'],'頭暈目眩的','轉了十圈之後，Tom 頭暈到必須坐下來。'],
+['L7','w','After graduating from college, my cousin plans to work ____ in Japan for two years.',['overseas','barely','somehow','similarly'],'在海外；到海外','我表哥大學畢業後，打算到海外的日本工作兩年。'],
+['L7','w','With great ____, Lily practiced the piano every day until she passed the test.',['determination','opinion','permission','community'],'決心','Lily 以極大的決心每天練琴，直到通過檢定。'],
+['L7','d','The results of this test will ____ which class you will join next semester.',['determine','receive','express','bury'],'決定；影響','這次測驗的結果將決定你下學期要進哪一班。'],
+['L7','w','Even though our team was losing, the fans never lost ____ in the players.',['faith','potential','advantage','triumph'],'信心；信任','雖然我們的隊伍落後，球迷們從未對球員失去信心。'],
+['L7','d','My dog Lucky is so ____ that he waits for me at the door every day.',['faithful','profitable','destructive','criminal'],'忠誠的；忠實的','我的狗 Lucky 非常忠誠，每天都在門口等我。'],
+['L7','w','After high school, Mia wants to ____ her dream of becoming a nurse.',['pursue','apply','receive','purchase'],'追求；從事','高中畢業後，Mia 想追求成為護理師的夢想。'],
+['L7','d','Many young people move to Taipei in ____ of better jobs.',['pursuit','triumph','effort','impulse'],'追求','許多年輕人為了追求更好的工作而搬到台北。'],
+['L7','p','I can\'t go to the movies tonight because I have ____ homework to finish.',['tons of','look for','as soon as','come out of'],'大量；許多','我今晚不能去看電影，因為我有一大堆功課要寫。'],
+['L7','p','I spent the whole morning ____ my student ID card, but I still couldn\'t find it.',['looking for','making a living','coming out of','getting carried away'],'尋找','我整個早上都在找我的學生證，但還是找不到。'],
+['L7','p','Mr. Lin ____ by selling fried chicken at the night market.',['makes a living','looks for','looks forward to','gets carried away'],'謀生','林先生靠在夜市賣炸雞謀生。'],
+['L7','p','We are all ____ the school trip to Kenting next month.',['looking forward to','making a living','coming out of','getting carried away'],'期待','我們都很期待下個月去墾丁的校外教學。'],
+['L7','p','The fans ____ and kept cheering long after the band left the stage.',['got carried away','looked for','made a living','came out of'],'激動得無法自持','樂團離開舞台很久之後，歌迷們仍激動得停不下來，持續歡呼。'],
+['L7','p','Many great ideas ____ the long discussion in our class meeting.',['came out of','looked for','made a living','got carried away'],'由⋯⋯產生','許多很棒的點子都是從班會的長時間討論中產生的。'],
+['L7','p','Please call me ____ you get home, so I know you are safe.',['as soon as','tons of','look for','come out of'],'一⋯⋯就⋯⋯','你一到家就打電話給我，這樣我才知道你平安。'],
+
+['L8','w','The song sounded ____ to me, but I couldn\'t remember where I had heard it.',['familiar','visible','profitable','aware'],'熟悉的','這首歌聽起來很熟悉，但我想不起來在哪裡聽過。'],
+['L8','w','When I smelled the fried chicken, I had a strong ____ to buy some.',['urge','strategy','display','advantage'],'衝動','我一聞到炸雞的香味，就有一股想買的強烈衝動。'],
+['L8','w','Our team needs a better ____ if we want to beat the strongest class in the final.',['strategy','impulse','purchase','customer'],'策略','如果想在決賽打敗最強的班級，我們隊需要更好的策略。'],
+['L8','w','On a clear day, Turtle Island is ____ from the beach in Yilan.',['visible','clever','profitable','grateful'],'看得見的','天氣晴朗時，從宜蘭的海灘可以看得見龜山島。'],
+['L8','w','You can ____ tickets for the concert online or at any convenience store.',['purchase','display','pursue','associate'],'購買','你可以在網路上或任何一家便利商店購買演唱會門票。'],
+['L8','w','Selling bubble tea near the school turned out to be very ____ for Mr. Chen.',['profitable','dizzy','innocent','visual'],'有利潤的','在學校附近賣珍珠奶茶，結果讓陳先生賺了很多錢。'],
+['L8','d','The store made a big ____ by selling umbrellas on rainy days.',['profit','purchase','strategy','scream'],'利潤','那家店靠著在雨天賣雨傘賺了一大筆利潤。'],
+['L8','w','Students must wear uniforms at our school; ____, teachers must wear name cards.',['similarly','barely','overseas','somehow'],'同樣地；相似地','在我們學校，學生必須穿制服；同樣地，老師也必須配戴名牌。'],
+['L8','d','My sister and I have ____ tastes in music, so we often go to concerts together.',['similar','visible','destructive','dizzy'],'相似的','我姊姊和我的音樂品味很相似，所以我們常常一起去聽演唱會。'],
+['L8','d','There are many ____ between Taiwanese and Japanese food culture.',['similarities','impulses','strategies','purchases'],'相似性；相似處','台灣和日本的飲食文化之間有許多相似之處。'],
+['L8','w','This new TV program is ____ at teenagers who want to learn English.',['aimed','displayed','trapped','purchased'],'針對；對象是','這個新的電視節目是針對想學英文的青少年。'],
+['L8','w','On ____, Wendy bought a cute keychain at the counter even though she didn\'t need it.',['impulse','strategy','advantage','faith'],'衝動','Wendy 一時衝動在櫃台買了一個可愛的鑰匙圈，雖然她根本不需要。'],
+['L8','w','The bakery ____ its newest cakes in the front window to attract customers.',['displays','purchases','receives','pursues'],'展示；陳列','那家麵包店把最新的蛋糕陳列在前面的櫥窗吸引顧客。'],
+['L8','w','The convenience store has a special ____: buy one coffee, get the second one free.',['offer','trap','mess','scream'],'特價','那家便利商店有特價活動：咖啡買一送一。'],
+['L8','w','The shop owner always greets every ____ with a big smile.',['customer','criminal','director','applicant'],'顧客；客戶','店老闆總是面帶燦爛的笑容迎接每一位顧客。'],
+['L8','w','Being tall is a big ____ when you play volleyball.',['advantage','impulse','strategy','horror'],'優勢；有利條件','打排球時，身高高是一大優勢。'],
+['L8','w','We waited in line for two hours, and ____ it was our turn to enter the haunted house.',['eventually','barely','similarly','overseas'],'最後','我們排隊排了兩個小時，最後終於輪到我們進鬼屋。'],
+['L8','d','Nobody expected that the quiet boy would be the ____ winner of the speech contest.',['eventual','dizzy','visible','destructive'],'最後的','沒有人想到那個安靜的男孩會成為演講比賽最後的贏家。'],
+['L8','w','The mouse walked right into the ____ because it wanted the cheese.',['trap','display','offer','mess'],'圈套','那隻老鼠因為想吃起司，直接走進了陷阱裡。'],
+['L8','w','Are you ____ that the library will be closed this Saturday?',['aware','familiar','clever','visible'],'知道；意識到','你知道圖書館這個星期六不開放嗎？'],
+['L8','d','The campaign aims to raise students\' ____ of plastic pollution.',['awareness','permission','determination','violence'],'意識；認識','這個活動的目的是提升學生對塑膠汙染的意識。'],
+['L8','w','Using a shopping list is a ____ way to avoid buying things you don\'t need.',['clever','dizzy','violent','innocent'],'聰明的','使用購物清單是避免買不需要東西的聰明方法。'],
+['L8','p','Look at those dark clouds. It ____ rain this afternoon.',['is likely to','lines up','sets up','takes advantage of'],'有可能會','看看那些烏雲，今天下午很可能會下雨。'],
+['L8','p','Keep your phone ____ in case your parents call you.',['within reach','line up','start off','set up'],'在伸手可及的範圍內','把手機放在伸手可及的地方，以免爸媽打電話給你。'],
+['L8','p','Students ____ in front of the school store at lunchtime to buy bread.',['line up','set up','start off','take advantage of'],'排隊','學生們午餐時間在福利社前排隊買麵包。'],
+['L8','p','You should ____ the summer vacation to read more English books.',['take advantage of','line up','set up','be likely to'],'利用','你應該利用暑假多讀一些英文書。'],
+['L8','p','Our class ____ a small booth to sell drinks at the school fair.',['set up','lined up','started off','took advantage of'],'設立；設置','我們班在園遊會上擺了一個小攤位賣飲料。'],
+['L8','p','Our teacher likes to ____ each class with a short English song.',['start off','line up','take advantage of','be likely to'],'開始','我們老師喜歡用一首簡短的英文歌開始每一堂課。'],
+
+['L9','w','The map gives ____ information about every bus stop in the city.',['detailed','destructive','criminal','innocent'],'詳細的；細緻的','這張地圖提供市區每個公車站的詳細資訊。'],
+['L9','d','Tell me every ____ about your trip to Japan—I want to hear everything!',['detail','mess','horror','violence'],'細節','把你日本之旅的每個細節都告訴我，我全部都想聽！'],
+['L9','w','After the party, the classroom was a total ____, so we cleaned it up together.',['mess','contrast','horror','effort'],'凌亂；髒亂','派對結束後教室一團亂，所以我們一起把它打掃乾淨。'],
+['L9','d','My brother\'s room is so ____ that he can\'t find his own socks.',['messy','visual','grateful','aware'],'凌亂的；髒亂的','我弟弟的房間亂到他找不到自己的襪子。'],
+['L9','w','It is hard for some boys to ____ their feelings with words.',['express','associate','permit','pollute'],'表達','對有些男生來說，用言語表達自己的感受很難。'],
+['L9','d','Dancing is a way of ____ for many young people.',['expression','permission','pollution','violence'],'表達','對許多年輕人來說，跳舞是一種表達方式。'],
+['L9','w','In my ____, the new school uniform looks much better than the old one.',['opinion','effort','contrast','community'],'想法；意見','我認為新的校服比舊的好看多了。'],
+['L9','w','In our essay, we have to ____ city life with country life.',['contrast','permit','destroy','pollute'],'對比；對照','在作文裡，我們必須把城市生活和鄉村生活做對比。'],
+['L9','w','The children watched in ____ as the big wave hit the small boat.',['horror','effort','community','opinion'],'恐懼','孩子們驚恐地看著大浪打向那艘小船。'],
+['L9','d','The ghost story was so ____ that my little sister couldn\'t sleep.',['horrible','innocent','grateful','visible'],'可怕的；令人害怕的','那個鬼故事太可怕了，我妹妹嚇得睡不著。'],
+['L9','d','The news of the terrible accident ____ everyone in town.',['horrified','permitted','expressed','contrasted'],'使人恐懼；驚嚇','那場可怕意外的消息嚇壞了鎮上的每一個人。'],
+['L9','w','The little girl\'s smile was full of ____ and joy.',['innocence','violence','pollution','permission'],'無辜；純真','小女孩的笑容充滿了純真與喜悅。'],
+['L9','d','The police later found out that the man was ____ and let him go.',['innocent','visual','messy','profitable'],'無辜的；純真的','警方後來發現那個男人是無辜的，就放他走了。'],
+['L9','w','Many parents worry that video games with too much ____ are bad for children.',['violence','innocence','awareness','permission'],'暴力','許多家長擔心暴力內容太多的電玩對孩子不好。'],
+['L9','d','The movie is too ____ for young kids because it has lots of fighting.',['violent','innocent','grateful','detailed'],'暴力的','這部電影有很多打鬥場面，對小孩子來說太暴力了。'],
+['L9','w','Pictures and videos are ____ tools that help students learn new words.',['visual','criminal','horrible','aware'],'視覺的','圖片和影片是幫助學生學新單字的視覺工具。'],
+['L9','w','Air ____ in the city is often worse in winter.',['pollution','permission','innocence','determination'],'汙染','城市裡的空氣汙染在冬天常常比較嚴重。'],
+['L9','d','Factories should not ____ the rivers with their waste.',['pollute','permit','contrast','express'],'汙染','工廠不應該用廢棄物汙染河川。'],
+['L9','w','You need your parents\' ____ to join the overnight camp.',['permission','pollution','expression','opinion'],'許可；准許','你需要家長的許可才能參加過夜營隊。'],
+['L9','d','Our school does not ____ students to use phones during class.',['permit','pollute','associate','express'],'許可；准許','我們學校不准學生在上課時使用手機。'],
+['L9','w','Learning a new language takes a lot of time and ____.',['effort','violence','horror','mess'],'努力','學習一種新語言需要投入大量的時間和努力。'],
+['L9','w','Volunteers from the ____ cleaned the park every Sunday morning.',['community','opinion','contrast','horror'],'社區','社區的志工們每個星期天早上都會打掃公園。'],
+['L9','w','Many people ____ Hualien with beautiful mountains and the sea.',['associate','permit','pollute','contrast'],'聯想','許多人會把花蓮和美麗的山與海聯想在一起。'],
+['L9','d','For me, the smell of rain has a strong ____ with my childhood.',['association','permission','violence','effort'],'聯想','對我來說，雨的味道會強烈地讓我聯想到童年。'],
+['L9','w','Stealing from a store is a ____ act, and you may get in serious trouble.',['criminal','visual','innocent','grateful'],'犯罪的','在店裡偷東西是犯罪行為，你可能會惹上大麻煩。'],
+['L9','d','The police are working hard to reduce ____ in the area.',['crime','effort','opinion','scenery'],'犯罪行為','警方正努力減少這個地區的犯罪。'],
+['L9','w','The typhoon was so ____ that many houses lost their roofs.',['destructive','innocent','familiar','grateful'],'破壞性的；毀滅性的','那個颱風的破壞力非常強，許多房子的屋頂都被吹掉了。'],
+['L9','d','The fire ____ the old wooden house in just one hour.',['destroyed','permitted','expressed','associated'],'破壞；毀滅','大火在短短一小時內就燒毀了那棟老木屋。'],
+['L9','d','The earthquake caused great ____ to the old town.',['destruction','permission','expression','association'],'破壞；毀滅','那場地震對老城區造成了嚴重的破壞。'],
+['L9','p','These T-shirts ____ three colors: black, white, and blue.',['come in','stand for','get rid of','start off'],'具有（形狀、尺寸等）','這些 T 恤有三種顏色：黑、白、藍。'],
+['L9','p','In English, "ASAP" ____ "as soon as possible."',['stands for','comes in','gets rid of','lines up'],'代表','在英文裡，「ASAP」代表「as soon as possible（越快越好）」。'],
+['L9','p','The bottle contained ____ water, so it was safe to drink.',['nothing but','stood for','came in','got rid of'],'只不過是；僅僅','瓶子裡只裝了水，所以喝了很安全。'],
+['L9','p','We should ____ old clothes that we never wear anymore.',['get rid of','stand for','come in','line up'],'去除；擺脫','我們應該把再也不穿的舊衣服處理掉。'],
+['L9','p','____ cooking, my dad is the best in our family.',['When it comes to','Nothing but','Stand for','Get rid of'],'當談到⋯⋯時','說到做菜，我爸爸是我們家最厲害的。'],
+
+['R3','w','The ____ asked the actors to do the scene again.',['director','customer','criminal','applicant'],'導演','導演要求演員們把那一幕重演一次。'],
+['R3','w','We watched a ____ about sea turtles in biology class.',['documentary','industry','proof','scenery'],'紀錄片','我們在生物課看了一部關於海龜的紀錄片。'],
+['R3','w','The tourism ____ is very important to Hualien.',['industry','scenery','tragedy','proof'],'產業','觀光產業對花蓮來說非常重要。'],
+['R3','w','The ____ took beautiful pictures of the sunrise at Qingshui Cliff.',['photographer','customer','applicant','criminal'],'攝影師','那位攝影師在清水斷崖拍了很美的日出照片。'],
+['R3','w','Andy used his camera to ____ the beauty of the rainbow over the sea.',['capture','bury','shed','prevent'],'拍攝','Andy 用相機拍下了海上彩虹的美。'],
+['R3','w','Do you have any ____ that you finished your homework?',['proof','damage','effect','scenery'],'證據','你有任何證據證明你寫完功課了嗎？'],
+['R3','w','The typhoon caused serious ____ to the farms.',['damage','proof','scenery','conservation'],'損害；傷害','颱風對農田造成了嚴重的損害。'],
+['R3','w','Too much screen time can have a bad ____ on your eyes.',['effect','proof','scenery','industry'],'影響','太長的螢幕使用時間可能對眼睛造成不良影響。'],
+['R3','w','Ocean ____ is important because it protects fish and coral.',['conservation','tragedy','disaster','proof'],'保護','海洋保育很重要，因為它能保護魚類和珊瑚。'],
+['R3','w','Scientists ____ the temperature of the sea every day.',['record','bury','shed','prevent'],'記錄','科學家每天記錄海水的溫度。'],
+['R3','w','The earthquake was a terrible ____ that killed many people.',['disaster','masterpiece','documentary','conservation'],'災難','那場地震是一場奪走許多人性命的可怕災難。'],
+['R3','w','The dog likes to ____ its bones in the garden.',['bury','shed','record','capture'],'掩埋','那隻狗喜歡把骨頭埋在花園裡。'],
+['R3','w','The movie was so sad that many people ____ tears.',['shed','buried','recorded','captured'],'流下','那部電影太感人了，許多人都流下了眼淚。'],
+['R3','w','Wearing a helmet can ____ serious injuries in accidents.',['prevent','bury','record','shed'],'預防；阻止','戴安全帽可以在事故中預防嚴重的傷害。'],
+['R3','w','The death of the young singer was a ____ for her family and fans.',['tragedy','masterpiece','documentary','scenery'],'悲劇','那位年輕歌手的去世，對她的家人和歌迷來說是一場悲劇。'],
+['R3','w','Many people think this painting is the artist\'s greatest ____.',['masterpiece','proof','industry','conservation'],'傑作','許多人認為這幅畫是那位畫家最偉大的傑作。'],
+['R3','w','We stopped the car to enjoy the beautiful mountain ____ along the road.',['scenery','damage','proof','impact'],'風景；景色','我們把車停下來，欣賞沿路美麗的山景。'],
+['R3','w','The new rule had a big ____ on students\' daily lives.',['impact','scenery','proof','masterpiece'],'影響','新規定對學生的日常生活有很大的影響。'],
+['R3','w','I am so ____ to my friends for helping me move to my new home.',['grateful','destructive','criminal','visible'],'感激的','我非常感激朋友們幫我搬到新家。'],
+['R3','p','Many famous singers ____ by singing on the street.',['started out','paid off','came in','stood for'],'開始','許多知名歌手一開始是在街頭唱歌。'],
+['R3','p','Since my family moved to Taipei, I ____ live near the beach.',['no longer','on the contrary','nothing but','tons of'],'不再','自從我家搬到台北，我就不再住在海邊了。'],
+['R3','p','Tom isn\'t lazy. ____, he is the hardest-working student in our class.',['On the contrary','No longer','When it comes to','Nothing but'],'相反地','Tom 一點也不懶。相反地，他是我們班最用功的學生。'],
+['R3','p','Seeing the hungry stray cats in the rain ____ my heart.',['tore at','paid off','started out','stood for'],'使某人傷心欲絕','看到飢餓的流浪貓在雨中，讓我心痛不已。'],
+['R3','p','All her hard work ____ when she got into her dream university.',['paid off','started out','came in','stood for'],'得到回報','當她考上夢想中的大學時，所有的努力都有了回報。'],
+['L7','w','The team returned home in ____ after winning the national championship.',['triumph','faith','potential','encouragement'],'勝利；成就','贏得全國冠軍後，球隊凱旋歸來。'],
+['L7','w','My sister ____ to three universities in Taipei last year.',['applied','pursued','received','dazzled'],'申請；報名','我姊姊去年申請了台北的三所大學。'],
+['L7','w','The violin is a difficult ____ to learn, so you need a lot of patience.',['instrument','concert','triumph','strategy'],'樂器','小提琴是很難學的樂器，所以需要很多耐心。'],
+['L7','w','I don\'t know how, but my cat ____ got into the locked room.',['somehow','barely','overseas','similarly'],'以某種方式；不知怎麼地','我不知道怎麼回事，但我的貓不知怎麼地進了上鎖的房間。'],
+['L7','w','The bus was so crowded that we could ____ breathe.',['barely','overseas','similarly','eventually'],'幾乎不','公車擠到我們幾乎無法呼吸。'],
+['L7','w','Your help with my science project was ____; I couldn\'t have finished it without you.',['invaluable','dizzy','violent','messy'],'非常寶貴的','你對我科展的幫忙非常寶貴，沒有你我不可能完成。'],
+['L7','w','With a little ____ from her friends, Amy finally sang on stage.',['encouragement','violence','pollution','horror'],'鼓勵；鼓舞','在朋友們的一點鼓勵下，Amy 終於上台唱歌了。'],
+['L7','w','We bought tickets for the rock ____ three months ago.',['concert','instrument','impulse','community'],'音樂會','我們三個月前就買了那場搖滾演唱會的票。'],
+['L7','w','Every student will ____ a certificate after finishing the course.',['receive','apply','pursue','scream'],'收到；獲得','每位學生完成課程後都會獲得一張證書。'],
+['L7','w','The bright lights of the city ____ the visitors from the countryside.',['dazzled','screamed','applied','received'],'使讚嘆；使傾倒','城市的燦爛燈光讓來自鄉下的遊客讚嘆不已。'],
+['L7','w','Teachers should help every student reach his or her full ____.',['potential','triumph','faith','concert'],'潛力','老師應該幫助每位學生充分發揮潛力。'],
+['L7','w','I heard a ____ from the kitchen when my mom saw a cockroach.',['scream','concert','triumph','strategy'],'尖叫','我媽媽看到蟑螂時，我聽到廚房傳來一聲尖叫。'],
+['L7','w','Standing up too fast can make you feel ____.',['dizzy','grateful','aware','profitable'],'頭暈目眩的','站起來太快可能會讓你頭暈。'],
+['L7','w','Many Taiwanese students choose to study ____ after high school.',['overseas','barely','somehow','eventually'],'在海外；到海外','許多台灣學生高中畢業後選擇出國念書。'],
+['L7','w','Her ____ to win the race made her practice even on rainy days.',['determination','opinion','permission','pollution'],'決心','她想贏得比賽的決心讓她連雨天都在練習。'],
+['L7','w','I have ____ in you—I know you can pass the exam.',['faith','potential','triumph','advantage'],'信心；信任','我對你有信心，我知道你能通過考試。'],
+['L7','w','If you really love music, you should ____ it as a career.',['pursue','apply','receive','display'],'追求；從事','如果你真的熱愛音樂，你應該把它當成職業來追求。'],
+['L7','d','Fill in the ____ and send it to us by email.',['application','applicant','concert','instrument'],'申請；申請書','請填好申請表，再用電子郵件寄給我們。'],
+['L7','d','Only one ____ was chosen for the job out of fifty people.',['applicant','application','criminal','community'],'申請人','五十個人當中，只有一位應徵者被錄取。'],
+['L7','d','The tree was ____ after the strong winds blew away all its leaves.',['bare','dizzy','invaluable','aware'],'赤裸的','強風把樹葉全部吹走後，那棵樹變得光禿禿的。'],
+['L7','d','My parents ____ me to join the school band last year.',['encouraged','discouraged','dazzled','received'],'鼓勵','我爸媽去年鼓勵我加入學校的樂隊。'],
+['L7','d','Don\'t let one bad grade ____ you from studying hard.',['discourage','encourage','determine','receive'],'阻止；勸阻','別讓一次的壞成績打消你用功的念頭。'],
+['L7','d','Your effort, not your luck, will ____ your future.',['determine','receive','apply','scream'],'決定；影響','決定你未來的是你的努力，而不是運氣。'],
+['L7','d','He has been a ____ fan of that baseball team for over twenty years.',['faithful','profitable','violent','visible'],'忠誠的；忠實的','他當那支棒球隊的忠實球迷已經超過二十年了。'],
+['L7','d','The ____ of happiness is something everyone wants.',['pursuit','application','violence','permission'],'追求','追求幸福是每個人都想要的。'],
+['L7','p','There were ____ people at the night market on Saturday night.',['tons of','as soon as','look for','come out of'],'大量；許多','星期六晚上夜市裡有一大堆人。'],
+['L7','p','Excuse me, I\'m ____ the library. Is it near here?',['looking for','looking forward to','making a living','coming out of'],'尋找','不好意思，我在找圖書館，它在這附近嗎？'],
+['L7','p','It\'s hard to ____ as a musician in a small town.',['make a living','look for','come out of','look forward to'],'謀生','在小鎮當音樂家很難謀生。'],
+['L7','p','I\'m ____ seeing you at the party tomorrow!',['looking forward to','looking for','making a living','getting carried away'],'期待','我很期待明天在派對上見到你！'],
+['L7','p','Don\'t ____ and spend all your money at the department store sale.',['get carried away','look for','make a living','come out of'],'激動得無法自持','別一時衝昏頭，在百貨公司特賣會把錢全花光。'],
+['L7','p','Good things can ____ bad experiences.',['come out of','look for','make a living','look forward to'],'由⋯⋯產生','好事也可能從不好的經驗中產生。'],
+['L7','p','____ the bell rang, the students ran out of the classroom.',['As soon as','Tons of','Look for','Come out of'],'一⋯⋯就⋯⋯','鐘聲一響，學生們就衝出教室。'],
+['L8','w','Are you ____ with this area, or is this your first time here?',['familiar','aware','clever','visible'],'熟悉的','你熟悉這一帶嗎？還是第一次來？'],
+['L8','w','I had a sudden ____ to call my best friend.',['urge','strategy','display','offer'],'衝動','我突然很想打電話給我最好的朋友。'],
+['L8','w','What\'s your ____ for getting good grades on the final exam?',['strategy','impulse','trap','customer'],'策略','你期末考拿高分的策略是什麼？'],
+['L8','w','The stars are not ____ in the city because of the bright lights.',['visible','familiar','clever','profitable'],'看得見的','因為燈光太亮，在城市裡看不到星星。'],
+['L8','w','My father ____ a new car last month.',['purchased','displayed','aimed','trapped'],'購買','我爸爸上個月買了一輛新車。'],
+['L8','w','The small café became ____ after only six months.',['profitable','dizzy','violent','innocent'],'有利潤的','那家小咖啡店才六個月就開始賺錢了。'],
+['L8','w','Cats need clean water every day. ____, dogs need fresh water too.',['Similarly','Barely','Somehow','Overseas'],'同樣地；相似地','貓每天都需要乾淨的水。同樣地，狗也需要新鮮的水。'],
+['L8','w','The ad is ____ at young people who love sports.',['aimed','displayed','purchased','trapped'],'針對；對象是','這則廣告是針對熱愛運動的年輕人。'],
+['L8','w','Don\'t buy clothes on ____; think twice before you pay.',['impulse','strategy','advantage','offer'],'衝動','別一時衝動買衣服，付錢前要三思。'],
+['L8','w','The museum ____ many old photos of Hualien.',['displays','purchases','aims','traps'],'展示；陳列','那間博物館展示了許多花蓮的老照片。'],
+['L8','w','There\'s a special ____ on ice cream this week: two for 50 dollars.',['offer','trap','strategy','customer'],'特價','這週冰淇淋有特價：兩支 50 元。'],
+['L8','w','The waiter was very polite to every ____ in the restaurant.',['customer','criminal','director','applicant'],'顧客；客戶','那位服務生對餐廳裡的每位顧客都很有禮貌。'],
+['L8','w','Speaking two languages is a great ____ when you look for a job.',['advantage','impulse','offer','trap'],'優勢；有利條件','找工作時，會說兩種語言是很大的優勢。'],
+['L8','w','The lost dog ____ found its way home after three days.',['eventually','barely','overseas','similarly'],'最後','那隻走失的狗三天後終於自己找到回家的路。'],
+['L8','w','The hunters set a ____ to catch the wild pig.',['trap','display','offer','customer'],'圈套','獵人設下陷阱要抓那頭野豬。'],
+['L8','w','Most students are not ____ of how much sugar is in bubble tea.',['aware','familiar','clever','visible'],'知道；意識到','大部分學生都不知道珍珠奶茶裡有多少糖。'],
+['L8','w','It was ____ of you to bring an extra umbrella.',['clever','dizzy','violent','messy'],'聰明的','你多帶一把傘真是聰明。'],
+['L8','d','The company\'s ____ went up by 20 percent this year.',['profit','urge','trap','impulse'],'利潤','這家公司今年的利潤成長了百分之二十。'],
+['L8','d','Your bag is ____ to mine, but mine is a little bigger.',['similar','visible','clever','dizzy'],'相似的','你的包包跟我的很像，但我的大一點。'],
+['L8','d','There is a strong ____ between the two sisters; they look almost the same.',['similarity','impulse','strategy','advantage'],'相似性；相似處','那兩姊妹非常相像，看起來幾乎一模一樣。'],
+['L8','d','The ____ result of the game surprised everyone.',['eventual','dizzy','innocent','messy'],'最後的','那場比賽最後的結果讓大家都很驚訝。'],
+['L8','d','The movie helped raise ____ of ocean pollution.',['awareness','permission','violence','determination'],'意識；認識','那部電影幫助提升了大家對海洋汙染的意識。'],
+['L8','p','If you don\'t study, you ____ fail the test.',['are likely to','line up','set up','start off'],'有可能會','如果你不讀書，你很可能會考不及格。'],
+['L8','p','Keep a bottle of water ____ when you are studying.',['within reach','line up','set up','start off'],'在伸手可及的範圍內','讀書時把一瓶水放在伸手可及的地方。'],
+['L8','p','Hundreds of fans ____ outside the store to buy the new phone.',['lined up','set up','started off','took advantage of'],'排隊','數百名粉絲在店外排隊買新手機。'],
+['L8','p','Let\'s ____ the sunny weather and go hiking.',['take advantage of','line up','set up','be likely to'],'利用','我們趁著好天氣去爬山吧。'],
+['L8','p','The workers ____ a big tent for the outdoor concert.',['set up','lined up','started off','took advantage of'],'設立；設置','工作人員為戶外音樂會搭起了一個大帳篷。'],
+['L8','p','Let\'s ____ with a warm-up before we play basketball.',['start off','line up','set up','take advantage of'],'開始','打籃球前，我們先從暖身開始吧。'],
+['L9','w','The teacher gave us ____ instructions on how to write the report.',['detailed','destructive','violent','innocent'],'詳細的；細緻的','老師給了我們寫報告的詳細說明。'],
+['L9','w','Don\'t leave your room in a ____ before you go to school.',['mess','contrast','horror','permission'],'凌亂；髒亂','上學前別把房間弄得一團亂。'],
+['L9','w','Many students ____ their thanks to the teacher with cards on Teachers\' Day.',['express','associate','pollute','permit'],'表達','許多學生在教師節用卡片向老師表達謝意。'],
+['L9','w','What\'s your ____ of the new school rule?',['opinion','effort','community','violence'],'想法；意見','你對新校規有什麼看法？'],
+['L9','w','The teacher asked us to ____ the two poems and find their differences.',['contrast','pollute','permit','destroy'],'對比；對照','老師要我們對照這兩首詩，找出它們的不同。'],
+['L9','w','To my ____, I found a big spider in my shoe.',['horror','effort','community','opinion'],'恐懼','令我驚恐的是，我在鞋子裡發現一隻大蜘蛛。'],
+['L9','w','The police finally proved the man\'s ____.',['innocence','violence','pollution','effort'],'無辜；純真','警方終於證明了那個男人的清白。'],
+['L9','w','____ is never the right way to solve problems.',['Violence','Innocence','Permission','Awareness'],'暴力','暴力從來不是解決問題的正確方法。'],
+['L9','w','The movie has amazing ____ effects.',['visual','criminal','messy','innocent'],'視覺的','那部電影有很驚人的視覺效果。'],
+['L9','w','Plastic ____ in the ocean kills many sea animals every year.',['pollution','permission','innocence','community'],'汙染','海洋中的塑膠汙染每年害死許多海洋動物。'],
+['L9','w','You can\'t leave the classroom without the teacher\'s ____.',['permission','pollution','expression','opinion'],'許可；准許','沒有老師的許可，你不能離開教室。'],
+['L9','w','Thanks to everyone\'s ____, our class won first place in the singing contest.',['effort','violence','horror','mess'],'努力','多虧大家的努力，我們班在歌唱比賽拿到第一名。'],
+['L9','w','Our ____ holds a big party for all the neighbors every Christmas.',['community','opinion','contrast','effort'],'社區','我們社區每年聖誕節都會為所有鄰居辦一場大派對。'],
+['L9','w','I always ____ summer with watermelon and the beach.',['associate','permit','pollute','contrast'],'聯想','我總是把夏天和西瓜、海灘聯想在一起。'],
+['L9','w','The man was arrested for ____ activity.',['criminal','visual','detailed','grateful'],'犯罪的','那名男子因犯罪活動被逮捕。'],
+['L9','w','Earthquakes can be very ____ to old buildings.',['destructive','innocent','familiar','grateful'],'破壞性的；毀滅性的','地震對老舊建築可能有很大的破壞力。'],
+['L9','d','Please check every ____ of your answer sheet before you hand it in.',['detail','mess','horror','effort'],'細節','交卷前請檢查答案卷的每個細節。'],
+['L9','d','Your handwriting is too ____; I can\'t read it.',['messy','visual','grateful','aware'],'凌亂的；髒亂的','你的字太潦草了，我看不懂。'],
+['L9','d','The look on his face was an ____ of surprise.',['expression','permission','pollution','association'],'表達','他臉上的神情流露出驚訝。'],
+['L9','d','I had a ____ dream about falling from a tall building.',['horrible','innocent','grateful','visual'],'可怕的；令人害怕的','我做了一個從高樓掉下來的可怕夢。'],
+['L9','d','The scary movie ____ the young children.',['horrified','permitted','expressed','associated'],'使人恐懼；驚嚇','那部恐怖片嚇壞了年幼的孩子們。'],
+['L9','d','The ____ look on the puppy\'s face made everyone smile.',['innocent','criminal','destructive','horrible'],'無辜的；純真的','小狗臉上純真的表情讓大家都笑了。'],
+['L9','d','Some ____ video games are not suitable for children.',['violent','innocent','grateful','familiar'],'暴力的','有些暴力電玩不適合小孩玩。'],
+['L9','d','Cars and motorcycles ____ the air in big cities.',['pollute','permit','associate','express'],'汙染','汽機車汙染了大城市的空氣。'],
+['L9','d','Smoking is not ____ in public places in Taiwan.',['permitted','polluted','associated','expressed'],'許可；准許','在台灣，公共場所禁止吸菸。'],
+['L9','d','There is a close ____ between sleep and good health.',['association','permission','violence','expression'],'聯想','睡眠和健康之間有密切的關聯。'],
+['L9','d','Stealing a bike is a ____.',['crime','effort','opinion','mess'],'犯罪行為','偷腳踏車是犯罪行為。'],
+['L9','d','The strong typhoon ____ many fruit trees in the area.',['destroyed','permitted','expressed','associated'],'破壞；毀滅','強烈颱風摧毀了這個地區的許多果樹。'],
+['L9','d','The war caused the ____ of many homes.',['destruction','permission','expression','association'],'破壞；毀滅','那場戰爭摧毀了許多家園。'],
+['L9','p','This phone ____ four colors, including pink and gold.',['comes in','stands for','gets rid of','starts off'],'具有（形狀、尺寸等）','這款手機有四種顏色，包括粉紅色和金色。'],
+['L9','p','What does the letter "B" ____ on this map?',['stand for','come in','get rid of','line up'],'代表','這張地圖上的字母「B」代表什麼？'],
+['L9','p','The little boy ate ____ candy for lunch, so he got a stomachache.',['nothing but','stood for','came in','got rid of'],'只不過是；僅僅','那個小男孩午餐只吃了糖果，所以肚子痛。'],
+['L9','p','How can I ____ this bad smell in my room?',['get rid of','stand for','come in','start off'],'去除；擺脫','我要怎麼去除房間裡的臭味？'],
+['L9','p','____ math, Sam is always the first to finish the test.',['When it comes to','Nothing but','Stand for','Get rid of'],'當談到⋯⋯時','說到數學，Sam 總是第一個寫完考卷。'],
+['R3','w','My uncle is a movie ____, and he has made three films.',['director','customer','applicant','criminal'],'導演','我舅舅是電影導演，他已經拍了三部電影。'],
+['R3','w','This ____ shows the real lives of fishermen in Taitung.',['documentary','industry','proof','damage'],'紀錄片','這部紀錄片呈現台東漁民的真實生活。'],
+['R3','w','The car ____ creates many jobs in that country.',['industry','scenery','proof','tragedy'],'產業','汽車產業在那個國家創造了許多工作機會。'],
+['R3','w','The ____ asked us to smile before taking the class photo.',['photographer','customer','applicant','criminal'],'攝影師','攝影師在拍班級合照前要我們微笑。'],
+['R3','w','This picture ____ the moment when our team won the game.',['captures','buries','sheds','prevents'],'拍攝','這張照片拍下了我們隊贏得比賽的那一刻。'],
+['R3','w','The police need more ____ before they can arrest him.',['proof','damage','scenery','impact'],'證據','警方需要更多證據才能逮捕他。'],
+['R3','w','Too much sun can cause ____ to your skin.',['damage','proof','scenery','industry'],'損害；傷害','曬太多太陽可能會傷害你的皮膚。'],
+['R3','w','Music can have a calming ____ on people.',['effect','proof','scenery','tragedy'],'影響','音樂能讓人平靜下來。'],
+['R3','w','The government built a park for the ____ of wild birds.',['conservation','tragedy','disaster','industry'],'保護','政府為了保護野鳥建了一座公園。'],
+['R3','w','Please ____ your weight every morning for a week.',['record','bury','shed','prevent'],'記錄','請連續一週每天早上記錄你的體重。'],
+['R3','w','The flood was a big ____ for the farmers.',['disaster','masterpiece','documentary','scenery'],'災難','那場水災對農民來說是一大災難。'],
+['R3','w','The pirates ____ the treasure on a small island.',['buried','shed','recorded','captured'],'掩埋','海盜把寶藏埋在一座小島上。'],
+['R3','w','She ____ tears of joy when she heard the good news.',['shed','buried','recorded','prevented'],'流下','她聽到好消息時流下了喜悅的眼淚。'],
+['R3','w','Washing your hands can help ____ the flu.',['prevent','bury','record','shed'],'預防；阻止','洗手可以幫助預防流感。'],
+['R3','w','The plane crash was a ____ that shocked the whole country.',['tragedy','masterpiece','documentary','scenery'],'悲劇','那場空難是震驚全國的悲劇。'],
+['R3','w','The Mona Lisa is one of the most famous ____ in the world.',['masterpieces','industries','disasters','conservations'],'傑作','《蒙娜麗莎》是世界上最有名的傑作之一。'],
+['R3','w','Taroko Gorge is famous for its amazing ____.',['scenery','damage','proof','impact'],'風景；景色','太魯閣峽谷以壯麗的景色聞名。'],
+['R3','w','Social media has a huge ____ on teenagers today.',['impact','scenery','proof','masterpiece'],'影響','社群媒體對現今的青少年有很大的影響。'],
+['R3','w','We are ____ for all the help you gave us.',['grateful','destructive','criminal','visible'],'感激的','我們很感激你給我們的所有幫助。'],
+['R3','p','Our small band ____ by playing at school events.',['started out','paid off','came in','stood for'],'開始','我們的小樂團一開始是在學校活動中表演。'],
+['R3','p','My grandpa ____ drives because his eyes are getting worse.',['no longer','on the contrary','nothing but','tons of'],'不再','我爺爺因為視力變差，已經不再開車了。'],
+['R3','p','The test wasn\'t easy. ____, it was the hardest one this year.',['On the contrary','No longer','When it comes to','Nothing but'],'相反地','那次考試一點也不簡單。相反地，那是今年最難的一次。'],
+['R3','p','The sad story of the lost child ____ everyone\'s heart.',['tore at','paid off','started out','stood for'],'使某人傷心欲絕','那個走失孩子的悲傷故事讓每個人都心痛不已。'],
+['R3','p','Your practice will ____ one day.',['pay off','start out','come in','stand for'],'得到回報','你的練習總有一天會有回報。'],
+/* ===== 雜誌 English 4U 2026/12 Unit 8 (M8)、Unit 9 (M9) ===== */
+['M8','w','Why the old clock in our classroom stops every Friday is still a ____.',['mystery','creature','location','grain'],'謎團','我們教室的舊時鐘為什麼每個星期五都會停，到現在還是個謎。'],
+['M8','w','Many strange ____ live at the bottom of the deep sea.',['creatures','mysteries','grains','locations'],'生物','許多奇特的生物住在深海的海底。'],
+['M8','w','There was a ____ of sand in my shoe after we walked on the beach.',['grain','flow','rate','mystery'],'細粒；小顆粒','我們在海灘散步後，我的鞋子裡有一粒沙。'],
+['M8','w','The doctor said the man had ____ injuries, even though he looked fine on the outside.',['internal','scientific','religious','historical'],'內部的；體內的','醫生說那名男子雖然外表看起來沒事，但有內傷。'],
+['M8','w','This café is in a great ____, right next to the train station.',['location','mystery','creature','surface'],'地點；位置','這家咖啡店的位置很好，就在火車站旁邊。'],
+['M8','w','The baby birds will ____ from their eggs in about two weeks.',['hatch','breathe','pump','surface'],'孵出；孵化','小鳥大約兩週後會從蛋裡孵出來。'],
+['M8','w','Fish use their gills to ____ underwater.',['breathe','hatch','freeze','twist'],'呼吸','魚用鰓在水中呼吸。'],
+['M8','w','The heart ____ of a baby is much faster than that of an adult.',['rate','flow','grain','shadow'],'率；比率','嬰兒的心率比成人快得多。'],
+['M8','w','Heavy rain increased the ____ of water in the river.',['flow','vision','outline','grain'],'流；流動','大雨讓河水的流量增加了。'],
+['M8','w','The submarine finally ____ after spending three days under the sea.',['surfaced','hatched','breathed','observed'],'浮出水面','潛水艇在海底待了三天後，終於浮出水面。'],
+['M8','w','My brother goes from one ____ to the other: he either eats nothing or eats too much.',['extreme','mystery','creature','approach'],'極度；極端','我弟弟總是從一個極端走到另一個極端：不是什麼都不吃，就是吃太多。'],
+['M8','w','The heart ____ blood to every part of the body.',['pumps','hatches','breathes','surfaces'],'（像唧筒般）壓送','心臟把血液輸送到身體的每個部位。'],
+['M8','d','Spinach is an ____ vegetable, so it is good for your blood.',['iron-rich','alien-like','internal','inner'],'富含鐵的','菠菜是富含鐵質的蔬菜，所以對血液很好。'],
+['M8','d','The deep-sea fish has glowing eyes and an ____ body.',['alien-like','iron-rich','internal','inner'],'像外星生物的','那種深海魚有發光的眼睛和像外星生物般的身體。'],
+['M8','p','The pool looked so cool that the kids couldn\'t wait to ____.',['dive in','stay behind','slow down','come together'],'全心投入；（熱情地）開始；潛入','游泳池看起來好涼爽，孩子們迫不及待要跳進去。'],
+['M8','p','Please ____ when you drive past the school.',['slow down','dive in','stay behind','come together'],'（使）減速，變慢','開車經過學校時請減速。'],
+['M8','p','Everyone went home after the party, but Mia ____ to help clean up.',['stayed behind','dove in','sped up','came together'],'（其他人離開後）留下來','派對結束後大家都回家了，但 Mia 留下來幫忙打掃。'],
+['M8','p','The bus ____ when the traffic light turned green.',['sped up','stayed behind','broke away','came together'],'加速','紅綠燈轉綠時，公車加速了。'],
+['M8','p','The hard training ____ the players to the limit, and some of them got hurt.',['pushed','slowed','stayed','dove'],'把…逼到極限','艱苦的訓練把球員逼到極限，有些人因此受傷。'],
+['M8','r','The sea is full ____ mysteries and wonderful creatures.',['of','with','in','at'],'be full of 充滿','大海充滿了謎團和奇妙的生物。'],
+['M8','r','Years later, the female turtle returns ____ that exact beach to lay her eggs.',['to','at','on','for'],'return to 回到','多年後，雌海龜會回到那片海灘產卵。'],
+['M8','r','The blue whale\'s heart rate drops ____ only two to four beats per minute.',['to','at','on','with'],'drop to 降到','藍鯨的心率會降到每分鐘只有兩到四下。'],
+['M8','r','Octopuses\' blood relies ____ a copper-rich protein.',['on','in','at','to'],'rely on 依靠','章魚的血液依靠一種富含銅的蛋白質。'],
+['M8','r','Oxygen passes ____ the water into the blood.',['from','at','on','by'],'pass from A into B 從 A 進入 B','氧氣從水中進入血液。'],
+['M8','r','Two of the octopus\'s hearts pump blood ____ the gills.',['through','at','on','of'],'pump through 輸送通過','章魚的其中兩顆心臟把血液輸送通過鰓。'],
+['M8','r','The smallest grains of sand gather ____ the middle of the circle.',['in','on','to','by'],'in the middle 在中央','最細小的沙粒聚集在圓的中央。'],
+['M8','r','____ humans, octopuses have blue blood.',['Unlike','Without','Besides','Through'],'unlike 與…不同','與人類不同，章魚的血是藍色的。'],
+['M8','s','____ by the smell of food, the hungry cat walked into the kitchen.',['Attracted','Attracting','Attract','Attracts'],'V-ing/p.p. …, S + V …（分詞構句）','被食物的香味吸引，那隻餓貓走進了廚房。'],
+['M8','s','____ in simple English, the book is easy for children to read.',['Written','Writing','Write','Writes'],'V-ing/p.p. …, S + V …（分詞構句）','這本書用簡單的英文寫成，小孩讀起來很容易。'],
+['M8','s','____ the bad news, Lily started to cry.',['Hearing','Heard','Hears','Hear'],'V-ing/p.p. …, S + V …（分詞構句）','聽到壞消息，Lily 哭了起來。'],
+['M8','s','____ his homework, Ben went out to play basketball.',['Having finished','Finish','Finishes','Being finished'],'V-ing/p.p. …, S + V …（分詞構句）','寫完功課後，Ben 出門去打籃球。'],
+['M8','s','No animal on Earth is ____ than the blue whale.',['bigger','biggest','big','the biggest'],'否定 + 比較級 = 最高級','地球上沒有任何動物比藍鯨更大。'],
+['M8','s','Nothing is ____ than spending time with my family.',['more important','most important','important','the most important'],'否定 + 比較級 = 最高級','沒有什麼比和家人相處更重要。'],
+['M8','s','No one in my class runs ____ than Tom.',['faster','fastest','fast','the fastest'],'否定 + 比較級 = 最高級','我們班上沒有人跑得比 Tom 快。'],
+['M9','w','The chef likes to ____ with new flavors, like mango and chili.',['experiment','observe','apply','freeze'],'試驗；嘗試','那位主廚喜歡嘗試新口味，像是芒果和辣椒。'],
+['M9','w','The old fort is a ____ site that tells us about Taiwan\'s past.',['historical','pure','inner','scientific'],'歷史（上）的','那座古堡是一處能讓我們了解台灣過去的歷史遺址。'],
+['M9','w','Christmas is a ____ holiday for many Christians.',['religious','surrounding','pure','internal'],'宗教的','對許多基督徒來說，聖誕節是宗教節日。'],
+['M9','w','Students went to the beach to ____ how crabs move.',['observe','apply','freeze','twist'],'觀察；注意','學生們到海邊觀察螃蟹怎麼移動。'],
+['M9','w','In the afternoon, the tall building casts a long ____ on the street.',['shadow','vision','grain','approach'],'影子；陰影','下午時，那棟高樓在街上投下長長的影子。'],
+['M9','w','Hualien and its ____ mountains are beautiful in spring.',['surrounding','inner','pure','religious'],'附近的；周圍的','花蓮和周圍的山在春天很美。'],
+['M9','w','There is no ____ proof that this drink can make you smarter.',['scientific','religious','inner','surrounding'],'科學的','沒有科學證據證明這種飲料能讓你變聰明。'],
+['M9','w','Eating carrots is said to be good for your ____.',['vision','shadow','outline','approach'],'視覺','據說吃胡蘿蔔對視力有益。'],
+['M9','w','____ some sunscreen before you go to the beach.',['Apply','Observe','Freeze','Twist'],'塗；抹','去海邊前先擦一點防曬乳。'],
+['M9','w','This sweater is made of ____ wool, with nothing else added.',['pure','inner','internal','religious'],'單純的；純正的','這件毛衣是純羊毛做的，沒有添加其他材料。'],
+['M9','w','Our teacher tried a new ____ to teaching grammar: using songs.',['approach','vision','outline','shadow'],'方式；方法','我們老師嘗試了一種教文法的新方法：用歌曲教。'],
+['M9','w','Water will ____ when the temperature drops below zero.',['freeze','breathe','twist','apply'],'凝固；停頓','溫度降到零度以下時，水會結冰。'],
+['M9','w','We found an old coin ____ the sofa cushion.',['beneath','unlike','besides','through'],'在…之下','我們在沙發坐墊底下找到一枚舊硬幣。'],
+['M9','w','The wire was so soft that I could ____ it into a heart shape.',['twist','freeze','observe','breathe'],'彎曲；變形','那條鐵絲很軟，我可以把它彎成愛心形狀。'],
+['M9','w','Her painting is an ____ of her love for her hometown.',['expression','imagination','outline','approach'],'表達；表示','她的畫表達了她對家鄉的愛。'],
+['M9','w','First, draw the ____ of the mountain, and then color it in.',['outline','vision','approach','imagination'],'輪廓線','先畫出山的輪廓，再塗上顏色。'],
+['M9','w','Children have a rich ____; they can turn a box into a spaceship.',['imagination','outline','shadow','flow'],'想像力；想像','小孩子的想像力很豐富，能把一個箱子變成太空船。'],
+['M9','w','Yoga helps me find ____ peace when I feel stressed.',['inner','historical','scientific','surrounding'],'內心的','壓力大的時候，瑜伽幫助我找到內心的平靜。'],
+['M9','d','Monet was a famous ____ painter from France.',['Impressionist','Impression','Impressionism','impress'],'印象派的；印象派畫家','莫內是來自法國的著名印象派畫家。'],
+['M9','d','My first ____ of the city was that it was very clean.',['impression','Impressionism','Impressionist','impress'],'印象','我對這座城市的第一印象是很乾淨。'],
+['M9','p','The young singer wanted to ____ her old cute image.',['break away from','come together','side by side','in place'],'擺脫，脫離','那位年輕歌手想擺脫她以往可愛的形象。'],
+['M9','p','He talks ____ he knows everything.',['as if','rather than','in place','side by side'],'好像；似乎','他說話的樣子好像什麼都知道。'],
+['M9','p','The price of the tickets changes ____ the day of the week.',['depending on','as if','side by side','in place'],'取決於；根據','票價會根據星期幾而改變。'],
+['M9','p','The singer changed the old song a lot and made it ____.',['her own','as if','in place','side by side'],'將某物內化後賦予自己的特色','那位歌手大幅改編了那首老歌，唱出了自己的味道。'],
+['M9','p','The two best friends sat ____ on the bus.',['side by side','as if','rather than','on the other hand'],'相鄰地；並排地','那兩個好朋友在公車上並肩坐著。'],
+['M9','p','The island looks like a turtle when you see it ____.',['from a distance','side by side','in place','as if'],'從遠處','從遠處看，那座島像一隻烏龜。'],
+['M9','p','The whole class ____ to help clean the beach.',['came together','broke away','slowed down','sped up'],'結合起來；構成整體','全班一起合作幫忙清理海灘。'],
+['M9','p','Use some tape to keep the poster ____.',['in place','side by side','as if','from a distance'],'在原地','用一些膠帶把海報固定住。'],
+['M9','p','Living in a big city is convenient. ____, it can be noisy and crowded.',['On the other hand','As if','Side by side','In place'],'另一方面','住在大城市很方便。另一方面，可能也很吵又擁擠。'],
+['M9','r','Impressionist painters broke away ____ the old rules.',['from','with','to','of'],'break away from 擺脫','印象派畫家擺脫了舊有的規則。'],
+['M9','r','As painters kept experimenting, Impressionism developed ____ Neo-Impressionism.',['into','onto','from','by'],'develop into 發展成','隨著畫家不斷嘗試，印象派發展成新印象派。'],
+['M9','r','A critic viewed the painting more ____ a quick sketch than a finished work.',['as','with','for','to'],'view A as B 將 A 視為 B','一位評論家認為那幅畫比較像速寫，而不是完成的作品。'],
+['M9','r','Some artists were especially interested ____ scientific ideas about color.',['in','on','at','with'],'be interested in 對…有興趣','有些藝術家對色彩的科學理論特別感興趣。'],
+['M9','r','Seurat emerged ____ one of the leading figures of Neo-Impressionism.',['as','to','for','with'],'emerge as 被公認為','秀拉成為新印象派的代表人物之一。'],
+['M9','r','Paul Cézanne is known ____ the father of modern art.',['as','by','to','with'],'be known as 被稱為','保羅．塞尚被稱為現代藝術之父。'],
+['M9','r','Van Gogh turned ordinary scenes ____ powerful expressions of feeling.',['into','onto','from','at'],'turn A into B 把 A 變成 B','梵谷把平凡的景象變成強而有力的情感表達。'],
+['M9','r','These artists cared more ____ how to express personal feelings.',['about','with','of','on'],'care about 在意','這些藝術家更在意如何表達個人感受。'],
+['M9','r','A painting can be a window ____ the artist\'s mind and soul.',['into','onto','at','by'],'a window into 一扇通往…的窗','一幅畫可以是一扇通往藝術家思想與靈魂的窗。'],
+['M9','s','Many people regard Monet ____ one of the greatest painters.',['as','to','for','like'],'view/regard/see/think of + A + as + B','許多人認為莫內是最偉大的畫家之一。'],
+['M9','s','My parents still see me ____ a child, even though I am 16.',['as','to','for','with'],'view/regard/see/think of + A + as + B','雖然我已經 16 歲了，爸媽還是把我當小孩。'],
+['M9','s','Jay is looked upon ____ the best singer in our school.',['as','to','for','at'],'view/regard/see/think of + A + as + B','Jay 被認為是我們學校最會唱歌的人。'],
+['M9','s','We decided to eat at home ____ at a restaurant.',['rather than','so that','as if','unless'],'rather than（而不是）','我們決定在家吃，而不是去餐廳吃。'],
+['M9','s','Ted ordered tea ____ coffee because he wanted to sleep well tonight.',['rather than','so that','as if','because'],'rather than（而不是）','Ted 點了茶而不是咖啡，因為他今晚想好好睡覺。'],
+/* 介系詞搭配（r，取自課文）*/
+['L7','r','Ada\'s grandma applied ____ the free music lessons for her.',['for','to','with','on'],'apply for 申請','Ada 的奶奶幫她報名了免費的音樂課。'],
+['L7','r','Ada wanted to be carried away ____ the power of music.',['by','with','of','for'],'be carried away by 陶醉於','Ada 想要陶醉在音樂的力量裡。'],
+['L7','r','At first, only screeches came ____ of the instruments.',['out','up','off','away'],'come out of 由⋯⋯產生','一開始，那些樂器只發出刺耳的聲音。'],
+['L7','r','The garbage picker was good ____ using tools.',['at','in','for','on'],'be good at 擅長','那位拾荒者很擅長使用工具。'],
+['L7','r','The children learned to have faith ____ their own abilities.',['in','on','to','for'],'have faith in 對⋯⋯有信心','孩子們學會了對自己的能力有信心。'],
+['L7','r','Ada really looked forward ____ the music lessons.',['to','for','at','on'],'look forward to 期待','Ada 非常期待上音樂課。'],
+['L7','r','Many young people left the village ____ pursuit of a better life.',['in','on','at','for'],'in pursuit of 追求','許多年輕人為了追求更好的生活離開了村莊。'],
+['L8','r','Products that are aimed ____ children are placed on lower shelves.',['at','to','for','on'],'be aimed at 針對','以兒童為對象的商品會被放在較低的貨架上。'],
+['L8','r','Candy bars are displayed near the cash register, ____ quick reach.',['within','without','under','above'],'within reach 伸手可及','糖果棒陳列在收銀台旁，伸手就拿得到。'],
+['L8','r','Customers line up at the cash register to pay ____ their things.',['for','with','to','on'],'pay for 付⋯⋯的錢','顧客們在收銀台排隊結帳。'],
+['L8','r','Try to be more aware ____ the clever strategies that stores use.',['of','with','for','to'],'be aware of 意識到','試著多留意商店使用的聰明策略。'],
+['L8','r','Be careful not to fall ____ the traps that convenience stores set.',['into','onto','off','over'],'fall into 落入','小心別掉進便利商店設下的陷阱。'],
+['L8','r','Shops take advantage ____ this by setting up bar-style seating.',['of','for','to','in'],'take advantage of 利用','商店利用這一點設置吧台式座位。'],
+['L8','r','Smart shop owners place popular items ____ eye level.',['at','in','on','by'],'at eye level 在視線高度','聰明的店家會把熱門商品放在視線高度的位置。'],
+['L9','r','Many of Banksy\'s works contrast the horror of war ____ the innocence of children.',['with','from','for','at'],'contrast A with B 將 A 與 B 對比','班克斯的許多作品將戰爭的恐怖與孩子的純真做對比。'],
+['L9','r','Many people believe that graffiti is associated ____ criminal activity.',['with','to','for','by'],'be associated with 與⋯⋯有關聯','許多人認為塗鴉和犯罪活動有關。'],
+['L9','r','Most graffiti is done ____ permission.',['without','within','under','against'],'without permission 未經許可','大部分的塗鴉都是未經許可畫的。'],
+['L9','r','Works like this call attention ____ the need for positive change.',['to','for','on','with'],'call attention to 喚起對⋯⋯的注意','這樣的作品喚起人們對正向改變的重視。'],
+['L9','r','Graffiti comes ____ all shapes and sizes.',['in','on','at','with'],'come in 具有（形狀、尺寸）','塗鴉有各種形狀和大小。'],
+['L9','r','Graffiti artists paint ____ walls rather than on paper.',['on','in','at','by'],'paint on 畫在⋯⋯上','塗鴉藝術家是畫在牆上，而不是畫在紙上。'],
+['L9','r','Which side of the wall are you ____ when it comes to graffiti?',['on','in','at','by'],'be on one\'s side 站在⋯⋯那一邊','說到塗鴉，你站在牆的哪一邊？'],
+['R3','r','Chi Po-lin didn\'t start out ____ the movie industry.',['in','on','at','with'],'start out in 從⋯⋯起步','齊柏林並不是從電影業起步的。'],
+['R3','r','He worked ____ the government as an aerial photographer.',['for','at','on','to'],'work for 為⋯⋯工作','他曾以空拍攝影師的身分替政府工作。'],
+['R3','r','High-mountain farming has a harmful effect ____ soil and water conservation.',['on','in','to','at'],'have an effect on 對⋯⋯有影響','高山農業對水土保持有不良的影響。'],
+['R3','r','Some of his photos offered proof of man-made damage ____ the environment.',['to','on','for','at'],'damage to 對⋯⋯的損害','他的一些照片提供了人為破壞環境的證據。'],
+['R3','r','He was inspired to focus ____ the island\'s actual state.',['on','in','at','to'],'focus on 專注於','他受到啟發，開始專注於這座島的真實樣貌。'],
+['R3','r','Millions are grateful ____ Chi for sharing his views of our homeland.',['to','for','with','at'],'be grateful to sb. 感激某人','數百萬人都很感激齊柏林分享他眼中的家鄉。'],
+['R3','r','Chi flew ____ the disaster areas to check the destruction.',['over','under','beside','below'],'fly over 飛越','齊柏林飛越災區查看受損情況。'],
+/* 句型（s）*/
+['L7','s','Before the concert, Ada had her violin ____ by a professional.',['checked','check','checking','to check'],'S + have + O + p.p.（請人／使⋯⋯被⋯⋯）','音樂會前，Ada 請專業人士檢查她的小提琴。'],
+['L7','s','My dad had the broken window ____ last weekend.',['repaired','repair','repairing','to repair'],'S + have + O + p.p.（請人／使⋯⋯被⋯⋯）','我爸爸上週末找人修好了破掉的窗戶。'],
+['L7','s','Amy went to the hair salon and had her hair ____ short.',['cut','cutting','to cut','cuts'],'S + have + O + p.p.（請人／使⋯⋯被⋯⋯）','Amy 去美髮院把頭髮剪短了。'],
+['L7','s','With the money they earned, the kids had new houses ____ for their families.',['built','build','building','to build'],'S + have + O + p.p.（請人／使⋯⋯被⋯⋯）','孩子們用賺來的錢為家人蓋了新房子。'],
+['L7','s','The new student didn\'t know where ____ his school uniform.',['to buy','buying','bought','buys'],'wh- + to + VR','那位新同學不知道要去哪裡買制服。'],
+['L7','s','Can you show me how ____ this coffee machine?',['to use','using','used','uses'],'wh- + to + VR','你可以教我怎麼用這台咖啡機嗎？'],
+['L7','s','Mary couldn\'t decide whether ____ John the bad news.',['to tell','telling','told','tells'],'wh- + to + VR','Mary 無法決定要不要告訴 John 那個壞消息。'],
+['L7','s','On the huge stage, the kids felt dizzy and didn\'t know what ____.',['to do','doing','done','does'],'wh- + to + VR','在巨大的舞台上，孩子們頭暈目眩，不知道該怎麼辦。'],
+['L8','s','The more visible the products are, ____ it is for shoppers to notice them.',['the easier','easier','the easiest','more easy'],'The + 比較級..., the + 比較級...（愈⋯⋯愈⋯⋯）','商品愈顯眼，顧客就愈容易注意到。'],
+['L8','s','____ people stay in the store, the more products they buy.',['The longer','Longer','The longest','As long'],'The + 比較級..., the + 比較級...（愈⋯⋯愈⋯⋯）','人們在店裡待得愈久，買的東西就愈多。'],
+['L8','s','The more you practice, ____ your English will become.',['the better','better','the best','the good'],'The + 比較級..., the + 比較級...（愈⋯⋯愈⋯⋯）','你練習得愈多，英文就會變得愈好。'],
+['L8','s','The harder the wind blew, ____ the traveler pulled his coat around himself.',['the tighter','tighter','the tightest','more tight'],'The + 比較級..., the + 比較級...（愈⋯⋯愈⋯⋯）','風吹得愈猛，旅人就把大衣裹得愈緊。'],
+['L8','s','The more I talk with you, ____ I like you.',['the more','more','the most','much'],'The + 比較級..., the + 比較級...（愈⋯⋯愈⋯⋯）','我和你聊得愈多，就愈喜歡你。'],
+['L8','s','Toys are placed on lower shelves ____ young shoppers will surely see them.',['so that','even though','unless','as if'],'S + V... + so that + S + aux. + VR（以便）','玩具被放在較低的貨架上，好讓小朋友一定看得到。'],
+['L8','s','Tim leaves home very early ____ he can avoid the rush-hour traffic.',['so that','although','unless','as if'],'S + V... + so that + S + aux. + VR（以便）','Tim 很早出門，以便避開尖峰時段的車潮。'],
+['L8','s','Cindy spoke in a whisper so that Mark ____ hear her secret.',['wouldn\'t','isn\'t','hasn\'t','wasn\'t'],'S + V... + so that + S + aux. + VR（以便）','Cindy 小聲說話，免得 Mark 聽到她的祕密。'],
+['L8','s','Ryan works very hard so that he ____ get a promotion.',['can','is','has','does'],'S + V... + so that + S + aux. + VR（以便）','Ryan 非常努力工作，以便能獲得升遷。'],
+['L9','s','David fell off the stage, ____ his leg.',['breaking','broke','broken','breaks'],'S + V..., V-ing/p.p.（分詞構句）','David 從舞台上摔下來，摔斷了腿。'],
+['L9','s','Liz stared at the model, ____ by his handsome looks.',['amazed','amazing','amaze','amazes'],'S + V..., V-ing/p.p.（分詞構句）','Liz 盯著那位模特兒，被他帥氣的外表驚豔。'],
+['L9','s','Graffiti art starts as sketches, ____ with vivid pictures and details later.',['perfected','perfecting','perfect','perfects'],'S + V..., V-ing/p.p.（分詞構句）','塗鴉藝術從草圖開始，之後再用生動的圖案和細節加以完善。'],
+['L9','s','The city has a huge graffiti problem, ____ millions of dollars every year to clean it up.',['spending','spent','spends','spend'],'S + V..., V-ing/p.p.（分詞構句）','這座城市有嚴重的塗鴉問題，每年花費數百萬美元清理。'],
+['L9','s','The angry lion jumped up, ____ to catch the tiny mouse.',['wanting','wanted','wants','want'],'S + V..., V-ing/p.p.（分詞構句）','憤怒的獅子跳了起來，想抓住那隻小老鼠。'],
+['L9','s','Some people love graffiti, ____ others hate it.',['while','so that','because','unless'],'while / whereas（然而；對比）','有些人喜歡塗鴉，然而有些人討厭它。'],
+['L9','s','The gun represents violence, ____ the flower stands for peace.',['whereas','because','so that','unless'],'while / whereas（然而；對比）','槍代表暴力，而花象徵和平。'],
+['L9','s','Kevin is outgoing and friendly, ____ his twin brother is shy and quiet.',['while','because','so that','unless'],'while / whereas（然而；對比）','Kevin 外向又友善，而他的雙胞胎弟弟害羞又安靜。'],
+['L9','s','Betty loves seafood, ____ her husband never eats fish.',['whereas','so','because','unless'],'while / whereas（然而；對比）','Betty 很愛海鮮，而她先生從來不吃魚。'],
+['R3','s','It was by reading these articles ____ Chi realized the problem.',['that','what','which','when'],'It is/was ... that ...（強調句）','正是透過閱讀這些文章，齊柏林才意識到這個問題。'],
+['R3','s','It is through hard work ____ dreams come true.',['that','what','which','where'],'It is/was ... that ...（強調句）','夢想正是透過努力才會實現。'],
+['R3','s','He started to think about how ____ such tragedies.',['to prevent','preventing','prevented','prevents'],'wh- + to + VR','他開始思考該如何預防這樣的悲劇。'],
+['R3','s','He quit his job ____ he could start working on the documentary.',['so that','even though','unless','as if'],'S + V... + so that + S + aux. + VR（以便）','他辭掉工作，以便開始拍攝紀錄片。']
+];
+
+/* ===== 攻略對象（暫代角色，之後換成老師提供的角色）likes：四個選擇點各自喜歡的選項 ===== */
+const CAST=[
+{id:'yc',name:'陳以澄',g:'M',club:'籃球隊',tag:'陽光直率',desc:'籃球隊隊長，笑起來像夏天。最欣賞衝第一的熱血笨蛋。',col:'#ff9f43',likes:[0,1,0,0],
+ ok:['哇，你也太強了吧！','不錯嘛，跟我投籃一樣準！'],ng:['沒關係啦，下一題一起加油！','哈哈，這題我也差點答錯。'],
+ S:'我一直在想，你什麼時候才會說出口……好，我們在一起吧！',A:'我……我現在腦袋有點亂，可以等我想清楚再回答你嗎？'},
+{id:'yr',name:'林予辰',g:'M',club:'熱音社',tag:'酷酷話少',desc:'熱音社吉他手，話很少。喜歡安靜又冷靜的人。',col:'#5f6cff',likes:[1,0,1,1],
+ ok:['……嗯，答得好。','你比我想的還厲害。'],ng:['……沒關係，再一次。','這個字，我之後教你。'],
+ S:'我寫了一首歌，原本不知道要唱給誰聽……現在知道了。',A:'……讓我再想想，好嗎？'},
+{id:'ja',name:'許靖安',g:'M',club:'圖書股長',tag:'溫柔學霸',desc:'全年級第一，講解超有耐心。欣賞做事有計畫的人。',col:'#2bb673',likes:[0,1,1,1],
+ ok:['答對了！你最近有在複習吧？','很棒，這個字很多人會搞混。'],ng:['別擔心，我們一起再看一次。','這題有陷阱，下次一定沒問題。'],
+ S:'其實我在圖書館一直偷偷看著你……我也喜歡你。',A:'謝謝你……我需要一點時間整理心情。'},
+{id:'zq',name:'周芷晴',g:'F',club:'田徑隊',tag:'元氣開朗',desc:'田徑隊短跑王牌，永遠充滿活力。喜歡陪她到處跑的人。',col:'#ff5c8a',likes:[1,1,0,0],
+ ok:['耶！你反應好快！','太讚了，給你一個大拇指！'],ng:['哎呀，差一點點！','沒事沒事，跑步也要練習才會快嘛！'],
+ S:'我跑得再快，也想停下來等你。好，我們在一起！',A:'等、等一下！我心跳太快了，讓我冷靜一下再回答你！'},
+{id:'ry',name:'江若語',g:'F',club:'攝影社',tag:'文靜神秘',desc:'攝影社社員，總是默默觀察世界。喜歡懂得欣賞美的人。',col:'#39c0ff',likes:[0,0,1,1],
+ ok:['……好厲害。','這一刻，我想拍下來。'],ng:['沒關係的，慢慢來。','這個字我也背了好久。'],
+ S:'我相機裡最多的照片……都是你。我願意。',A:'我……還不知道怎麼回答，可以再給我一點時間嗎？'},
+{id:'me',name:'蘇沐恩',g:'F',club:'學生會',tag:'傲嬌會長',desc:'學生會副會長，嘴上嚴格心很軟。討厭莽撞的人。',col:'#a55eea',likes:[1,1,0,1],
+ ok:['哼，還算可以啦。','……你今天表現不錯嘛。'],ng:['真是的，這種題目也會錯？','……下次我陪你複習，不准拒絕。'],
+ S:'笨蛋……我等這句話等很久了。好啦，我答應你。',A:'你、你突然說這個幹嘛啦！……我考慮一下。'}
+];
+const RIVAL='{rv}';
+const RIVALS={M:{name:'顧凜',img:'rv'},F:{name:'沈冰',img:'rf'}};
+
+/* ===== 計分規則 ===== */
+const PTS={w:1,d:1,p:1,r:1,s:2};
+const LN={L7:'課本L7',L8:'課本L8',L9:'課本L9',R3:'課本R3',M8:'雜誌U8',M9:'雜誌U9'};
+const TYPE_NAME={w:'單字',d:'衍生字',p:'片語',r:'介系詞搭配',s:'句型'};
+/* 20 題的題型順序：v=單字或衍生字 */
+const SLOTS=['vvvvvvvvvvpp','vvvvvvvvpppprr','vvvvvvvvpppprr','vvvvppprrrss','pprrrrrsssss','rrrssssssss'].join('').split('');
+const MAX=100,NQ=SLOTS.length;
+
+/* ===== 劇情 ===== */
+const SYS='系統';
+const C3={ask:'期中考結束了，你決定——',opts:[['放學陪{n}一起走到車站','c3a'],['報名班上的七星潭淨灘活動','c3b']]};
+const C4={ask:'校慶快到了，你要和{n}一起負責什麼？',opts:[['畫班級塗鴉牆','c4a'],['幫忙拍校園紀錄片','c4b']]};
+const TAUNT=[[RIVAL,'哼，就是你？聽說你最近一直黏著{n}。'],[RIVAL,'連 have + O + p.p. 都搞不清楚的人，也配站在{t}身邊？'],['P','……要比就來比啊。'],[RIVAL,'有意思。下次，我們用英文一決勝負。'],['','{rv}轉身離開，風吹起了{rt}的瀏海。——情敵，出現了。']];
+const CH={
+c1:{t:'第一章 命運之球・覺醒',bg:'field',k:0,pre:[
+ ['','開學第一天，你抱著新課本經過操場。'],
+ ['','{n}站在場邊，低頭看著{club}的招生傳單。'],
+ ['同學','小心——！'],
+ ['#prop','ball'],['','一顆失控的球朝{n}直直飛了過去！你的身體比腦袋先動了起來——','s'],
+ [SYS,'【英雄技能・覺醒】答對題目，擋下命運之球！']],
+ good:[['','你單手接住了球，穩穩擋在{n}面前。四周響起一片驚呼。'],['C','……謝謝你。你叫什麼名字？','h'],['P','我叫{p}。只是剛好路過而已。']],
+ bad:[['','你擋下了球，卻被反彈的球打中額頭……眼前一黑。'],['#bg','nurse'],['','醒來時，你躺在保健室的床上。'],
+  ['校護','醒啦？額頭腫了一個包，冰敷一下就好。剛剛有位同學一直守在門外喔。'],
+  ['','門被輕輕推開，{n}探出頭來。','n'],['#prop','ice'],['C','你還好嗎？……都是為了救我。這個冰袋給你。'],['P','我叫{p}。這點傷，不算什麼。'],['C','噗……明明痛得要命還逞強。不過，真的謝謝你。','h']],
+ choice:{ask:'幾天後的放學時間，你想去哪裡？',opts:[['去學校旁的便利商店','c2a'],['去禮堂看社團成果發表會','c2b']]}},
+c2a:{t:'第二章 便利商店的審判',bg:'store',k:1,pre:[
+ ['','你走進學校旁的便利商店，冷氣迎面吹來。'],
+ ['#prop','card'],['','{n}站在櫃台前，拿著集點卡，猶豫要不要換限量公仔。'],
+ ['','突然，一個高大的學長擠到{t}前面插隊，還不耐煩地推了{t}一下。','s'],
+ ['學長','讓開啦，我趕時間！','a'],
+ [SYS,'【正義執行】答對題目，替{n}討回公道！']],
+ good:[['學長','……好啦好啦，我排隊就是了。'],['C','你剛剛……好帥。','h'],...TAUNT],
+ bad:[['','學長嘟囔著走了，但你說話時聲音有點發抖。'],['C','謝謝你替我出頭。','h'],...TAUNT],
+ choice:C3},
+c2b:{t:'第二章 崩落的舞台',bg:'stage2',k:1,pre:[
+ ['','禮堂裡擠滿了人，社團成果發表會就要開始了。'],
+ ['','{n}被拉來後台幫忙，正焦急地翻找什麼。'],
+ ['#prop','mic'],['C','糟了，等一下要用的麥克風沒有聲音……','s'],
+ ['','頭頂的布景板突然晃了一下，眼看就要倒下來！'],
+ [SYS,'【英雄技能發動】答對題目，撐住崩落的布景板！']],
+ good:[['','你一手撐住布景板，一手接好了麥克風線。'],['C','要不是你，我今天就完蛋了。','h'],...TAUNT],
+ bad:[['','布景板晃了晃，最後被你和工作人員一起扶穩了。'],['C','嚇死我了……還好有你在。','h'],...TAUNT],
+ choice:C3},
+c3a:{t:'第三章 暴雨中的守護者',bg:'rain',k:2,pre:[
+ ['','放學時，天空突然下起暴雨，颱風好像要來了。'],
+ ['','{n}站在校門口看著大雨發愁——{t}沒帶傘。'],
+ ['#prop','umb'],['P','一起撐吧，我陪你走到車站。'],
+ ['#prop','sign'],['','走到半路，一陣狂風吹來，路邊的招牌嘎吱作響，下一秒竟然掉了下來！','s'],
+ [SYS,'【守護者模式啟動】答對題目，拉著{n}躲開招牌！']],
+ good:[['','你一把將{n}拉到身邊，招牌在你們身後重重摔落。'],['C','……你的心跳，好快。','h']],
+ bad:[['','你們狼狽地往旁邊一跳，全身都濕透了。'],['C','哈哈，我們兩個好像落湯雞！','h']],
+ choice:C4},
+c3b:{t:'第三章 怒濤的七星潭',bg:'beach',k:2,pre:[
+ ['','週末，班上到七星潭淨灘，海風吹著藍色的浪。'],
+ ['#prop','trash'],['','{n}蹲在石頭灘上撿塑膠瓶，一不小心踩到濕滑的石頭。'],
+ ['','一道巨浪轟然打上來，{n}整個人往後倒——','s'],
+ [SYS,'【英雄技能發動】答對題目，在浪打上來之前拉住{n}！']],
+ good:[['','你及時抓住{n}的手，把{t}拉回安全的地方。'],['C','你的手……可以再借我握一下嗎？','h']],
+ bad:[['','你抓住了{n}，但自己的鞋子被浪打得濕透。'],['C','害你濕掉了，對不起！我請你喝飲料！','h']],
+ choice:C4},
+c4a:{t:'第四章 情敵來襲・染黑的牆',bg:'wall',k:3,duel:true,pre:[
+ ['','你和{n}連續畫了三個晚上的班級塗鴉牆，隔天卻被人潑了一大片黑漆。'],
+ ['C','怎麼會這樣……我們畫了那麼久……','a'],
+ [RIVAL,'嘖嘖，真慘。{n}，跟這種人一組，難怪會失敗。'],
+ ['P','{rv}……你給我閉嘴。'],
+ [RIVAL,'那就證明給我看。誰贏了，誰就幫{n}把牆修好。'],
+ [SYS,'【情敵對決】答對超過一半，擊退{rv}！（勝 +1／敗 −1）']],
+ good:[[RIVAL,'不可能……我竟然輸給了你？！','a'],['#bg','wall2'],['#prop','spray'],['','你和{n}把黑漆改畫成夜空，畫滿星星，比原本更漂亮。'],['C','跟你一起，好像什麼都做得到。','h']],
+ bad:[[RIVAL,'太弱了。{n}，牆我幫你修就好。','h'],['','你看著{rv}和{n}一起畫牆的背影，握緊了拳頭……'],['C','下次……還是想跟你一起畫。','n']],
+ next:'c5'},
+c4b:{t:'第四章 情敵來襲・夕陽頂樓',bg:'film',k:3,duel:true,pre:[
+ ['#prop','cam'],['','你成了{n}的攝影助理，要拍一支介紹學校的紀錄片。'],
+ ['','頂樓的門突然被推開——'],
+ [RIVAL,'{n}，攝影助理這種事，交給我就好。這傢伙連句型都不會。'],
+ ['','{n}看著鏡頭往後退，完全沒發現{t}身後就是沒有圍欄的邊緣！','s'],
+ [SYS,'【情敵對決】比{rv}先答對，拉住{n}！（勝 +1／敗 −1）']],
+ good:[['','你比{rv}早一步衝過去，從後面穩穩扶住{n}。'],[RIVAL,'……這次算你運氣好。','a'],['C','剛剛那一幕……要是有人幫我們拍下來就好了。','h']],
+ bad:[['','{rv}先一步拉住了{n}，回頭對你冷笑了一下。'],[RIVAL,'看到了嗎？這就是實力的差距。','h'],['C','謝、謝謝你們兩個……','s']],
+ next:'c5'},
+c5:{t:'第五章 黑暗中的英雄',bg:'night',k:-1,pre:[
+ ['','校慶晚會進行到一半，整個禮堂突然停電了！'],
+ ['','黑暗中有人尖叫，你聽見後台傳來{n}的聲音——'],
+ ['C','救命！器材室的門打不開……燈架在搖！','s']],
+ pick:{ask:'你決定——',k:3,opts:[['直接衝進後台！','你什麼都沒想，拔腿就往後台跑。'],['先抓起手電筒再衝進去！','你冷靜地打開手電筒，光線劃破了黑暗。']]},
+ mid:[[SYS,'【最終英雄技能・解放】答對題目，救出{n}！']],
+ good:[['','你撞開器材室的門，在燈架倒下前護著{n}衝了出來。燈光剛好亮起，全場都在為你歡呼。'],['C','我就知道……你一定會來。','h']],
+ bad:[['英文老師','大家別慌！{p}，來幫我一起開門！','s'],['','你和老師一起用力，終於把門打開，{n}平安地走了出來。'],['C','謝謝你一直陪著我。','h']],
+ next:'c6'},
+c6:{t:'終章 煙火下的最終決戰',bg:'fire',k:-1,duel:true,pre:[
+ ['','晚會的最後，操場上空放起了煙火。'],
+ ['','{n}站在你身邊，煙火的光映在{t}臉上。你鼓起勇氣——'],
+ [RIVAL,'等一下！{n}，我……我喜歡你很久了！','s'],
+ ['','{rv}竟然搶先告白了！{n}愣住了，看看{rt}，又看看你。','s'],
+ [SYS,'【最終決戰】用完美的句型，把心意說出口！（勝 +1／敗 −1）']],
+ good:[[RIVAL,'……我輸了。你可要好好對{t}。','a'],['','{rv}轉身離開，背影有點落寞，卻又像是放心了。']],
+ bad:[[RIVAL,'哼，你的告白，連句型都說不好。','h'],['','空氣突然安靜下來……']],
+ next:'END'}
+};
+const INTRO=[
+ ['英文老師','{p}同學，歡迎來到「心動物語」。我是你的英文老師。'],
+ ['英文老師','聽說你喜歡{n}？想追到{t}，光靠帥是不夠的。'],
+ ['英文老師','單字、片語、介系詞答對 +1，句型 +2。答錯會扣分，連續答對 10 題還有連擊加分。'],
+ ['英文老師','劇情選擇要猜中{t}的心意，而且……有個麻煩的情敵正在等著你。'],
+ ['英文老師','一共 75 題，好感度上限 100，要 90 以上才能交往成功。那麼——祝你好運。']];
+const TEACH={R:'……被搶走了啊。句型就是你的武器，下次別再輸給情敵了！',S:'完美！這份成績，連我都要幫你按讚。記得請我喝喜酒……不對，是請我喝飲料。',A:'很接近了！錯的那幾題回去再看一次，下次一定成功。',B:'基礎有了，但句型和介系詞還要加強喔。',C:'……下課來辦公室找我，我們一起複習。'};
+const ROUTE_NAME={c2a:'便利商店',c2b:'成果發表會',c3a:'暴雨',c3b:'七星潭',c4a:'塗鴉牆',c4b:'紀錄片'};
+const QN={c1:12,c2a:14,c2b:14,c3a:14,c3b:14,c4a:12,c4b:12,c5:12,c6:11};
+
+/* ===== 狀態 ===== */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=v=>Math.max(0,Math.min(100,v));
+let S=null,pickedId=null;
+const store={get(){try{return JSON.parse(localStorage.getItem('xd-vocab-gallery')||'{}')}catch(e){return{}}},set(v){try{localStorage.setItem('xd-vocab-gallery',JSON.stringify(v))}catch(e){}}};
+const RANK={S:4,A:3,B:2,C:1,R:0};
+const END_NAME={S:'交往成功',A:'戀人未滿',B:'最好的朋友',C:'普通同學',R:'被情敵搶走了'};
+
+function avatar(c){
+  const hair=c.g==='M'?'<path d="M30 52c0-26 16-38 30-38s30 12 30 38c-6-10-18-14-30-14s-24 4-30 14z" fill="#3a2a35"/>':'<path d="M26 70c-2-36 14-56 34-56s36 20 34 56c-4-8-6-24-8-30-6 6-16 8-26 8s-20-2-26-8c-2 6-4 22-8 30z" fill="#3a2a35"/>';
+  return `<svg class="ava" viewBox="0 0 120 120" role="img" aria-label="${esc(c.name)}（暫代角色圖）"><rect width="120" height="120" rx="14" fill="${c.col}22"/><path d="M14 120c4-26 22-38 46-38s42 12 46 38z" fill="${c.col}"/><circle cx="60" cy="54" r="26" fill="#ffe3d3"/>${hair}<circle cx="51" cy="57" r="2.6" fill="#3a2a35"/><circle cx="69" cy="57" r="2.6" fill="#3a2a35"/><path d="M53 66q7 5 14 0" stroke="#e0607e" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="45" cy="63" r="4" fill="#ff9ab6" opacity=".6"/><circle cx="75" cy="63" r="4" fill="#ff9ab6" opacity=".6"/></svg>`;
+}
+const cimg=(c,e)=>`<img class="full" src="art2/${c.id}_${e||'n'}.webp" alt="${esc(c.name)}">`;
+const NIMG={[RIVAL]:'rv','英文老師':'tc','校護':'nu','學長':'sr'};
+const nimg=(who,e)=>{const p=who===RIVAL?S.rv.img:NIMG[who];const f=p==='nu'||p==='sr'?'n':p==='tc'?(e==='s'?'s':'n'):(e||'n');return `<img class="full" src="art2/${p}_${f}.webp" alt="${esc(who)}">`};
+const RIVAL_AVA=avatar({name:RIVAL,g:'M',col:'#3d3d4e'});
+const NPC={'英文老師':avatar({name:'英文老師',g:'F',col:'#2f5d4a'}),'校護':avatar({name:'校護',g:'F',col:'#7fd1c0'}),'學長':avatar({name:'學長',g:'M',col:'#8a8a8a'})};
+function renderCast(){
+  const g=store.get();
+  $('#cast').innerHTML=CAST.map(c=>`<button class="who${c.id===pickedId?' on':''}" data-id="${c.id}" aria-pressed="${c.id===pickedId}"><img class="ava" src="art2/${c.id}_t.jpg" alt="${esc(c.name)}"><b>${esc(c.name)}</b><span class="tag">${c.g==='M'?'男':'女'}・${esc(c.tag)}</span><small>${esc(c.desc)}</small>${g[c.id]?`<span class="tag">已達成：${END_NAME[g[c.id]]}</span>`:''}</button>`).join('');
+}
+$('#cast').addEventListener('click',e=>{const b=e.target.closest('.who');if(!b)return;pickedId=b.dataset.id;renderCast()});
+
+function buildQs(lessons,spell){
+  const all=BANK.filter(q=>lessons.includes(q[0]));
+  const pools={v:shuffle(all.filter(q=>q[1]==='w'||q[1]==='d')),p:shuffle(all.filter(q=>q[1]==='p')),r:shuffle(all.filter(q=>q[1]==='r')),s:shuffle(all.filter(q=>q[1]==='s'))};
+  const seen=new Set(),out=[];
+  const take=k=>{for(const key of [k,'v','p','r','s']){const pl=pools[key];while(pl.length){const q=pl.shift();const id=q[1]==='s'||q[1]==='r'?q[2]:'A:'+q[3][0].toLowerCase();const id2=q[0]+q[4].split('；')[0];if(seen.has(id)||(q[1]!=='s'&&q[1]!=='r'&&seen.has(id2)))continue;seen.add(id);seen.add(id2);return q}}return null};
+  {const i=pools.s.findIndex(q=>q[0]==='L7');if(i>0)pools.s.unshift(pools.s.splice(i,1)[0])}
+  for(const k of SLOTS){const q=take(k);if(!q)return out;
+    const sp=spell&&q[0]!=='R3'&&(q[1]==='w'||q[1]==='d')&&!/[ -]/.test(q[3][0])&&Math.random()<0.3;
+    out.push({l:q[0],t:q[1],stem:q[2],ans:q[3][0],opts:shuffle(q[3]),zh:q[4],tr:q[5],spell:sp})}
+  return out;
+}
+
+/* ===== 開始 ===== */
+function start(){
+  const name=$('#pname').value.trim();
+  const lessons=['L7','L8','L9','R3','M8','M9'];
+  if(!name){$('#err').textContent='請先輸入你的名字。';$('#pname').focus();return}
+  if(!pickedId){$('#err').textContent='請選一位攻略對象。';return}
+  if(!lessons.length){$('#err').textContent='請至少勾選一課。';return}
+  $('#err').textContent='';
+  const qs=buildQs(lessons,true);
+  if(qs.length<NQ){$('#err').textContent='範圍太小，題目不足 20 題，請多勾選幾課。';return}
+  const pg=document.querySelector('#pg input:checked').value;
+  clearSave();
+  S={cg:false,finalWin:null,p:name,pg,rv:RIVALS[pg],c:CAST.find(c=>c.id===pickedId),lessons,qs,qi:0,raw:0,base:0,combo:0,story:0,duel:0,minus:0,streak:0,best:0,stat:{},wrong:[],route:[]};
+  $('#title').classList.add('hide');$('#end').classList.add('hide');$('#play').classList.remove('hide');$('#hud').classList.remove('hide');
+  updHud();
+  $('#bg').style.background='';$('#bg').className='bg class';$('#fx').className='fx';$('#portrait').classList.remove('away');$('#hCh').textContent='序章';
+  say(INTRO,()=>goChap('c1'));
+}
+$('#start').addEventListener('click',start);
+$('#resume').addEventListener('click',resume);
+
+function fill(s){const c=S.c;return s.replace(/\{rv\}/g,S.rv.name).replace(/\{rt\}/g,S.pg==='M'?'他':'她').replace(/\{n\}/g,c.name).replace(/\{t\}/g,c.g==='M'?'他':'她').replace(/\{club\}/g,c.club).replace(/\{p\}/g,S.p)}
+function add(v,kind){S.raw+=v;S[kind]+=v;updHud()}
+function updHud(){const v=clamp(S.raw);$('#hScore').textContent=v;$('#hBar').style.width=v+'%'}
+
+/* ===== 劇情引擎 ===== */
+let queue=[],onDone=null;
+function say(lines,done){queue=lines.slice();onDone=done;next()}
+function next(){
+  $('#choices').innerHTML='';
+  if(!queue.length){$('#tap').classList.add('hide');const d=onDone;onDone=null;d&&d();return}
+  const [who,txt,emo]=queue.shift();
+  if(who==='#bg'){$('#bg').className='bg '+txt;$('#fx').className='fx';next();return}
+  if(who==='#prop'){showProp(txt);next();return}
+  const isN=!!NIMG[who];
+  if(emo&&!isN)S.emo=emo;
+  const nm=who==='C'?S.c.name:who==='P'?S.p:who===RIVAL?S.rv.name:who;
+  $('#spk').textContent=nm;$('#spk').classList.toggle('rv',who===RIVAL);$('#txt').textContent=fill(txt);$('#tap').classList.remove('hide');
+  $('#portrait').classList.toggle('away',!!S.cg);$('#portrait').innerHTML=isN?nimg(who,emo):who==='P'?`<img class="full" src="art2/pl_${S.pg}.webp" alt="${esc(S.p)}">`:cimg(S.c,S.emo);
+}
+$('#box').addEventListener('click',e=>{if(e.target.closest('button,input'))return;if(!$('#tap').classList.contains('hide'))next()});
+document.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!$('#play').classList.contains('hide')&&!$('#tap').classList.contains('hide')&&!e.target.closest('input,button')){e.preventDefault();next()}});
+
+function ask(q,opts,cb){
+  $('#spk').textContent='';$('#txt').textContent=fill(q);$('#tap').classList.add('hide');
+  $('#choices').innerHTML=opts.map((o,i)=>`<button data-i="${i}">${esc(fill(o[0]))}</button>`).join('');
+  $('#choices').onclick=e=>{const b=e.target.closest('button');if(!b)return;$('#choices').onclick=null;cb(+b.dataset.i)};
+}
+function react(k,i){
+  if(k<0)return [];
+  const like=S.c.likes[k]===i;S.emo=like?'h':'a';add(like?2:-2,'story');pop(like?'+2 ♥':'−2',!like);
+  return like?[['','{n}的眼睛亮了起來，好像很開心。（好感度 +2）']]:[['','{n}的表情有點微妙……好像不太喜歡。（好感度 −2）']];
+}
+
+const SAVE='xd-save';
+function saveGame(){try{localStorage.setItem(SAVE,JSON.stringify({...S,c:S.c.id,rv:null,t:Date.now()}))}catch(e){}}
+function clearSave(){try{localStorage.removeItem(SAVE)}catch(e){}}
+function readSave(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');if(!d||!d.qs||!CH[d.chap])return null;const c=CAST.find(x=>x.id===d.c);if(!c)return null;return {...d,c,rv:RIVALS[d.pg]}}catch(e){return null}}
+function showResume(){const d=readSave(),b=$('#resume');if(!b)return;if(!d){b.classList.add('hide');return}b.classList.remove('hide');b.textContent=`繼續上次進度：${d.p}・攻略${d.c.name}・第 ${Math.min(d.qi+1,NQ)}／${NQ} 題`}
+function resume(){const d=readSave();if(!d)return;S=d;S.cg=false;$('#title').classList.add('hide');$('#end').classList.add('hide');$('#play').classList.remove('hide');$('#hud').classList.remove('hide');$('#bg').style.background='';updHud();goChap(S.chap,true)}
+function goChap(id,resumed){
+  if(id==='END'){ending();return}
+  const ch=CH[id];if(ROUTE_NAME[id]&&!S.route.includes(ROUTE_NAME[id]))S.route.push(ROUTE_NAME[id]);
+  $('#hCh').textContent=ch.t.split(' ')[0];
+  $('#bg').className='bg '+ch.bg;$('#fx').className='fx '+(ch.fx||'');
+  $('#portrait').classList.remove('away');S.emo='n';
+  const n=QN[id];
+  const run=()=>{S.phase='quiz';saveGame();quiz(n,c=>{
+      const win=c*2>n;
+      const pass=c>=Math.ceil(n/2);
+      let post=(ch.duel?win:pass)?ch.good:ch.bad;
+      if(id==='c6')S.finalWin=win;
+      if(ch.duel){add(win?1:-1,'duel');pop(win?'對決勝利 +1':'對決落敗 −1',!win)}
+      say(post,()=>{
+        if(ch.choice)ask(ch.choice.ask,ch.choice.opts,i=>say(react(ch.k,i),()=>goChap(ch.choice.opts[i][1])));
+        else goChap(ch.next);
+      });
+    })};
+  if(resumed&&S.phase==='quiz'){run();return}
+  S.chap=id;S.k=0;S.cc=0;S.phase='pre';saveGame();
+  say([['',`【${ch.t}】`],...ch.pre],()=>{
+    if(ch.pick)ask(ch.pick.ask,ch.pick.opts,i=>say([...(i===1?[['#prop','flash']]:[]),['',ch.pick.opts[i][1]],...react(ch.pick.k,i),...ch.mid],run));
+    else run();
+  });
+}
+
+/* ===== 答題 ===== */
+function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+function quiz(n,done){
+  let c=S.cc||0,k=S.k||0,mid=false;
+  $('#box').classList.add('hide');$('#stage').classList.add('qz');{const pp=$('#stage .prop');if(pp)pp.classList.remove('on')}$('#portrait').innerHTML=cimg(S.c,'n');
+  const card=document.createElement('div');card.className='qcard';$('#stage').appendChild(card);
+  const one=()=>{
+    if(k>=n){card.remove();S.emo='n';$('#stage').classList.remove('qz');$('#box').classList.remove('hide');done(c);return}
+    if(!mid&&n>=8&&k===Math.floor(n/2)){mid=true;
+      const late=['c4a','c4b','c5','c6'].includes(S.chap);
+      const L=['{n}在旁邊小聲幫你加油：「還有一半，加油！」','你偷偷看了{n}一眼，{t}剛好也在看你……','旁邊的同學起鬨：「喔～～有人臉紅了！」','{n}遞給你一瓶水：「休息一下再繼續吧。」'].concat(late?['{rv}在遠處冷笑：「才答到一半就喘了？」','{rv}雙手抱胸：「剩下的題目，你撐得住嗎？」']:[]);
+      const line=fill(L[Math.floor(Math.random()*L.length)]);
+      $('#portrait').innerHTML=line.startsWith(S.rv.name)?nimg(RIVAL,'n'):cimg(S.c,'h');
+      card.innerHTML=`<div class="qmeta"><span>中場小插曲・已完成 ${k}／${n} 題</span><span>好感度 ${clamp(S.raw)}</span></div><p class="stem" style="font-size:17px">${esc(line)}</p><button class="big" id="nx">繼續答題</button>`;
+      card.querySelector('#nx').onclick=()=>{$('#portrait').innerHTML=cimg(S.c,'n');one()};card.querySelector('#nx').focus();return}
+    const q=S.qs[S.qi];
+    const full=PTS[q.t],lose=q.t==='s'?2:1;
+    const label=TYPE_NAME[q.t]+(q.spell?'・拼字':'');
+    const stem=esc(q.stem).replace('____',q.spell?`<u>${esc(q.ans[0])}…</u>`:'<u>？</u>');
+    card.innerHTML=`<div class="qmeta"><span>第 ${S.qi+1}／${NQ} 題・${LN[q.l]||q.l}・${label}</span><span>答對 +${full}／答錯 −${lose}</span></div><p class="stem">${stem}</p>`+
+      (q.spell?`<p class="note" style="margin:0 0 8px;color:#5b6b80">中文：${esc(q.zh)}（${q.ans.length} 個字母，只錯一個字母不扣分）</p><form class="spell"><input id="sp" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="輸入英文單字" placeholder="${esc(q.ans[0])}…"><button>送出</button></form>`
+      :`<div class="opts">${q.opts.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`)+`<div id="fbx"></div>`;
+    const key=q.spell?'spell':q.t==='d'?'w':q.t;
+    S.stat[key]=S.stat[key]||{n:0,ok:0};
+    const finish=res=>{ /* res: 'ok' | 'near' | 'ng' */
+      S.qi++;k++;S.stat[key].n++;
+      let msg='';
+      if(res==='ok'){c++;S.stat[key].ok++;add(full,'base');S.streak++;S.best=Math.max(S.best,S.streak);
+        let bonus=S.streak%10===0?1:0;if(bonus){add(1,'combo');msg=`　<b class="g">心動連擊 ×${S.streak}！+1</b>`}else if(S.streak>=3)msg=`　<b class="g">連擊 ×${S.streak}</b>`;
+        pop(`+${full+bonus} ♥`)}
+      else if(res==='near'){S.streak=0;S.wrong.push({w:q.ans,zh:q.zh,l:q.l,t:'拼字差一點'});pop('差一點！不扣分')}
+      else{add(-lose,'minus');S.streak=0;S.wrong.push({w:q.ans,zh:q.zh,l:q.l,t:label});pop(`−${lose}`,true)}
+      $('#portrait').innerHTML=cimg(S.c,res==='ok'?'h':res==='near'?'s':'a');
+      const line=(res==='ok'?S.c.ok:S.c.ng)[Math.floor(Math.random()*2)];
+      const head=res==='ok'?`<b class="g">答對了！+${full}</b>${msg}`:res==='near'?`<b class="g">差一個字母！不扣分</b>　正確拼法：<b>${esc(q.ans)}</b>`:`<b class="r">可惜！−${lose}</b>　正解是 <b>${esc(q.ans)}</b>`;
+      card.querySelector('#fbx').innerHTML=`<div class="fb">${head}<br><span class="tg">${esc(q.zh)}</span><br>${esc(q.tr)}<br><b>${esc(S.c.name)}：</b>${esc(line)}</div><button class="big" id="nx" style="margin-top:10px">${k>=n?'繼續劇情':'下一題'}</button>`;
+      S.k=k;S.cc=c;saveGame();
+      card.querySelector('#nx').onclick=one;card.querySelector('#nx').focus();
+    };
+    if(q.spell){
+      const f=card.querySelector('form'),inp=card.querySelector('#sp');inp.focus();
+      f.onsubmit=e=>{e.preventDefault();const v=inp.value.trim().toLowerCase();if(!v)return;inp.disabled=true;f.querySelector('button').disabled=true;
+        const a=q.ans.toLowerCase(),f0=a[0];
+        const cands=[v];if(!v.startsWith(f0))cands.push(f0+v);
+        const d=Math.min(...cands.map(x=>lev(x,a)));
+        const res=d===0?'ok':d===1?'near':'ng';inp.style.borderColor=res==='ok'?'#2bb673':res==='near'?'#f5a524':'#e5484d';finish(res)};
+    }else{
+      card.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;card.querySelector('.opts').onclick=null;
+        const right=b.dataset.o===q.ans;
+        card.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(x.dataset.o===q.ans)x.classList.add('ok')});
+        if(!right)b.classList.add('ng');finish(right?'ok':'ng')};
+    }
+  };
+  one();
+}
+function showProp(k){const st=$('#stage');let p=st.querySelector('.prop');if(!p){p=document.createElement('img');p.className='prop';p.alt='';st.appendChild(p)}p.src=`art2/p_${k}.jpg`;p.classList.remove('on');void p.offsetWidth;p.classList.add('on');clearTimeout(showProp.t);showProp.t=setTimeout(()=>p.classList.remove('on'),2200)}
+function pop(t,bad){const h=document.createElement('div');h.className='heart'+(bad?' bad':'');h.textContent=t;$('#stage').appendChild(h);setTimeout(()=>h.remove(),1000)}
+
+/* ===== 結局 ===== */
+function ending(){
+  clearSave();
+  const sc=clamp(S.raw),c=S.c;
+  let r=sc>=90?'S':sc>=75?'A':sc>=55?'B':'C';
+  if(S.finalWin===false&&sc<75)r='R';
+  const lines={
+    S:[['C',c.S],['','從那天起，你和{n}成了全校最甜的一對情侶。{rv}……據說在頂樓吹了一整晚的風。']],
+    A:[['C',c.A],['','你們之間，只差一點點。再多練幾個句型，下次一定成功！']],
+    B:[['C','你是我最好的朋友！以後也要一直這樣喔。'],['','好像……被發了好人卡？再挑戰一次吧！']],
+    C:[['C','嗯？你剛剛說什麼？煙火太大聲了，我沒聽清楚……'],['','好感度還不夠，回去複習再來吧！']],
+    R:[['C','……對不起，{p}。{rv}的心意，我想好好回應。','s'],[RIVAL,'走吧，{n}。煙火還沒結束呢。','h'],['','{rv}牽起{n}的手，兩人的背影消失在人群裡。你一個人站在操場上，看著最後一發煙火散開……'],['','下次一定要贏回來！把句型練熟再挑戰吧！']]
+  }[r];
+  S.emo=r==='C'?'n':r==='A'||r==='R'?'s':'h';$('#portrait').innerHTML=cimg(c,S.emo);
+  const cg=`art2/cg_${c.id}_${S.pg}.jpg`;
+  const rcg=`art2/rcg_${c.id}_${S.pg}.jpg`;let rcgOk=false;
+  if(r==='R'){const im=new Image();im.onload=()=>{rcgOk=true;S.cg=true;$('#bg').className='bg';$('#bg').style.background=`#333 url(${rcg}) center/cover no-repeat`;$('#portrait').classList.add('away')};im.src=rcg}
+  if(r==='S'){S.cg=true;$('#bg').className='bg';$('#bg').style.background=`#333 url(${cg}) center/cover no-repeat`;$('#portrait').classList.add('away')}
+  say([...lines,['英文老師',TEACH[r]]],()=>{
+    const g=store.get();if(!g[c.id]||RANK[r]>RANK[g[c.id]])g[c.id]=r;store.set(g);
+    $('#play').classList.add('hide');$('#end').classList.remove('hide');
+    $('#eSub').textContent=`${c.name}・${r==='S'?'Happy Ending':r==='R'?'Bad Ending':'結局'}`;
+    $('#eTitle').textContent=END_NAME[r]+(r==='S'?'！成為情侶':'');
+    $('#eText').textContent=fill(lines[0][1]);
+    $('#eCg').hidden=!(r==='S'||(r==='R'&&rcgOk));if(r==='R'&&rcgOk)$('#eCg').src=rcg;if(r==='S'){$('#eCg').src=cg;try{const u=JSON.parse(localStorage.getItem('xd-cg')||'[]');const key=c.id+'_'+S.pg;if(!u.includes(key)){u.push(key);localStorage.setItem('xd-cg',JSON.stringify(u))}}catch(e){}}
+    $('#rName').textContent=`${S.p}（${S.pg==='M'?'男生':'女生'}）`;
+    $('#rWho').textContent=`${c.name}・${END_NAME[r]}`;
+    $('#rRoute').textContent=S.route.join(' → ');
+    $('#rRange').textContent=S.lessons.map(l=>LN[l]).join('、');
+    const d=new Date(),p=n=>String(n).padStart(2,'0');
+    $('#rTime').textContent=`${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    $('#rScore').textContent=`${sc}／100`;
+    const okN=Object.values(S.stat).reduce((a,b)=>a+b.ok,0);
+    $('#rCount').textContent=`答對 ${okN}／${NQ} 題・最高連擊 ${S.best}`;
+    const sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
+    $('#rBreak').innerHTML=[['答題得分',S.base],['心動連擊',S.combo],['劇情選擇',S.story],['情敵對決',S.duel],['答錯扣分',S.minus]].map(([a,b])=>`<div class="row"><span>${a}</span><b>${sg(b)}</b></div>`).join('')+'';
+    const SN={w:'單字／衍生字',spell:'拼字',p:'片語',r:'介系詞搭配',s:'句型'};
+    $('#rType').innerHTML=['w','spell','p','r','s'].filter(k=>S.stat[k]).map(k=>`<tr><td>${SN[k]}</td><td>${S.stat[k].ok}／${S.stat[k].n}</td><td><div class="tm"><i style="width:${Math.round(S.stat[k].ok/S.stat[k].n*100)}%"></i></div></td></tr>`).join('');
+    $('#rWrong').innerHTML=S.wrong.length?`<p style="margin:12px 0 0"><b>要再複習的</b></p><ol class="wl">${S.wrong.map(w=>`<li>${esc(w.w)}　${esc(w.zh)}（${LN[w.l]||w.l}・${esc(w.t)}）</li>`).join('')}</ol>`:'<p style="margin:12px 0 0;text-align:center"><b>全對！完美攻略！</b></p>';
+    renderGallery();window.scrollTo(0,0);
+  });
+}
+function renderGallery(){const g=store.get();let u=[];try{u=JSON.parse(localStorage.getItem('xd-cg')||'[]')}catch(e){}
+  $('#gallery').innerHTML=CAST.map(c=>`<span class="badge" style="${g[c.id]?'':'opacity:.45'}">${esc(c.name)}：${g[c.id]?END_NAME[g[c.id]]:'未攻略'}</span>`).join('')+`<div class="cgs"><p class="note" style="width:100%;margin:8px 0 2px">交往紀念圖收藏 ${u.length}／12（男女玩家各 6 張）</p>${CAST.flatMap(c=>['M','F'].map(p=>{const k=c.id+'_'+p;return u.includes(k)?`<img src="art2/cgt_${k}.jpg" alt="${esc(c.name)}">`:`<span class="lock">?</span>`})).join('')}</div>`}
+$('#again').addEventListener('click',()=>{$('#end').classList.add('hide');$('#hud').classList.add('hide');$('#title').classList.remove('hide');pickedId=null;renderCast();showResume();window.scrollTo(0,0)});
+$('#retry').addEventListener('click',start);
+
+renderCast();showResume();
+}
+</script>
+
+</body>
+</html>
