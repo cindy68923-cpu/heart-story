@@ -236,77 +236,113 @@ h2{font-size:20px;margin:18px 0 8px}
 {
 /* ===== 音樂與音效（Web Audio 即時合成，不需音檔） ===== */
 const SND=(()=>{
-  let ctx=null,master,bgmBus,sfxBus,mode=0,cur=null,timer=null,step=0,nextT=0,noiseBuf=null;
+  let ctx=null,master,musBus,ambBus,sfxBus,mode=0,cur=null,timer=null,step=0,nextT=0,noiseBuf=null,ducked=false,amb=null,ambNodes=[],ambTimer=null;
   try{mode=+(localStorage.getItem('xd-snd')||0)||0}catch(e){}
   const MODES=['🔊 音樂＋音效','🔉 只有音效','🔇 靜音'];
   const hz=m=>440*Math.pow(2,(m-69)/12);
+  const PC={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+  const note=s=>{const m=/^([A-G])([b#]?)(\d)$/.exec(s);return 12*(+m[3]+1)+PC[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)};
+  const chord=s=>{const m=/^([A-G])([b#]?)(m?)$/.exec(s);const r=48+PC[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0);return {r,t:[r,r+(m[3]?3:4),r+7]}};
+
+  /* ---------- 樂器 ---------- */
+  function env(g,t,a,peak,dur){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+dur)}
+  function osc(bus,type,f,t,dur,vol,o={}){
+    const n=ctx.createOscillator(),g=ctx.createGain();n.type=type;n.frequency.setValueAtTime(f,t);
+    if(o.to)n.frequency.exponentialRampToValueAtTime(o.to,t+(o.tt||dur));if(o.det)n.detune.value=o.det;
+    env(g,t,o.a||.008,vol,dur);let out=g;
+    if(o.lp){const fl=ctx.createBiquadFilter();fl.type='lowpass';fl.frequency.setValueAtTime(o.lp,t);if(o.lpTo)fl.frequency.exponentialRampToValueAtTime(o.lpTo,t+dur*.6);fl.Q.value=o.q||.7;g.connect(fl);out=fl}
+    if(o.vib){const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=5.5;lg.gain.value=o.vib;l.connect(lg);lg.connect(n.detune);l.start(t);l.stop(t+dur+.05)}
+    n.connect(g);out.connect(bus);n.start(t);n.stop(t+dur+.05);
+  }
+  function nz(bus,t,dur,vol,type,freq,q){
+    const s=ctx.createBufferSource(),g=ctx.createGain(),f=ctx.createBiquadFilter();s.buffer=noiseBuf;f.type=type||'highpass';f.frequency.value=freq||7000;if(q)f.Q.value=q;
+    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(bus);s.start(t,Math.random()*1.5);s.stop(t+dur+.02);
+  }
+  const INST={
+    piano:(b,m,t,d,v)=>{const L=Math.min(d+.5,1.6);osc(b,'triangle',hz(m),t,L,v);osc(b,'sine',hz(m+12),t,L*.6,v*.35)},
+    pluck:(b,m,t,d,v)=>{osc(b,'triangle',hz(m),t,.35,v);osc(b,'square',hz(m),t,.12,v*.25,{lp:2500})},
+    bell:(b,m,t,d,v)=>{osc(b,'sine',hz(m),t,1.6,v);osc(b,'sine',hz(m)*2.76,t,.6,v*.22)},
+    flute:(b,m,t,d,v)=>{osc(b,'sine',hz(m),t,d+.15,v,{a:.06,vib:12});osc(b,'triangle',hz(m+12),t,d,v*.12,{a:.06})},
+    brass:(b,m,t,d,v)=>{osc(b,'sawtooth',hz(m),t,d+.1,v,{a:.04,lp:500,lpTo:2600,q:2});osc(b,'sawtooth',hz(m),t,d+.1,v*.6,{a:.04,det:9,lp:1800})},
+    lead:(b,m,t,d,v)=>{osc(b,'square',hz(m),t,d+.08,v,{a:.01,lp:2600,vib:8})},
+    strings:(b,m,t,d,v)=>{osc(b,'sawtooth',hz(m),t,d+.4,v,{a:.25,det:-7,lp:1600,vib:6});osc(b,'sawtooth',hz(m),t,d+.4,v,{a:.25,det:7,lp:1600})}
+  };
+  const DR={
+    k:(b,t,v=.5)=>osc(b,'sine',150,t,.25,v,{to:45,tt:.2}),
+    s:(b,t,v=.18)=>{nz(b,t,.16,v,'bandpass',1800,.8);osc(b,'triangle',190,t,.1,v*.8)},
+    h:(b,t,v=.035)=>nz(b,t,.04,v,'highpass',8000),
+    sh:(b,t,v=.025)=>nz(b,t,.07,v,'highpass',5000),
+    t:(b,t,v=.55)=>{osc(b,'sine',95,t,.6,v,{to:48,tt:.5});nz(b,t,.18,v*.3,'lowpass',400)},
+    hb:(b,t,v=.5)=>{osc(b,'sine',70,t,.18,v,{to:40,tt:.15});osc(b,'sine',65,t+.18,.16,v*.6,{to:38,tt:.13})}
+  };
+
+  /* ---------- 曲目：依劇情場景寫的旋律（每小節 8 個八分音符；_ 延長、. 休止） ---------- */
+  const SONGS={
+    school:{bpm:116,ch:'C G Am Em F C Dm G',lead:'piano',lv:.11,acc:'arp',accI:'pluck',av:.05,bass:'x...x.x.',bv:.13,drum:{k:'x...x...',s:'..x...x.',h:'.x.x.x.x'},dv:.7,
+      mel:'E5 _ G5 _ C6 _ G5 _ |B5 _ A5 G5 D5 _ _ . |C6 _ B5 A5 E5 _ A5 _ |G5 _ _ _ E5 _ . . |A5 _ C6 _ F6 _ E6 D6 |E6 _ C6 _ G5 _ E5 _ |F5 _ A5 _ D6 _ C6 B5 |B5 _ _ _ D6 _ . .'},
+    stage:{bpm:124,ch:'G Em C D G Em Am D',lead:'pluck',lv:.13,acc:'block',accP:'x..x..x.',accI:'piano',av:.045,bass:'x..x..x.',bv:.13,drum:{k:'x..x..x.',s:'....x...',h:'xxxxxxxx'},dv:.7,
+      mel:'D5 . G5 . B5 . D6 . |B5 . G5 . E5 _ _ . |E5 . G5 . C6 . E6 . |D6 _ C6 _ A5 _ . . |B5 . D6 . G6 . D6 . |E6 . D6 . B5 _ G5 . |A5 . C6 . E6 . C6 . |D6 _ _ _ F#5 _ . .'},
+    rain:{bpm:72,ch:'Am F C G Am F E E',lead:'piano',lv:.13,acc:'arp',accI:'piano',av:.045,bass:'x.......',bv:.12,pad:.012,
+      mel:'. . E5 _ A5 _ B5 _ |C6 _ _ _ B5 A5 F5 _ |E5 _ _ _ G5 _ C6 _ |B5 _ _ _ D5 _ . . |. . A5 _ C6 _ E6 _ |D6 _ C6 _ A5 _ F5 _ |G#5 _ _ _ B5 _ D6 _ |C6 _ B5 _ G#5 _ _ _'},
+    sea:{bpm:100,ch:'D A Bm G D A G A',lead:'flute',lv:.09,acc:'arp',accI:'pluck',av:.045,bass:'x.....x.',bv:.12,drum:{sh:'xxxxxxxx',k:'x.......'},dv:.6,
+      mel:'F#5 _ A5 _ D6 _ _ _ |C#6 _ B5 _ A5 _ E5 _ |F#5 _ B5 _ D6 _ C#6 B5 |B5 _ _ _ G5 _ . . |A5 _ D6 _ F#6 _ E6 D6 |E6 _ _ _ C#6 _ A5 _ |B5 _ D6 _ G6 _ F#6 E6 |E6 _ _ _ . . . .'},
+    hero:{bpm:150,ch:'Em C D B Em C Am B',lead:'lead',lv:.07,acc:'pulse',accI:'strings',av:.018,bass:'xxxxxxxx',bv:.1,bassI:'saw',drum:{k:'x.x.x.x.',s:'..x...x.',h:'xxxxxxxx'},dv:.75,sect:1,
+      mel:'E5 . E5 G5 B5 _ A5 G5 |G5 _ E5 _ C6 _ B5 _ |A5 . A5 B5 D6 _ C6 B5 |D#6 _ _ _ B5 _ F#5 _ |E6 . E6 D6 B5 _ G5 _ |C6 _ E6 _ G6 _ E6 _ |A5 . C6 . E6 . D6 C6 |B5 _ _ _ D#6 _ F#6 _'},
+    rival:{bpm:128,ch:'Dm Bb Gm A Dm Bb C A',lead:'brass',lv:.07,acc:'pulse',accI:'strings',av:.02,bass:'x.xx.xx.',bv:.085,bassI:'saw',drum:{t:'x..x..x.',s:'....x...',h:'.x.x.x.x'},dv:.5,sect:1,
+      mel:'D5 _ . D5 F5 _ A5 _ |Bb5 _ A5 _ F5 _ D5 _ |G5 _ . G5 Bb5 _ D6 _ |C#6 _ _ _ A5 _ E5 _ |D6 _ C6 _ A5 _ F5 _ |F5 _ G5 _ Bb5 _ D6 _ |E6 _ C6 _ G5 _ E5 _ |C#6 _ _ _ E6 _ _ _'},
+    dark:{bpm:60,ch:'Cm Ab Fm G',lead:'bell',lv:.07,bass:'x.......',bv:.1,drone:1,drum:{hb:'x.......'},dv:.8,
+      mel:'. . . . G5 _ _ _ |. . . . Ab5 _ _ _ |. . . . F5 _ Eb5 _ |D5 _ _ _ . . . .'},
+    fireworks:{bpm:80,ch:'F C Dm Bb F C Bb C',lead:'bell',lv:.1,acc:'arp',accI:'piano',av:.04,bass:'x...x...',bv:.11,pad:.012,
+      mel:'A5 _ _ _ C6 _ F6 _ |E6 _ _ _ D6 C6 G5 _ |F5 _ A5 _ D6 _ C6 _ |D6 _ _ _ Bb5 _ . . |A5 _ C6 _ F6 _ G6 _ |E6 _ _ _ C6 _ G5 _ |F5 _ Bb5 _ D6 _ C6 Bb5 |C6 _ _ _ . . . .'},
+    finale:{bpm:132,ch:'Am F C G Am F G E',lead:'strings',lv:.035,acc:'pulse',accI:'brass',av:.025,bass:'xxxxxxxx',bv:.1,bassI:'saw',pad:.01,drum:{k:'x...x...',t:'x.....x.',s:'..x...x.',h:'xxxxxxxx'},dv:.6,sect:1,
+      mel:'A5 _ _ _ E6 _ _ _ |F6 _ E6 _ C6 _ A5 _ |G5 _ _ _ C6 _ E6 _ |D6 _ _ _ B5 _ G5 _ |A5 _ C6 _ E6 _ A6 _ |A6 _ G6 _ F6 _ E6 _ |D6 _ E6 _ F6 _ D6 _ |E6 _ _ _ G#6 _ _ _'},
+    sweet:{bpm:88,ch:'F G Em Am Dm G C C',lead:'bell',lv:.1,acc:'arp',accI:'piano',av:.045,bass:'x...x...',bv:.11,pad:.01,
+      mel:'A5 _ C6 _ E6 _ D6 C6 |D6 _ _ _ B5 _ G5 _ |G5 _ B5 _ E6 _ D6 B5 |C6 _ _ _ A5 _ . . |F5 _ A5 _ D6 _ C6 A5 |B5 _ D6 _ G6 _ F6 D6 |E6 _ _ _ C6 _ G5 _ |C6 _ _ _ . . . .'},
+    oops:{bpm:76,ch:'F G Em Am',lead:'piano',lv:.11,acc:'arp',accI:'piano',av:.035,bass:'x.......',bv:.1,
+      mel:'A5 _ G5 _ F5 _ C5 _ |D5 _ _ _ B4 _ . . |E5 _ D5 _ B4 _ G4 _ |A4 _ _ _ . . . .'},
+  };
+  SONGS.love={...SONGS.sweet,bpm:74,lead:'flute',lv:.09,pad:.016,drum:{sh:'x.x.x.x.'},dv:.5};
+  SONGS.warm={...SONGS.school,bpm:92,lead:'piano',drum:null,acc:'arp',accI:'piano',av:.04};
+  SONGS.sad={...SONGS.rain,bpm:64,lead:'flute',lv:.08,pad:.015};
+  for(const k in SONGS){const s=SONGS[k];s.chords=s.ch.split(' ').map(chord);s.notes=[];
+    s.mel.split('|').forEach(bar=>{bar.trim().split(/\s+/).forEach(tok=>s.notes.push(tok))})}
+
   function init(){
-    if(ctx)return ctx.state==='suspended'&&ctx.resume();
+    if(ctx){if(ctx.state==='suspended')ctx.resume();return}
     const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
     ctx=new AC();
-    const comp=ctx.createDynamicsCompressor();comp.connect(ctx.destination);
+    const comp=ctx.createDynamicsCompressor();comp.threshold.value=-18;comp.connect(ctx.destination);
     master=ctx.createGain();master.gain.value=.9;master.connect(comp);
-    bgmBus=ctx.createGain();bgmBus.connect(master);
+    musBus=ctx.createGain();musBus.connect(master);ambBus=ctx.createGain();ambBus.connect(master);
     sfxBus=ctx.createGain();sfxBus.connect(master);
-    noiseBuf=ctx.createBuffer(1,ctx.sampleRate*.3,ctx.sampleRate);
+    noiseBuf=ctx.createBuffer(1,ctx.sampleRate*2,ctx.sampleRate);
     const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     apply();
+    const want=cur,wa=amb;cur=null;amb=null;if(want)bgm(want);if(wa)ambience(wa);
   }
-  function apply(){if(!ctx)return;bgmBus.gain.value=mode===0?.55:0;sfxBus.gain.value=mode<2?.8:0}
-  function tone(bus,f,t,dur,type,vol,opt={}){
-    const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(f,t);
-    if(opt.to)o.frequency.exponentialRampToValueAtTime(opt.to,t+dur);
-    if(opt.det)o.detune.value=opt.det;
-    const a=opt.a||.01;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+a);
-    g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    let out=g;if(opt.lp){const f2=ctx.createBiquadFilter();f2.type='lowpass';f2.frequency.value=opt.lp;g.connect(f2);out=f2}
-    o.connect(g);out.connect(bus);o.start(t);o.stop(t+dur+.05);
-  }
-  function noise(bus,t,dur,vol,hp){
-    const s=ctx.createBufferSource(),g=ctx.createGain(),f=ctx.createBiquadFilter();s.buffer=noiseBuf;f.type='highpass';f.frequency.value=hp||7000;
-    g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(bus);s.start(t);s.stop(t+dur+.02);
-  }
-  const kick=(t,v=.5)=>tone(bgmBus,150,t,.22,'sine',v,{to:45});
+  const musLevel=()=>mode===0?(ducked?.38:.6):0;
+  function apply(){if(!ctx)return;musBus.gain.cancelScheduledValues(ctx.currentTime);musBus.gain.setTargetAtTime(musLevel(),ctx.currentTime,.3);
+    ambBus.gain.value=mode===0?.6:0;sfxBus.gain.value=mode<2?.8:0}
 
-  /* 和弦：[根音 MIDI, 'M'大三 / 'm'小三] */
-  const tri=(r,q)=>[r,r+(q==='m'?3:4),r+7];
-  const MOODS={
-    daily:  {bpm:104,ch:[[60,'M'],[55,'M'],[57,'m'],[53,'M']],arp:'triangle',av:.07,bass:'triangle',bv:.13,bpat:[1,0,0,0,1,0,1,0],mel:'sine',mv:.06,mp:.45,kick:[0,4],hat:.015,ap:[0,1,2,1,0,1,2,1]},
-    action: {bpm:144,ch:[[57,'m'],[53,'M'],[55,'M'],[52,'M']],arp:'square',av:.035,bass:'sawtooth',bv:.07,bpat:[1,1,1,1,1,1,1,1],blp:700,mel:'square',mv:.03,mp:.35,kick:[0,2,4,6],hat:.03,ap:[0,2,1,2,0,2,1,2]},
-    rain:   {bpm:76, ch:[[57,'m'],[52,'m'],[53,'M'],[48,'M']],arp:'sine',av:.08,bass:'sine',bv:.12,bpat:[1,0,0,0,0,0,0,0],mel:'triangle',mv:.05,mp:.25,kick:[],hat:0,ap:[0,1,2,3,2,1,2,1],rain:1},
-    rival:  {bpm:128,ch:[[62,'m'],[58,'M'],[57,'M'],[62,'m']],arp:'sawtooth',av:.03,alp:1800,bass:'sawtooth',bv:.08,bpat:[1,0,1,1,1,0,1,1],blp:600,mel:'square',mv:.025,mp:.3,kick:[0,3,4,7],hat:.025,ap:[0,0,2,0,1,0,2,1]},
-    crisis: {bpm:62, ch:[[48,'m'],[44,'M'],[48,'m'],[43,'M']],arp:'sine',av:.05,bass:'sine',bv:.16,bpat:[1,0,0,0,0,0,0,0],mel:'sine',mv:.045,mp:.15,kick:[0,1],kv:.6,hat:0,ap:[0,-1,-1,2,-1,-1,1,-1],drone:1},
-    climax: {bpm:120,ch:[[57,'m'],[53,'M'],[48,'M'],[55,'M']],arp:'square',av:.03,bass:'sawtooth',bv:.075,bpat:[1,1,1,1,1,1,1,1],blp:900,mel:'triangle',mv:.075,mp:.6,kick:[0,2,4,6],hat:.03,ap:[0,1,2,1,0,1,2,1],pad:1},
-    romance:{bpm:84, ch:[[53,'M'],[60,'M'],[62,'m'],[58,'M']],arp:'sine',av:.08,bass:'triangle',bv:.11,bpat:[1,0,0,0,1,0,0,0],mel:'sine',mv:.07,mp:.5,kick:[],hat:0,ap:[0,1,2,3,2,1,2,1],bell:1,pad:1},
-    warm:   {bpm:92, ch:[[60,'M'],[52,'m'],[53,'M'],[55,'M']],arp:'triangle',av:.07,bass:'triangle',bv:.12,bpat:[1,0,0,1,1,0,0,0],mel:'sine',mv:.055,mp:.4,kick:[0],hat:.012,ap:[0,1,2,1,0,1,2,1]},
-    sad:    {bpm:68, ch:[[57,'m'],[53,'M'],[48,'M'],[52,'M']],arp:'sine',av:.07,bass:'sine',bv:.12,bpat:[1,0,0,0,0,0,0,0],mel:'triangle',mv:.05,mp:.3,kick:[],hat:0,ap:[0,1,2,1,2,1,0,-1],pad:1}
-  };
-  /* 旋律：每種氣氛用固定種子產生，8 小節循環一次，聽起來像同一首曲子 */
-  const melCache={};
-  function melody(name,m){
-    if(melCache[name])return melCache[name];
-    let seed=[...name].reduce((a,c)=>a*31+c.charCodeAt(0),7)>>>0;
-    const rnd=()=>((seed=(seed*1103515245+12345)>>>0)/4294967296);
-    const bars=[];
-    for(let b=0;b<8;b++){const c=tri(...m.ch[b%4]);const row=[];
-      for(let s=0;s<8;s++){row.push(rnd()<m.mp*(s%2?0.6:1.3)?c[Math.floor(rnd()*3)]+12+(rnd()<.2?12:0):null)}
-      if(b%4===3)row[6]=row[7]=null;bars.push(row)}
-    return melCache[name]=bars;
-  }
   function schedule(){
     if(!ctx||!cur)return;
-    const m=MOODS[cur],e=60/m.bpm/2; /* 八分音符 */
-    while(nextT<ctx.currentTime+.25){
-      const t=nextT,s=step%8,bar=Math.floor(step/8),[r,q]=m.ch[bar%4],c=tri(r,q);
-      if(m.bpat[s])tone(bgmBus,hz(r-24),t,e*(m.bpat[(s+1)%8]?0.9:1.8),m.bass,m.bv,{lp:m.blp});
-      const ai=m.ap[s];if(ai>=0){const n=ai===3?c[0]+12:c[ai];tone(bgmBus,hz(n),t,e*1.6,m.arp,m.av,{lp:m.alp})}
-      const mn=melody(cur,m)[bar%8][s];if(mn)tone(bgmBus,hz(mn),t,e*(m.bell?3:1.8),m.mel,m.mv,{a:.02});
-      if(m.bell&&mn)tone(bgmBus,hz(mn+12),t,e*3,'sine',m.mv*.35);
-      if(s===0&&m.pad)c.forEach(n=>tone(bgmBus,hz(n),t,e*8,'triangle',.022,{a:.4,det:6}));
-      if(s===0&&m.drone)tone(bgmBus,hz(r-12),t,e*8.5,'sawtooth',.03,{a:.8,lp:300});
-      if(m.kick.includes(s))kick(t,m.kv||.45);
-      if(m.hat&&s%2===1)noise(bgmBus,t,.05,m.hat);
-      if(m.rain&&Math.random()<.7)noise(bgmBus,t+Math.random()*e,.08,.008,3000);
+    const S=SONGS[cur],e=60/S.bpm/2,nb=S.notes.length/8;
+    while(nextT<ctx.currentTime+.3){
+      const t=nextT,s=step%8,bar=Math.floor(step/8),cb=bar%S.chords.length,{r,t:tr}=S.chords[cb];
+      /* 段落：長時間答題的曲子分成「主旋律 → 只有伴奏 → 低八度變奏」輪流，避免聽膩 */
+      const sec=S.sect?Math.floor(bar/nb)%3:0;
+      const bassI=S.bassI==='saw'?'sawtooth':'triangle';
+      if(S.bass&&S.bass[s]==='x'){let L=1;while(L<8&&S.bass[(s+L)%8]==='.'&&s+L<8)L++;osc(musBus,bassI,hz(r-12+(s%2&&S.bassI==='saw'?12:0)),t,e*L*.95,S.bv,{lp:bassI==='sawtooth'?700:0})}
+      if(S.acc==='arp'){const a=[0,1,2,3,2,1,2,1][s],n=a===3?tr[0]+12:tr[a];INST[S.accI](musBus,n+12,t,e*1.5,S.av)}
+      else if(S.acc==='block'&&S.accP[s]==='x')tr.forEach(n=>INST[S.accI](musBus,n+12,t,e*1.2,S.av*.7));
+      else if(S.acc==='pulse'&&s%2===0)[tr[0],tr[2]].forEach(n=>INST[S.accI](musBus,n,t,e*1.6,S.av));
+      if(S.pad&&s===0)tr.forEach(n=>INST.strings(musBus,n+12,t,e*8,S.pad));
+      if(S.drone&&s===0)osc(musBus,'sawtooth',hz(r-12),t,e*8.5,.035,{a:1,lp:280});
+      if(sec!==1){const tok=S.notes[(bar%nb)*8+s];
+        if(tok&&tok!=='_'&&tok!=='.'){let L=1;const i0=(bar%nb)*8+s;while(S.notes[i0+L]==='_')L++;
+          const m=note(tok)-(sec===2?12:0),ins=sec===2?(S.lead==='lead'?'brass':S.lead==='brass'?'strings':S.lead):S.lead;
+          INST[ins](musBus,m,t,e*L*.95,S.lv*(sec===2&&ins==='strings'?.5:1))}}
+      if(S.drum)for(const k in S.drum)if(S.drum[k][s]==='x')DR[k](musBus,t,(k==='k'?.5:k==='s'?.18:k==='h'?.035:k==='sh'?.03:k==='t'?.5:.55)*(S.dv||1));
       nextT+=e;step++;
     }
   }
@@ -314,34 +350,49 @@ const SND=(()=>{
     if(name===cur)return;cur=name;
     if(!ctx)return;
     if(!name){clearInterval(timer);timer=null;return}
-    step=0;nextT=ctx.currentTime+.15;
-    /* 換曲時先把背景音樂淡出再淡入 */
-    bgmBus.gain.cancelScheduledValues(ctx.currentTime);bgmBus.gain.setValueAtTime(0,ctx.currentTime);
-    bgmBus.gain.linearRampToValueAtTime(mode===0?.55:0,ctx.currentTime+1.2);
-    if(!timer)timer=setInterval(schedule,80);
+    step=0;nextT=ctx.currentTime+.6;
+    /* 換曲：先淡出再淡入 */
+    const now=ctx.currentTime;musBus.gain.cancelScheduledValues(now);musBus.gain.setValueAtTime(musBus.gain.value,now);
+    musBus.gain.linearRampToValueAtTime(0,now+.5);musBus.gain.linearRampToValueAtTime(musLevel(),now+1.8);
+    if(!timer)timer=setInterval(schedule,90);
+  }
+  /* ---------- 環境音：雨聲、海浪、夜晚蟲鳴、煙火 ---------- */
+  function ambience(name){
+    if(name===amb)return;amb=name;if(!ctx)return;
+    ambNodes.forEach(n=>{try{n.stop()}catch(e){}});ambNodes=[];clearInterval(ambTimer);ambTimer=null;
+    if(!name)return;
+    const loop=(type,freq,vol,q)=>{const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noiseBuf;s.loop=true;f.type=type;f.frequency.value=freq;if(q)f.Q.value=q;g.gain.value=0;g.gain.linearRampToValueAtTime(vol,ctx.currentTime+2);s.connect(f);f.connect(g);g.connect(ambBus);s.start();ambNodes.push(s);return g};
+    if(name==='rain'){loop('bandpass',2200,.06,.6);loop('lowpass',500,.05);ambTimer=setInterval(()=>{if(Math.random()<.6)nz(ambBus,ctx.currentTime+Math.random()*.2,.05,.03,'highpass',3000)},120)}
+    if(name==='sea'){const g=loop('lowpass',700,.0);const l=ctx.createOscillator(),lg=ctx.createGain();l.frequency.value=.11;lg.gain.value=.07;l.connect(lg);lg.connect(g.gain);g.gain.cancelScheduledValues(0);g.gain.value=.08;l.start();ambNodes.push(l)}
+    if(name==='night'){ambTimer=setInterval(()=>{if(Math.random()<.5){const t=ctx.currentTime;for(let i=0;i<3;i++)osc(ambBus,'sine',4300+Math.random()*300,t+i*.07,.04,.012)}},700)}
+    if(name==='fireworks'){ambTimer=setInterval(()=>{if(Math.random()<.4){const t=ctx.currentTime+Math.random();osc(ambBus,'sine',90,t,1.1,.18,{to:35,tt:.9});nz(ambBus,t,.6,.05,'lowpass',900);for(let i=0;i<10;i++)nz(ambBus,t+.25+Math.random()*1.1,.03,.02,'highpass',4000)}},1500)}
   }
   const FX={
-    ok(t){tone(sfxBus,hz(84),t,.12,'sine',.25);tone(sfxBus,hz(91),t+.09,.3,'sine',.25)},
-    near(t){tone(sfxBus,hz(79),t,.25,'triangle',.2)},
-    ng(t){tone(sfxBus,hz(52),t,.28,'square',.08,{to:hz(46),lp:900})},
-    combo(t){[72,76,79,84,88].forEach((n,i)=>tone(sfxBus,hz(n),t+i*.06,.25,'triangle',.16))},
-    tick(t){tone(sfxBus,1400,t,.05,'square',.04,{lp:3000})},
-    like(t){tone(sfxBus,hz(88),t,.4,'sine',.15);tone(sfxBus,hz(93),t+.12,.5,'sine',.15)},
-    dislike(t){tone(sfxBus,hz(64),t,.25,'triangle',.12,{to:hz(58)})},
-    rival(t){tone(sfxBus,hz(33),t,.6,'sawtooth',.16,{lp:500});tone(sfxBus,hz(45),t,.35,'sawtooth',.07,{lp:1500});tone(sfxBus,hz(46),t,.35,'sawtooth',.07,{lp:1500});noise(sfxBus,t,.25,.08,1500)},
-    win(t){[67,72,76,79].forEach((n,i)=>tone(sfxBus,hz(n),t+i*.11,i===3?.7:.2,'square',.07,{lp:2500}));tone(sfxBus,hz(84),t+.33,.8,'triangle',.12)},
-    lose(t){[67,63,60,55].forEach((n,i)=>tone(sfxBus,hz(n),t+i*.16,.3,'triangle',.13))},
-    fanfare(t){[60,64,67,72,76,79,84].forEach((n,i)=>tone(sfxBus,hz(n),t+i*.08,.6,'triangle',.11));[72,76,79].forEach(n=>tone(sfxBus,hz(n),t+.6,1.6,'sine',.08,{a:.05}))},
-    shock(t){noise(sfxBus,t,.5,.15,400);tone(sfxBus,hz(30),t,.7,'sine',.35,{to:20})}
+    ok(t){osc(sfxBus,'sine',hz(84),t,.12,.25);osc(sfxBus,'sine',hz(91),t+.09,.3,.25)},
+    near(t){osc(sfxBus,'triangle',hz(79),t,.25,.2)},
+    ng(t){osc(sfxBus,'square',hz(52),t,.28,.08,{to:hz(46),lp:900})},
+    combo(t){[72,76,79,84,88].forEach((n,i)=>osc(sfxBus,'triangle',hz(n),t+i*.06,.25,.16))},
+    tick(t){osc(sfxBus,'square',1400,t,.05,.04,{lp:3000})},
+    like(t){osc(sfxBus,'sine',hz(88),t,.4,.15);osc(sfxBus,'sine',hz(93),t+.12,.5,.15)},
+    dislike(t){osc(sfxBus,'triangle',hz(64),t,.25,.12,{to:hz(58)})},
+    rival(t){osc(sfxBus,'sawtooth',hz(33),t,.6,.16,{lp:500});osc(sfxBus,'sawtooth',hz(45),t,.35,.07,{lp:1500});osc(sfxBus,'sawtooth',hz(46),t,.35,.07,{lp:1500});nz(sfxBus,t,.25,.08,'highpass',1500)},
+    win(t){[67,72,76,79].forEach((n,i)=>osc(sfxBus,'square',hz(n),t+i*.11,i===3?.7:.2,.07,{lp:2500}));osc(sfxBus,'triangle',hz(84),t+.33,.8,.12)},
+    lose(t){[67,63,60,55].forEach((n,i)=>osc(sfxBus,'triangle',hz(n),t+i*.16,.3,.13))},
+    fanfare(t){[60,64,67,72,76,79,84].forEach((n,i)=>osc(sfxBus,'triangle',hz(n),t+i*.08,.6,.11));[72,76,79].forEach(n=>osc(sfxBus,'sine',hz(n),t+.6,1.6,.08,{a:.05}))}
   };
   function sfx(k){if(!ctx||mode===2||!FX[k])return;FX[k](ctx.currentTime+.01)}
   function setMode(m){mode=m;try{localStorage.setItem('xd-snd',m)}catch(e){}apply();label()}
   function label(){const b=document.getElementById('sndBtn');if(b){const [ic,...tx]=MODES[mode].split(' ');b.innerHTML=ic+'<span class="t"> '+tx.join(' ')+'</span>';b.setAttribute('aria-label','聲音設定：'+MODES[mode])}}
   document.addEventListener('visibilitychange',()=>{if(!ctx)return;document.hidden?ctx.suspend():ctx.resume()});
-  return {init,bgm,sfx,label,cycle(){init();setMode((mode+1)%3);if(mode<2)sfx('tick')},get mood(){return cur}};
+  return {init,bgm,sfx,label,ambience,duck(on){ducked=on;apply()},cycle(){init();setMode((mode+1)%3);if(mode<2)sfx('tick')},get mood(){return cur}};
 })();
-/* 依章節決定背景音樂 */
-const MOOD={c1:'daily',c2a:'daily',c2b:'action',c3a:'rain',c3b:'action',c4a:'rival',c4b:'rival',c5:'crisis',c6:'climax'};
+/* 依章節與劇情階段決定音樂：開場（場景）→ 答題（危機／對決）→ 結果（成功甜蜜／失敗惋惜） */
+const MUSIC={
+  c1:{pre:'school',quiz:'hero'},c2a:{pre:'school',quiz:'hero'},c2b:{pre:'stage',quiz:'hero'},
+  c3a:{pre:'rain',quiz:'hero',amb:'rain'},c3b:{pre:'sea',quiz:'hero',amb:'sea'},
+  c4a:{pre:'rival',quiz:'rival'},c4b:{pre:'rival',quiz:'rival'},
+  c5:{pre:'dark',quiz:'hero',amb:'night'},c6:{pre:'fireworks',quiz:'finale',amb:'fireworks'}
+};
 
 /* ===== 題庫：[課次, 類型(w單字/d衍生字/p片語), 題幹, [正解,干擾×3], 中文, 整句中譯] ===== */
 const BANK=[
@@ -929,7 +980,7 @@ function next(){
   const [who,txt,emo]=queue.shift();
   if(who==='#bg'){$('#bg').className='bg '+txt;$('#fx').className='fx';next();return}
   if(who==='#prop'){showProp(txt);next();return}
-  if(who===RIVAL&&next.last!==RIVAL){SND.sfx('rival');if(['daily','rain','action'].includes(SND.mood))SND.bgm('rival')}
+  if(who===RIVAL&&next.last!==RIVAL){SND.sfx('rival');if(['school','stage','rain','sea','fireworks'].includes(SND.mood)||(['sweet','oops'].includes(SND.mood)&&!(CH[S.chap]||{}).duel))SND.bgm('rival')}
   next.last=who;
   const isN=!!NIMG[who];
   if(emo&&!isN)S.emo=emo;
@@ -961,13 +1012,15 @@ function goChap(id,resumed){
   if(id==='END'){ending();return}
   const ch=CH[id];if(ROUTE_NAME[id]&&!S.route.includes(ROUTE_NAME[id]))S.route.push(ROUTE_NAME[id]);
   $('#hCh').textContent=ch.t.split(' ')[0];
-  SND.bgm(MOOD[id]||'daily');$('#bg').className='bg '+ch.bg;$('#fx').className='fx '+(ch.fx||'');
+  const mu=MUSIC[id]||{};SND.bgm(mu.pre||'school');SND.ambience(mu.amb||null);$('#bg').className='bg '+ch.bg;$('#fx').className='fx '+(ch.fx||'');
   $('#portrait').classList.remove('away');S.emo='n';
   const n=QN[id];
-  const run=()=>{S.phase='quiz';saveGame();quiz(n,c=>{
+  const run=()=>{S.phase='quiz';saveGame();SND.bgm((MUSIC[id]||{}).quiz||'hero');SND.duck(true);quiz(n,c=>{
+      SND.duck(false);
       const win=c*2>n;
       const pass=c>=Math.ceil(n/2);
       let post=(ch.duel?win:pass)?ch.good:ch.bad;
+      SND.bgm((ch.duel?win:pass)?'sweet':'oops');
       if(id==='c6')S.finalWin=win;
       if(ch.duel){add(win?1:-1,'duel');SND.sfx(win?'win':'lose');pop(win?'對決勝利 +1':'對決落敗 −1',!win)}
       say(post,()=>{
@@ -1058,7 +1111,7 @@ function ending(){
   const sc=clamp(S.raw),c=S.c;
   let r=sc>=90?'S':sc>=75?'A':sc>=55?'B':'C';
   if(S.finalWin===false&&sc<75)r='R';
-  SND.bgm({S:'romance',A:'warm',B:'warm',C:'sad',R:'sad'}[r]);if(r==='S')setTimeout(()=>SND.sfx('fanfare'),300);
+  SND.bgm({S:'love',A:'warm',B:'warm',C:'sad',R:'sad'}[r]);SND.ambience('fireworks');if(r==='S')setTimeout(()=>SND.sfx('fanfare'),300);
   const lines={
     S:[['C',c.S],['','從那天起，你和{n}成了全校最甜的一對情侶。{rv}……據說在頂樓吹了一整晚的風。']],
     A:[['C',c.A],['','你們之間，只差一點點。再多練幾個句型，下次一定成功！']],
@@ -1097,7 +1150,7 @@ function ending(){
 }
 function renderGallery(){const g=store.get();let u=[];try{u=JSON.parse(localStorage.getItem('xd-cg')||'[]')}catch(e){}
   $('#gallery').innerHTML=CAST.map(c=>`<span class="badge" style="${g[c.id]?'':'opacity:.45'}">${esc(c.name)}：${g[c.id]?END_NAME[g[c.id]]:'未攻略'}</span>`).join('')+`<div class="cgs"><p class="note" style="width:100%;margin:8px 0 2px">交往紀念圖收藏 ${u.length}／12（男女玩家各 6 張）</p>${CAST.flatMap(c=>['M','F'].map(p=>{const k=c.id+'_'+p;return u.includes(k)?`<img src="art2/cgt_${k}.jpg" alt="${esc(c.name)}">`:`<span class="lock">?</span>`})).join('')}</div>`}
-$('#again').addEventListener('click',()=>{SND.bgm(null);$('#end').classList.add('hide');$('#hud').classList.add('hide');$('#title').classList.remove('hide');pickedId=null;renderCast();showResume();window.scrollTo(0,0)});
+$('#again').addEventListener('click',()=>{SND.bgm(null);SND.ambience(null);$('#end').classList.add('hide');$('#hud').classList.add('hide');$('#title').classList.remove('hide');pickedId=null;renderCast();showResume();window.scrollTo(0,0)});
 $('#retry').addEventListener('click',start);
 
 renderCast();showResume();
