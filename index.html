@@ -32,6 +32,7 @@ button{cursor:pointer}
 .hud span,.logo{white-space:nowrap}
 .tbar{display:flex;align-items:center;gap:8px;margin:0 0 10px}.tbar b{flex:1;height:8px;border-radius:99px;background:#e8edf5;overflow:hidden}.tbar i{display:block;height:100%;border-radius:99px;background:#38bdf8;transition:width .2s linear}.tbar i.low{background:#e5484d}.tbar span{min-width:38px;text-align:right;font-size:12px;font-weight:700;color:#5b6b80}.tbar.stop i{transition:none}
 .snd{min-height:34px;padding:0 10px;font-size:13px;border-radius:999px;margin-left:auto;white-space:nowrap;flex:none}
+@media(max-width:400px){.top:has(#hud:not(.hide)) .logo{display:none}}
 @media(max-width:620px){.top:has(#hud:not(.hide)) .snd .t{display:none}.top:has(#hud:not(.hide)) .snd{padding:0 8px}}
 @media(max-width:520px){.meter{width:54px}.logo{font-size:16px}.hud{gap:6px;font-size:13px}}
 .meter{width:120px;height:12px;border-radius:99px;background:var(--line);overflow:hidden}
@@ -143,7 +144,7 @@ h2{font-size:20px;margin:18px 0 8px}
 .spk{position:absolute;top:-16px;left:14px;background:var(--pink);color:#fff;font-weight:900;border-radius:10px;padding:2px 12px;font-size:15px}
 .spk:empty{display:none}
 .txt{font-size:17px;line-height:1.65;margin:6px 0 0}
-.tap{position:absolute;right:14px;bottom:8px;font-size:13px;color:#c73866;animation:blink 1s infinite}
+.tap{text-align:right;margin-top:6px;line-height:1.4;font-size:13px;color:#c73866;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.3}}
 .choices{display:flex;flex-direction:column;gap:10px;margin-top:8px}
 .choices button{min-height:48px;border-radius:14px;border:2px solid var(--pink);background:#fff;color:#2a1838;font-weight:700;text-align:left;padding:8px 14px}
@@ -230,7 +231,8 @@ h2{font-size:20px;margin:18px 0 8px}
     </div>
     <h2>攻略紀錄</h2>
     <div class="badges" id="gallery"></div>
-    <div class="btns"><button class="big" id="again">從頭再來，攻略其他人</button><button class="ghost" id="retry">同一位再挑戰</button></div>
+    <div class="btns"><button class="big" id="again">從頭再來，攻略其他人</button><button class="ghost" id="retry">同一位再挑戰</button><button class="ghost hide" id="practice"></button></div>
+    <div class="qcard hide" id="pwrap" style="margin:14px 0"></div>
   </section>
 </div>
 
@@ -1012,19 +1014,20 @@ function buildQs(lessons,spell){
 }
 
 /* ===== 開始 ===== */
-function start(){
+function start(o){
   SND.init();
-  const name=$('#pname').value.trim();
+  o=o&&o.id?o:null; /* 同一位再挑戰：沿用這一輪的名字、角色、攻略對象 */
+  const name=o?o.p:$('#pname').value.trim(),cid=o?o.id:pickedId;
   const lessons=['L7','L8','L9','R3','M8','M9'];
   if(!name){$('#err').textContent='請先輸入你的名字。';$('#pname').focus();return}
-  if(!pickedId){$('#err').textContent='請選一位攻略對象。';return}
+  if(!cid){$('#err').textContent='請選一位攻略對象。';return}
   if(!lessons.length){$('#err').textContent='請至少勾選一課。';return}
   $('#err').textContent='';
   const qs=buildQs(lessons,true);
   if(qs.length<NQ){$('#err').textContent='範圍太小，題目不足 20 題，請多勾選幾課。';return}
-  const pg=document.querySelector('#pg input:checked').value;
+  const pg=o?o.pg:document.querySelector('#pg input:checked').value;
   clearSave();
-  S={cg:false,finalWin:null,p:name,pg,rv:RIVALS[pg],c:CAST.find(c=>c.id===pickedId),lessons,qs,qi:0,raw:0,base:0,combo:0,story:0,duel:0,minus:0,streak:0,best:0,stat:{},wrong:[],route:[]};
+  S={cg:false,finalWin:null,p:name,pg,rv:RIVALS[pg],c:CAST.find(c=>c.id===cid),lessons,qs,qi:0,wq:[],raw:0,base:0,combo:0,story:0,duel:0,minus:0,streak:0,best:0,stat:{},wrong:[],route:[]};
   $('#title').classList.add('hide');$('#end').classList.add('hide');$('#play').classList.remove('hide');$('#hud').classList.remove('hide');
   updHud();
   $('#bg').style.background='';$('#bg').className='bg class';$('#fx').className='fx';$('#portrait').classList.remove('away');$('#hCh').textContent='序章';
@@ -1034,7 +1037,7 @@ $('#start').addEventListener('click',start);
 $('#resume').addEventListener('click',resume);
 
 function fill(s){const c=S.c;return s.replace(/\{rv\}/g,S.rv.name).replace(/\{rt\}/g,S.pg==='M'?'他':'她').replace(/\{n\}/g,c.name).replace(/\{t\}/g,c.g==='M'?'他':'她').replace(/\{club\}/g,c.club).replace(/\{p\}/g,S.p)}
-function add(v,kind){S.raw+=v;S[kind]+=v;updHud()}
+function add(v,kind){S.raw=clamp(S.raw+v);S[kind]+=v;updHud()} /* 好感度隨時保持在 0～100，畫面上的加減和分數一致 */
 function updHud(){const v=clamp(S.raw);$('#hScore').textContent=v;$('#hBar').style.width=v+'%'}
 
 /* ===== 劇情引擎 ===== */
@@ -1138,8 +1141,8 @@ function quiz(n,done){
       if(res==='ok'){c++;S.stat[key].ok++;add(full,'base');S.streak++;S.best=Math.max(S.best,S.streak);
         let bonus=S.streak%10===0?1:0;if(bonus){add(1,'combo');msg=`　<b class="g">心動連擊 ×${S.streak}！+1</b>`}else if(S.streak>=3)msg=`　<b class="g">連擊 ×${S.streak}</b>`;
         pop(`+${full+bonus} ♥`);SND.sfx(bonus?'combo':'ok')}
-      else if(res==='near'){S.streak=0;S.wrong.push({w:q.ans,zh:q.zh,l:q.l,t:'拼字差一點'});pop('差一點！不扣分');SND.sfx('near')}
-      else{add(-lose,'minus');S.streak=0;S.wrong.push({w:q.ans,zh:q.zh,l:q.l,t:res==='time'?label+'・超時':label});pop(`−${lose}`,true);SND.sfx('ng')}
+      else if(res==='near'){S.streak=0;S.wrong.push({w:q.ans,zh:q.zh,l:q.l,t:'拼字差一點'});(S.wq=S.wq||[]).push(q);pop('差一點！不扣分');SND.sfx('near')}
+      else{add(-lose,'minus');S.streak=0;S.wrong.push({w:q.ans,zh:q.zh,l:q.l,t:res==='time'?label+'・超時':label});(S.wq=S.wq||[]).push(q);pop(`−${lose}`,true);SND.sfx('ng')}
       $('#portrait').innerHTML=cimg(S.c,res==='ok'?'h':res==='near'?'s':'a');
       const line=(res==='ok'?S.c.ok:S.c.ng)[Math.floor(Math.random()*2)];
       const head=res==='ok'?`<b class="g">答對了！+${full}</b>${msg}`:res==='near'?`<b class="g">差一個字母！不扣分</b>　正確拼法：<b>${esc(q.ans)}</b>`:`<b class="r">${res==='time'?'時間到！':'可惜！'}−${lose}</b>　正解是 <b>${esc(q.ans)}</b>`;
@@ -1207,9 +1210,10 @@ function ending(){
     const okN=Object.values(S.stat).reduce((a,b)=>a+b.ok,0);
     $('#rCount').textContent=`答對 ${okN}／${NQ} 題・最高連擊 ${S.best}`;
     const sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
-    $('#rBreak').innerHTML=[['答題得分',S.base],['心動連擊',S.combo],['劇情選擇',S.story],['情敵對決',S.duel],['答錯扣分',S.minus]].map(([a,b])=>`<div class="row"><span>${a}</span><b>${sg(b)}</b></div>`).join('')+'';
+    $('#rBreak').innerHTML=[['答題得分',S.base],['心動連擊',S.combo],['劇情選擇',S.story],['情敵對決',S.duel],['答錯扣分',S.minus]].map(([a,b])=>`<div class="row"><span>${a}</span><b>${sg(b)}</b></div>`).join('')+'<p class="note" style="margin:6px 0 0">好感度最低 0、最高 100，到底後再加減不會累積，所以各項加總可能和最終分數不同。</p>';
     const SN={w:'單字／衍生字',spell:'拼字',p:'片語',r:'介系詞搭配',s:'句型文法'};
     $('#rType').innerHTML=['w','spell','p','r','s'].filter(k=>S.stat[k]).map(k=>`<tr><td>${SN[k]}</td><td>${S.stat[k].ok}／${S.stat[k].n}</td><td><div class="tm"><i style="width:${Math.round(S.stat[k].ok/S.stat[k].n*100)}%"></i></div></td></tr>`).join('');
+    {const pb=$('#practice'),n=(S.wq||[]).length;pb.classList.toggle('hide',!n);pb.textContent=`只練錯題（${n} 題）`;$('#pwrap').classList.add('hide')}
     $('#rWrong').innerHTML=S.wrong.length?`<p style="margin:12px 0 0"><b>要再複習的</b></p><ol class="wl">${S.wrong.map(w=>`<li>${esc(w.w)}　${esc(w.zh)}（${LN[w.l]||w.l}・${esc(w.t)}）</li>`).join('')}</ol>`:'<p style="margin:12px 0 0;text-align:center"><b>全對！完美攻略！</b></p>';
     renderGallery();window.scrollTo(0,0);
   });
@@ -1217,7 +1221,25 @@ function ending(){
 function renderGallery(){const g=store.get();let u=[];try{u=JSON.parse(localStorage.getItem('xd-cg')||'[]')}catch(e){}
   $('#gallery').innerHTML=CAST.map(c=>`<span class="badge" style="${g[c.id]?'':'opacity:.45'}">${esc(c.name)}：${g[c.id]?END_NAME[g[c.id]]:'未攻略'}</span>`).join('')+`<div class="cgs"><p class="note" style="width:100%;margin:8px 0 2px">交往紀念圖收藏 ${u.length}／12（男女玩家各 6 張）</p>${CAST.flatMap(c=>['M','F'].map(p=>{const k=c.id+'_'+p;return u.includes(k)?`<img src="art2/cgt_${k}.jpg" alt="${esc(c.name)}">`:`<span class="lock">?</span>`})).join('')}</div>`}
 $('#again').addEventListener('click',()=>{SND.bgm(null);SND.ambience(null);$('#end').classList.add('hide');$('#hud').classList.add('hide');$('#title').classList.remove('hide');pickedId=null;renderCast();showResume();window.scrollTo(0,0)});
-$('#retry').addEventListener('click',start);
+/* ===== 錯題練習：不跑劇情、不計好感度，答錯的題目會再出現，直到全部答對 ===== */
+function practice(){
+  const pool=[...(S.wq||[])].sort(()=>Math.random()-.5);if(!pool.length)return;
+  const box=$('#pwrap'),total=pool.length;let done=0;box.classList.remove('hide');
+  const show=()=>{
+    if(!pool.length){box.innerHTML=`<p class="stem" style="text-align:center"><b>錯題全部練完了！</b><br>共 ${total} 題，都答對了。</p><button class="big" id="pclose">收起</button>`;box.querySelector('#pclose').onclick=()=>box.classList.add('hide');SND.sfx('fanfare');return}
+    const q=pool[0];const opts=[...q.opts].sort(()=>Math.random()-.5);
+    box.innerHTML=`<div class="qmeta"><span>錯題練習・已完成 ${done}／${total}</span><span>${LN[q.l]||q.l}・${TYPE_NAME[q.t]}</span></div><p class="stem">${esc(q.stem).replace('____','<u>？</u>')}</p><div class="opts">${opts.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div id="pfb"></div>`;
+    box.scrollIntoView({behavior:'smooth',block:'start'});
+    box.querySelector('.opts').onclick=e=>{const b=e.target.closest('button');if(!b)return;box.querySelector('.opts').onclick=null;
+      const ok=b.dataset.o===q.ans;box.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(x.dataset.o===q.ans)x.classList.add('ok')});if(!ok)b.classList.add('ng');
+      pool.shift();if(ok)done++;else pool.push(q);SND.sfx(ok?'ok':'ng');
+      box.querySelector('#pfb').innerHTML=`<div class="fb">${ok?'<b class="g">答對了！</b>':'<b class="r">再想想！</b>　正解是 <b>'+esc(q.ans)+'</b>（這題等一下會再出現）'}<br><span class="tg">${esc(q.zh)}</span><br>${esc(q.tr)}</div><button class="big" id="pnx" style="margin-top:10px">下一題</button>`;
+      box.querySelector('#pnx').onclick=show;box.querySelector('#pnx').focus()};
+  };
+  show();
+}
+$('#practice').addEventListener('click',practice);
+$('#retry').addEventListener('click',()=>{if(S&&S.c)start({p:S.p,pg:S.pg,id:S.c.id});else start()});
 
 renderCast();showResume();
 SND.label();$('#sndBtn').addEventListener('click',()=>SND.cycle());
