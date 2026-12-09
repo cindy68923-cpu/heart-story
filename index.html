@@ -74,7 +74,7 @@ h2{font-size:20px;margin:18px 0 8px}
   <section class="panel" id="title">
     <div class="kvw"><img class="kv" src="art2/title.jpg" alt=""><h1 class="kvt">心動物語</h1></div>
     <p class="sub">高中英文 B1 L7～R3＋English 4U 12 月號 U8、U9｜單字、片語、介系詞、句型全都考。關鍵時刻英雄救美，還有情敵來嗆你。</p>
-    <details class="rules"><summary>好感度怎麼算？</summary><table><tr><th>題型</th><th>時限</th><th>答對</th><th>答錯／超時</th></tr><tr><td>單字／延伸字</td><td>40 秒</td><td>+1</td><td>−1</td></tr><tr><td>拼字題</td><td>50 秒</td><td>+1</td><td>−1</td></tr><tr><td>片語</td><td>40 秒</td><td>+1</td><td>−1</td></tr><tr><td>介系詞搭配</td><td>40 秒</td><td>+1</td><td>−1</td></tr><tr><td>句型</td><td>60 秒</td><td>+2</td><td>−2</td></tr><tr><td>連續答對每滿 10 題</td><td></td><td>+1</td><td>連擊中斷</td></tr><tr><td>劇情選擇（4 次）</td><td></td><td>合對方心意 +2</td><td>踩雷 −2</td></tr><tr><td>情敵對決（2 場）</td><td></td><td>勝 +1</td><td>敗 −1</td></tr></table><p class="note">每輪 75 題（約 30～35 分鐘），好感度上限 100。90 以上才能交往成功；75 戀人未滿、55 最好的朋友。終章輸給情敵又不到 75 分，對方會被情敵搶走！每答一題自動存檔，中途關掉也能接著玩。</p></details>
+    <details class="rules"><summary>好感度怎麼算？</summary><table><tr><th>題型</th><th>時限</th><th>答對</th><th>答錯／超時</th></tr><tr><td>單字／延伸字</td><td>40 秒</td><td>+1</td><td>−1</td></tr><tr><td>拼字題</td><td>50 秒</td><td>+1</td><td>−1</td></tr><tr><td>片語</td><td>40 秒</td><td>+1</td><td>−1</td></tr><tr><td>介系詞搭配</td><td>40 秒</td><td>+1</td><td>−1</td></tr><tr><td>句型／文法</td><td>60 秒</td><td>+2</td><td>−2</td></tr><tr><td>連續答對每滿 10 題</td><td></td><td>+1</td><td>連擊中斷</td></tr><tr><td>劇情選擇（4 次）</td><td></td><td>合對方心意 +2</td><td>踩雷 −2</td></tr><tr><td>情敵對決（2 場）</td><td></td><td>勝 +1</td><td>敗 −1</td></tr></table><p class="note">每輪 75 題（約 30～35 分鐘），好感度上限 100。90 以上才能交往成功；75 戀人未滿、55 最好的朋友。終章輸給情敵又不到 75 分，對方會被情敵搶走！每答一題自動存檔，中途關掉也能接著玩。</p></details>
     <div class="field"><label for="pname"><b>你的名字</b></label><input type="text" id="pname" maxlength="12" placeholder="例如：王小明" autocomplete="off"></div>
     <div class="field"><b>你的角色</b>
       <div class="chips" id="pg">
@@ -773,6 +773,67 @@ const BANK=[
 ['R3','s','It is through hard work ____ dreams come true.',['that','what','which','where'],'It is/was ... that ...（強調句）','夢想正是透過努力才會實現。'],
 ['R3','s','He started to think about how ____ such tragedies.',['to prevent','preventing','prevented','prevents'],'wh- + to + VR','他開始思考該如何預防這樣的悲劇。'],
 ['R3','s','He quit his job ____ he could start working on the documentary.',['so that','even though','unless','as if'],'S + V... + so that + S + aux. + VR（以便）','他辭掉工作，以便開始拍攝紀錄片。']
+,
+["L7", "s", "The new violin ____ Ada's grandma almost all of her savings.", ["cost", "spent", "took", "paid"], "物 + cost + 人 + 錢", "那把新小提琴花掉了 Ada 奶奶幾乎所有的積蓄。"],
+["L7", "s", "The kids ____ several hours a day practicing their instruments.", ["spent", "cost", "took", "paid"], "人 + spend + 時間 + V-ing", "孩子們每天花好幾個小時練習樂器。"],
+["L7", "s", "It ____ the orchestra four years to become famous around the world.", ["took", "spent", "paid", "made"], "It takes + 人 + 時間 + to VR", "這個管弦樂團花了四年才聞名全世界。"],
+["L7", "s", "The garbage picker ____ nothing for the metal cans because he found them at the dump.", ["paid", "cost", "spent", "took"], "人 + pay + 錢 + for + 物", "拾荒者沒花錢買那些金屬罐，因為是他在垃圾場撿到的。"],
+["L7", "s", "First, the man cleaned the cans; then he added strings to them. This is ____ he made a violin.", ["how", "why", "what", "which"], "This is how + S + V（這就是…的方式）", "那個人先把罐子洗乾淨，再裝上琴弦。他就是這樣做出小提琴的。"],
+["L7", "s", "Ada's family was very poor. That's ____ she couldn't buy a real violin.", ["why", "how", "what", "where"], "That's why + S + V（這就是…的原因）", "Ada 家裡很窮，這就是她買不起真正小提琴的原因。"],
+["L7", "s", "The homemade instruments ____ anything, but they meant the world to the kids.", ["barely cost", "didn't barely cost", "barely didn't cost", "cost barely not"], "barely 本身是否定，不再加 not", "這些自製樂器幾乎不花錢，對孩子們卻意義重大。"],
+["L7", "s", "The old drums were broken, so the kids needed new ____.", ["ones", "one", "them", "it"], "ones 代替前面提過的複數名詞", "舊鼓壞掉了，所以孩子們需要新的。"],
+["L7", "s", "This violin is too big for me. Do you have a smaller ____?", ["one", "ones", "it", "them"], "one 代替前面提過的單數可數名詞", "這把小提琴對我來說太大了，你有小一點的嗎？"],
+["L7", "s", "Some kids quit after a few weeks, but Ada and ____ kept practicing.", ["the others", "others", "another", "the other"], "the others＝其餘全部的人", "有些孩子幾週後就放棄了，但 Ada 和其他人繼續練習。"],
+["L7", "s", "Some students like playing the drums; ____ prefer the violin.", ["others", "the other", "another", "other"], "others＝（另外）一些人", "有些學生喜歡打鼓，有些則比較喜歡小提琴。"],
+["L7", "s", "Playing music with friends ____ me feel relaxed after school.", ["makes", "make", "making", "to make"], "動名詞當主詞，動詞用單數", "放學後和朋友一起演奏音樂讓我感到放鬆。"],
+["L7", "s", "____ Mr. Chávez had hoped, the orchestra's first concert was a big success.", ["Just as", "As soon as", "So that", "Even though"], "just as＋子句：正如…", "正如 Chávez 先生所期望的，管弦樂團的第一場音樂會大獲成功。"],
+["L7", "s", "I'll text you as soon as the concert ____.", ["ends", "will end", "ended", "ending"], "as soon as 子句用現在式代替未來式", "音樂會一結束我就傳訊息給你。"],
+["L7", "s", "The music lessons are free, so the kids ____ pay anything.", ["don't have to", "must not", "have to", "must"], "don't have to＝不必（≠ must not 不可以）", "音樂課是免費的，所以孩子們不必付任何錢。"],
+["L7", "s", "Ada is looking forward to ____ in front of a big crowd.", ["playing", "play", "played", "be playing"], "look forward to + V-ing（to 是介系詞）", "Ada 很期待在一大群觀眾面前演奏。"],
+["L7", "s", "After weeks of practice, the kids managed ____ all the right notes.", ["to hit", "hitting", "hit", "to hitting"], "manage to + VR 設法做到", "經過幾週的練習，孩子們終於能彈準每一個音。"],
+["L7", "r", "Hundreds of students applied ____ the music school down the street.", ["to", "at", "on", "with"], "apply to + 機構 向…申請", "數百名學生向街尾那間音樂學校提出申請。"],
+["L7", "r", "My dog is always faithful ____ me, even when I'm in a bad mood.", ["to", "for", "with", "of"], "be faithful to 對…忠誠", "就算我心情不好，我的狗也總是對我很忠心。"],
+["L7", "r", "Her parents tried to discourage her ____ quitting school.", ["from", "of", "to", "with"], "discourage sb. from V-ing 勸阻某人做…", "她的父母試著勸她不要休學。"],
+["L7", "r", "The magician dazzled the kids ____ his amazing card tricks.", ["with", "of", "to", "for"], "dazzle sb. with sth. 以…使某人讚嘆", "魔術師用他驚人的紙牌魔術讓孩子們看得目瞪口呆。"],
+["L7", "r", "The fans screamed ____ excitement when the band appeared on stage.", ["with", "at", "to", "on"], "scream with excitement 興奮地尖叫", "樂團一出現在舞臺上，歌迷們就興奮地尖叫。"],
+["L7", "r", "Ada looked ____ the pile of trash for things she could sell.", ["through", "after", "forward", "up"], "look through A for B 翻找 A 尋找 B", "Ada 在垃圾堆裡翻找可以賣的東西。"],
+["L8", "s", "There is no need ____ in line; you can pay with your phone.", ["to wait", "waiting", "wait", "for waiting"], "There is no need (for sb.) to VR 沒有必要…", "不需要排隊，你可以用手機付款。"],
+["L8", "s", "If you ____ a store hungry, you will probably buy more snacks.", ["enter", "will enter", "entered", "entering"], "if 條件句用現在式代替未來式", "如果你空著肚子進商店，你可能會買更多零食。"],
+["L8", "s", "Bright lights and cheerful music make shoppers ____.", ["happy", "happily", "happiness", "to be happily"], "make + O + adj.", "明亮的燈光和輕快的音樂讓購物者心情愉快。"],
+["L8", "s", "The smell of fresh coffee made me ____ a cup on my way to school.", ["buy", "to buy", "buying", "bought"], "make + O + VR（使役動詞）", "新鮮咖啡的香味讓我在上學途中買了一杯。"],
+["L8", "s", "Putting candy near the register is one of the oldest ____ in the business.", ["tricks", "trick", "tricky", "tricked"], "one of + 複數名詞", "把糖果放在收銀台附近是這一行最古老的手法之一。"],
+["L8", "s", "____ you ever bought something you didn't really need?", ["Have", "Did", "Are", "Were"], "現在完成式表經驗：Have you ever + p.p.", "你曾經買過自己其實不需要的東西嗎？"],
+["L8", "s", "Buying a big pack of tissues can be a ____ choice for a family.", ["money-saving", "money-saved", "saving-money", "money-saves"], "複合形容詞：N + V-ing（主動）", "對一個家庭來說，買大包裝的衛生紙可以是省錢的選擇。"],
+["L8", "s", "Gum and candy are usually ____ near the cash register.", ["displayed", "displaying", "display", "to display"], "被動語態 be + p.p.", "口香糖和糖果通常被陳列在收銀台附近。"],
+["L8", "r", "Most people are familiar ____ the layout of their local convenience store.", ["with", "to", "of", "at"], "be familiar with（人熟悉某物）", "大多數人都很熟悉住家附近便利商店的擺設。"],
+["L8", "r", "Some stores profit ____ shoppers' bad habits.", ["from", "to", "with", "at"], "profit from 從…獲益", "有些商店從購物者的壞習慣中獲利。"],
+["L8", "r", "Gift boxes are always ____ display before the Moon Festival.", ["on", "in", "at", "with"], "on display 展出中", "中秋節前禮盒總是陳列出來。"],
+["L8", "r", "I bought this cute keychain ____ impulse, and now I regret it.", ["on", "in", "at", "by"], "on impulse 衝動地", "我一時衝動買了這個可愛的鑰匙圈，現在後悔了。"],
+["L8", "r", "The new store looks very similar ____ the one near my house.", ["to", "with", "of", "for"], "be similar to 與…相似", "那間新開的店看起來和我家附近那間很像。"],
+["L8", "r", "The tiny price tag is hardly visible ____ older shoppers.", ["to", "of", "with", "at"], "be visible to 被…看得見", "那個小小的價格標籤，年紀大的購物者幾乎看不見。"],
+["L9", "s", "____ cleaning the wall, the city turned it into a free art zone.", ["Instead of", "Rather", "Because", "Unless"], "instead of + N / V-ing 而不是", "市政府沒有清洗那面牆，反而把它變成自由創作區。"],
+["L9", "s", "____ of tourists visit the graffiti street every year.", ["Thousands", "Thousand", "A thousand", "Thousands of"], "thousands of + 複數名詞 數以千計的", "每年有數以千計的遊客造訪這條塗鴉街。"],
+["L9", "s", "The problem is ____ most graffiti is done without permission.", ["that", "what", "which", "who"], "主詞 + be + that 子句", "問題在於大部分塗鴉都是未經許可畫的。"],
+["L9", "s", "Banksy is ____ one of the most famous street artists in the world.", ["considered", "considering", "consider", "to consider"], "被動語態 be considered (to be)…", "班克西被認為是世界上最有名的街頭藝術家之一。"],
+["L9", "s", "To some people, this colorful wall is more ____ a museum than a mess.", ["like", "alike", "likely", "liking"], "more like + N 比較像…", "對有些人來說，這面色彩繽紛的牆比較像一座博物館，而不是一團亂。"],
+["L9", "s", "The ____ artist spent three nights finishing the huge painting.", ["hard-working", "hard work", "working hard", "hardly working"], "hard-working（adj.）勤奮的", "那位勤奮的藝術家花了三個晚上完成這幅巨大的畫作。"],
+["L9", "s", "The city made an effort ____ the walls clean.", ["to keep", "keeping", "keep", "kept"], "make an effort to VR 努力做…", "市政府努力讓牆面保持乾淨。"],
+["L9", "s", "Graffiti makes walls look messy. ____, it costs cities a lot of money to remove.", ["In addition", "For example", "However", "Instead"], "轉承語 in addition 此外", "塗鴉讓牆面看起來髒亂。此外，城市還要花很多錢清除。"],
+["L9", "r", "____ my opinion, the mural makes our neighborhood more beautiful.", ["In", "On", "At", "For"], "in my opinion 依我看", "依我看，這幅壁畫讓我們的社區更漂亮。"],
+["L9", "r", "The kids watched ____ horror as the old wall fell down.", ["in", "on", "at", "with"], "in horror 驚恐地", "孩子們驚恐地看著那面舊牆倒下來。"],
+["L9", "r", "____ contrast to his loud brother, Jack is quiet and shy.", ["In", "On", "At", "By"], "in contrast to 與…成對比", "和他大聲的哥哥相比，Jack 安靜又害羞。"],
+["L9", "r", "The artist explained her painting ____ detail.", ["in", "on", "at", "with"], "in detail 詳細地", "那位藝術家詳細地解說了她的畫作。"],
+["R3", "s", "Planting more trees can prevent mud ____ down the mountain.", ["from sliding", "to slide", "sliding from", "for sliding"], "prevent + O + from + V-ing 防止…", "多種樹可以防止泥土從山上滑落。"],
+["R3", "s", "His documentary helped ____ people's attention to the environment.", ["bring", "bringing", "brought", "brings"], "help (to) + VR", "他的紀錄片幫助喚起大家對環境的關注。"],
+["R3", "s", "Chi devoted many years to ____ Taiwan from the sky.", ["filming", "film", "filmed", "be filmed"], "devote + 時間 + to + V-ing（to 是介系詞）", "齊柏林投入多年時間從空中拍攝臺灣。"],
+["R3", "s", "After the typhoon, the whole village was ____ by mud and rocks.", ["covered", "covering", "cover", "to cover"], "被動語態 be covered by / with", "颱風過後，整個村莊都被泥土和石頭掩蓋。"],
+["R3", "s", "The film shows ____ the beauty and the pain of the island.", ["both", "either", "neither", "not only"], "both A and B 兩者都", "這部電影同時呈現了這座島的美麗與傷痛。"],
+["R3", "s", "Chi Po-lin, ____ aerial photographer, spent years flying over Taiwan.", ["an", "who", "which", "was"], "同位語：N, an + N,", "空拍攝影師齊柏林花了好幾年飛越臺灣上空。"],
+["R3", "s", "The man ____ made Beyond Beauty once worked for the government.", ["who", "which", "whose", "what"], "關係代名詞 who（先行詞是人）", "拍攝《看見台灣》的那個人曾經在政府機關工作。"],
+["R3", "s", "He quit his job in order ____ on his film.", ["to focus", "focusing", "focus", "for focusing"], "in order to + VR 為了…", "他辭掉工作，為了專心拍電影。"],
+["R3", "s", "Chi never gave up ____ his dream, even when money ran out.", ["pursuing", "to pursue", "pursue", "pursued"], "give up + V-ing 放棄做…", "即使錢用完了，齊柏林也從未放棄追求夢想。"],
+["R3", "r", "We should be grateful ____ his hard work and courage.", ["for", "to", "with", "of"], "be grateful for + 事 對…心存感激", "我們應該感謝他的努力與勇氣。"],
+["R3", "r", "Climate change has a huge impact ____ farmers in Taiwan.", ["on", "at", "of", "with"], "have an impact on 對…有影響", "氣候變遷對臺灣的農民影響很大。"]
 ];
 
 /* ===== 攻略對象（暫代角色，之後換成老師提供的角色）likes：四個選擇點各自喜歡的選項 ===== */
@@ -803,7 +864,7 @@ const RIVALS={M:{name:'顧凜',img:'rv'},F:{name:'沈冰',img:'rf'}};
 const PTS={w:1,d:1,p:1,r:1,s:2};
 const TIME={w:40,d:40,p:40,r:40,s:60,spell:50}; /* 每題作答秒數 */
 const LN={L7:'課本L7',L8:'課本L8',L9:'課本L9',R3:'課本R3',M8:'雜誌U8',M9:'雜誌U9'};
-const TYPE_NAME={w:'單字',d:'衍生字',p:'片語',r:'介系詞搭配',s:'句型'};
+const TYPE_NAME={w:'單字',d:'衍生字',p:'片語',r:'介系詞搭配',s:'句型文法'};
 /* 20 題的題型順序：v=單字或衍生字 */
 const SLOTS=['vvvvvvvvvvpp','vvvvvvvvpppprr','vvvvvvvvpppprr','vvvvppprrrss','pprrrrrsssss','rrrssssssss'].join('').split('');
 const MAX=100,NQ=SLOTS.length;
@@ -1142,7 +1203,7 @@ function ending(){
     $('#rCount').textContent=`答對 ${okN}／${NQ} 題・最高連擊 ${S.best}`;
     const sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
     $('#rBreak').innerHTML=[['答題得分',S.base],['心動連擊',S.combo],['劇情選擇',S.story],['情敵對決',S.duel],['答錯扣分',S.minus]].map(([a,b])=>`<div class="row"><span>${a}</span><b>${sg(b)}</b></div>`).join('')+'';
-    const SN={w:'單字／衍生字',spell:'拼字',p:'片語',r:'介系詞搭配',s:'句型'};
+    const SN={w:'單字／衍生字',spell:'拼字',p:'片語',r:'介系詞搭配',s:'句型文法'};
     $('#rType').innerHTML=['w','spell','p','r','s'].filter(k=>S.stat[k]).map(k=>`<tr><td>${SN[k]}</td><td>${S.stat[k].ok}／${S.stat[k].n}</td><td><div class="tm"><i style="width:${Math.round(S.stat[k].ok/S.stat[k].n*100)}%"></i></div></td></tr>`).join('');
     $('#rWrong').innerHTML=S.wrong.length?`<p style="margin:12px 0 0"><b>要再複習的</b></p><ol class="wl">${S.wrong.map(w=>`<li>${esc(w.w)}　${esc(w.zh)}（${LN[w.l]||w.l}・${esc(w.t)}）</li>`).join('')}</ol>`:'<p style="margin:12px 0 0;text-align:center"><b>全對！完美攻略！</b></p>';
     renderGallery();window.scrollTo(0,0);
