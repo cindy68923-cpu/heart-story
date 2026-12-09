@@ -30,6 +30,7 @@ button{cursor:pointer}
 .logo{font-weight:900;font-size:20px;color:var(--pink);letter-spacing:.02em}
 .hud{display:flex;gap:10px;align-items:center;font-size:14px;color:var(--mute)}
 .hud span,.logo{white-space:nowrap}
+.tbar{display:flex;align-items:center;gap:8px;margin:0 0 10px}.tbar b{flex:1;height:8px;border-radius:99px;background:#e8edf5;overflow:hidden}.tbar i{display:block;height:100%;border-radius:99px;background:#38bdf8;transition:width .2s linear}.tbar i.low{background:#e5484d}.tbar span{min-width:38px;text-align:right;font-size:12px;font-weight:700;color:#5b6b80}.tbar.stop i{transition:none}
 .snd{min-height:34px;padding:0 10px;font-size:13px;border-radius:999px;margin-left:auto;white-space:nowrap;flex:none}
 @media(max-width:620px){.top:has(#hud:not(.hide)) .snd .t{display:none}.top:has(#hud:not(.hide)) .snd{padding:0 8px}}
 @media(max-width:520px){.meter{width:54px}.logo{font-size:16px}.hud{gap:6px;font-size:13px}}
@@ -73,7 +74,7 @@ h2{font-size:20px;margin:18px 0 8px}
   <section class="panel" id="title">
     <div class="kvw"><img class="kv" src="art2/title.jpg" alt=""><h1 class="kvt">心動物語</h1></div>
     <p class="sub">高中英文 B1 L7～R3＋English 4U 12 月號 U8、U9｜單字、片語、介系詞、句型全都考。關鍵時刻英雄救美，還有情敵來嗆你。</p>
-    <details class="rules"><summary>好感度怎麼算？</summary><table><tr><th>題型</th><th>答對</th><th>答錯</th></tr><tr><td>單字／延伸字（含拼字）</td><td>+1</td><td>−1</td></tr><tr><td>片語</td><td>+1</td><td>−1</td></tr><tr><td>介系詞搭配</td><td>+1</td><td>−1</td></tr><tr><td>句型</td><td>+2</td><td>−2</td></tr><tr><td>連續答對每滿 10 題</td><td>+1</td><td>連擊中斷</td></tr><tr><td>劇情選擇（4 次）</td><td>合對方心意 +2</td><td>踩雷 −2</td></tr><tr><td>情敵對決（2 場）</td><td>勝 +1</td><td>敗 −1</td></tr></table><p class="note">每輪 75 題（約 30～35 分鐘），好感度上限 100。90 以上才能交往成功；75 戀人未滿、55 最好的朋友。終章輸給情敵又不到 75 分，對方會被情敵搶走！每答一題自動存檔，中途關掉也能接著玩。</p></details>
+    <details class="rules"><summary>好感度怎麼算？</summary><table><tr><th>題型</th><th>時限</th><th>答對</th><th>答錯／超時</th></tr><tr><td>單字／延伸字</td><td>40 秒</td><td>+1</td><td>−1</td></tr><tr><td>拼字題</td><td>50 秒</td><td>+1</td><td>−1</td></tr><tr><td>片語</td><td>40 秒</td><td>+1</td><td>−1</td></tr><tr><td>介系詞搭配</td><td>40 秒</td><td>+1</td><td>−1</td></tr><tr><td>句型</td><td>60 秒</td><td>+2</td><td>−2</td></tr><tr><td>連續答對每滿 10 題</td><td></td><td>+1</td><td>連擊中斷</td></tr><tr><td>劇情選擇（4 次）</td><td></td><td>合對方心意 +2</td><td>踩雷 −2</td></tr><tr><td>情敵對決（2 場）</td><td></td><td>勝 +1</td><td>敗 −1</td></tr></table><p class="note">每輪 75 題（約 30～35 分鐘），好感度上限 100。90 以上才能交往成功；75 戀人未滿、55 最好的朋友。終章輸給情敵又不到 75 分，對方會被情敵搶走！每答一題自動存檔，中途關掉也能接著玩。</p></details>
     <div class="field"><label for="pname"><b>你的名字</b></label><input type="text" id="pname" maxlength="12" placeholder="例如：王小明" autocomplete="off"></div>
     <div class="field"><b>你的角色</b>
       <div class="chips" id="pg">
@@ -749,6 +750,7 @@ const RIVALS={M:{name:'顧凜',img:'rv'},F:{name:'沈冰',img:'rf'}};
 
 /* ===== 計分規則 ===== */
 const PTS={w:1,d:1,p:1,r:1,s:2};
+const TIME={w:40,d:40,p:40,r:40,s:60,spell:50}; /* 每題作答秒數 */
 const LN={L7:'課本L7',L8:'課本L8',L9:'課本L9',R3:'課本R3',M8:'雜誌U8',M9:'雜誌U9'};
 const TYPE_NAME={w:'單字',d:'衍生字',p:'片語',r:'介系詞搭配',s:'句型'};
 /* 20 題的題型順序：v=單字或衍生字 */
@@ -1000,22 +1002,28 @@ function quiz(n,done){
     const full=PTS[q.t],lose=q.t==='s'?2:1;
     const label=TYPE_NAME[q.t]+(q.spell?'・拼字':'');
     const stem=esc(q.stem).replace('____',q.spell?`<u>${esc(q.ans[0])}…</u>`:'<u>？</u>');
-    card.innerHTML=`<div class="qmeta"><span>第 ${S.qi+1}／${NQ} 題・${LN[q.l]||q.l}・${label}</span><span>答對 +${full}／答錯 −${lose}</span></div><p class="stem">${stem}</p>`+
+    card.innerHTML=`<div class="qmeta"><span>第 ${S.qi+1}／${NQ} 題・${LN[q.l]||q.l}・${label}</span><span>答對 +${full}／答錯 −${lose}</span></div><p class="stem">${stem}</p><div class="tbar"><b><i id="tb"></i></b><span id="tsec"></span></div>`+
       (q.spell?`<p class="note" style="margin:0 0 8px;color:#5b6b80">中文：${esc(q.zh)}（${q.ans.length} 個字母，只錯一個字母不扣分）</p><form class="spell"><input id="sp" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="輸入英文單字" placeholder="${esc(q.ans[0])}…"><button>送出</button></form>`
       :`<div class="opts">${q.opts.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`)+`<div id="fbx"></div>`;
     const key=q.spell?'spell':q.t==='d'?'w':q.t;
     S.stat[key]=S.stat[key]||{n:0,ok:0};
-    const finish=res=>{ /* res: 'ok' | 'near' | 'ng' */
+    const lim=TIME[q.spell?'spell':q.t]||40,t0=Date.now();let tmr=null,warned=0;
+    const tick=()=>{const left=Math.max(0,lim-(Date.now()-t0)/1000);const tb=card.querySelector('#tb'),ts=card.querySelector('#tsec');if(!tb)return;
+      tb.style.width=(left/lim*100)+'%';tb.classList.toggle('low',left<=10);ts.textContent=Math.ceil(left)+' 秒';
+      if(left<=5&&Math.ceil(left)!==warned&&left>0){warned=Math.ceil(left);SND.sfx('tick')}
+      if(left<=0){clearInterval(tmr);timeUp()}};
+    const finish=res=>{ /* res: 'ok' | 'near' | 'ng' | 'time' */
+      clearInterval(tmr);const tbw=card.querySelector('.tbar');if(tbw)tbw.classList.add('stop');
       S.qi++;k++;S.stat[key].n++;
       let msg='';
       if(res==='ok'){c++;S.stat[key].ok++;add(full,'base');S.streak++;S.best=Math.max(S.best,S.streak);
         let bonus=S.streak%10===0?1:0;if(bonus){add(1,'combo');msg=`　<b class="g">心動連擊 ×${S.streak}！+1</b>`}else if(S.streak>=3)msg=`　<b class="g">連擊 ×${S.streak}</b>`;
         pop(`+${full+bonus} ♥`);SND.sfx(bonus?'combo':'ok')}
       else if(res==='near'){S.streak=0;S.wrong.push({w:q.ans,zh:q.zh,l:q.l,t:'拼字差一點'});pop('差一點！不扣分');SND.sfx('near')}
-      else{add(-lose,'minus');S.streak=0;S.wrong.push({w:q.ans,zh:q.zh,l:q.l,t:label});pop(`−${lose}`,true);SND.sfx('ng')}
+      else{add(-lose,'minus');S.streak=0;S.wrong.push({w:q.ans,zh:q.zh,l:q.l,t:res==='time'?label+'・超時':label});pop(`−${lose}`,true);SND.sfx('ng')}
       $('#portrait').innerHTML=cimg(S.c,res==='ok'?'h':res==='near'?'s':'a');
       const line=(res==='ok'?S.c.ok:S.c.ng)[Math.floor(Math.random()*2)];
-      const head=res==='ok'?`<b class="g">答對了！+${full}</b>${msg}`:res==='near'?`<b class="g">差一個字母！不扣分</b>　正確拼法：<b>${esc(q.ans)}</b>`:`<b class="r">可惜！−${lose}</b>　正解是 <b>${esc(q.ans)}</b>`;
+      const head=res==='ok'?`<b class="g">答對了！+${full}</b>${msg}`:res==='near'?`<b class="g">差一個字母！不扣分</b>　正確拼法：<b>${esc(q.ans)}</b>`:`<b class="r">${res==='time'?'時間到！':'可惜！'}−${lose}</b>　正解是 <b>${esc(q.ans)}</b>`;
       card.querySelector('#fbx').innerHTML=`<div class="fb">${head}<br><span class="tg">${esc(q.zh)}</span><br>${esc(q.tr)}<br><b>${esc(S.c.name)}：</b>${esc(line)}</div><button class="big" id="nx" style="margin-top:10px">${k>=n?'繼續劇情':'下一題'}</button>`;
       S.k=k;S.cc=c;saveGame();
       card.querySelector('#nx').onclick=one;card.querySelector('#nx').focus();
@@ -1033,6 +1041,11 @@ function quiz(n,done){
         card.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(x.dataset.o===q.ans)x.classList.add('ok')});
         if(!right)b.classList.add('ng');finish(right?'ok':'ng')};
     }
+    function timeUp(){
+      if(q.spell){const inp=card.querySelector('#sp');if(inp){inp.disabled=true;inp.style.borderColor='#e5484d'}card.querySelector('form button').disabled=true}
+      else{card.querySelector('.opts').onclick=null;card.querySelectorAll('.opts button').forEach(x=>{x.disabled=true;if(x.dataset.o===q.ans)x.classList.add('ok')})}
+      finish('time')}
+    tick();tmr=setInterval(tick,200);
   };
   one();
 }
