@@ -89,6 +89,8 @@ h2{font-size:20px;margin:18px 0 8px}
     <h2>選擇你的攻略對象</h2>
     <p class="note">不限性別，選你心動的那一位。攻略完可以從頭再來，換人追。</p>
     <div class="cast" id="cast"></div>
+    <div class="field" style="margin-top:14px"><label for="cname"><b>想幫攻略對象改名字嗎？（可不填）</b></label><input type="text" id="cname" maxlength="6" autocomplete="off" placeholder="先選一位攻略對象"></div>
+    <p class="note" style="margin-top:4px">填了之後，劇情和結局都會用你取的名字；不填就用原本的名字。</p>
     <button class="big" id="start">開始心動之旅</button>
     <button class="ghost hide" id="resume" style="width:100%;margin-top:10px;min-height:50px"></button>
     <p class="note" id="err" role="alert"></p>
@@ -999,7 +1001,7 @@ function renderCast(){
   const g=store.get();
   $('#cast').innerHTML=CAST.map(c=>`<button class="who${c.id===pickedId?' on':''}" data-id="${c.id}" aria-pressed="${c.id===pickedId}"><img class="ava" src="art2/${c.id}_t.jpg" alt="${esc(c.name)}"><b>${esc(c.name)}</b><span class="tag">${c.g==='M'?'男':'女'}・${esc(c.tag)}</span><small>${esc(c.desc)}</small>${g[c.id]?`<span class="tag">已達成：${END_NAME[g[c.id]]}</span>`:''}</button>`).join('');
 }
-$('#cast').addEventListener('click',e=>{const b=e.target.closest('.who');if(!b)return;pickedId=b.dataset.id;renderCast()});
+$('#cast').addEventListener('click',e=>{const b=e.target.closest('.who');if(!b)return;pickedId=b.dataset.id;renderCast();const c=CAST.find(x=>x.id===pickedId);$('#cname').placeholder=`不填就叫「${c.name}」`});
 
 function buildQs(lessons,spell){
   const all=BANK.filter(q=>lessons.includes(q[0]));
@@ -1018,6 +1020,7 @@ function start(o){
   SND.init();
   o=o&&o.id?o:null; /* 同一位再挑戰：沿用這一輪的名字、角色、攻略對象 */
   const name=o?o.p:$('#pname').value.trim(),cid=o?o.id:pickedId;
+  const cn=(o?o.cn:$('#cname').value.trim()).replace(/[<>&"'{}]/g,'').slice(0,6);
   const lessons=['L7','L8','L9','R3','M8','M9'];
   if(!name){$('#err').textContent='請先輸入你的名字。';$('#pname').focus();return}
   if(!cid){$('#err').textContent='請選一位攻略對象。';return}
@@ -1027,7 +1030,7 @@ function start(o){
   if(qs.length<NQ){$('#err').textContent='範圍太小，題目不足 20 題，請多勾選幾課。';return}
   const pg=o?o.pg:document.querySelector('#pg input:checked').value;
   clearSave();
-  S={cg:false,finalWin:null,p:name,pg,rv:RIVALS[pg],c:CAST.find(c=>c.id===cid),lessons,qs,qi:0,wq:[],raw:0,base:0,combo:0,story:0,duel:0,minus:0,streak:0,best:0,stat:{},wrong:[],route:[]};
+  S={cg:false,finalWin:null,p:name,pg,rv:RIVALS[pg],c:{...CAST.find(c=>c.id===cid),name:cn||CAST.find(c=>c.id===cid).name},cn,lessons,qs,qi:0,wq:[],raw:0,base:0,combo:0,story:0,duel:0,minus:0,streak:0,best:0,stat:{},wrong:[],route:[]};
   $('#title').classList.add('hide');$('#end').classList.add('hide');$('#play').classList.remove('hide');$('#hud').classList.remove('hide');
   updHud();
   $('#bg').style.background='';$('#bg').className='bg class';$('#fx').className='fx';$('#portrait').classList.remove('away');$('#hCh').textContent='序章';
@@ -1074,7 +1077,7 @@ function react(k,i){
 const SAVE='xd-save';
 function saveGame(){try{localStorage.setItem(SAVE,JSON.stringify({...S,c:S.c.id,rv:null,t:Date.now()}))}catch(e){}}
 function clearSave(){try{localStorage.removeItem(SAVE)}catch(e){}}
-function readSave(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');if(!d||!d.qs||!CH[d.chap])return null;const c=CAST.find(x=>x.id===d.c);if(!c)return null;return {...d,c,rv:RIVALS[d.pg]}}catch(e){return null}}
+function readSave(){try{const d=JSON.parse(localStorage.getItem(SAVE)||'null');if(!d||!d.qs||!CH[d.chap])return null;const c0=CAST.find(x=>x.id===d.c);if(!c0)return null;const c={...c0,name:d.cn||c0.name};return {...d,c,rv:RIVALS[d.pg]}}catch(e){return null}}
 function showResume(){const d=readSave(),b=$('#resume');if(!b)return;if(!d){b.classList.add('hide');return}b.classList.remove('hide');b.textContent=`繼續上次進度：${d.p}・攻略${d.c.name}・第 ${Math.min(d.qi+1,NQ)}／${NQ} 題`}
 function resume(){SND.init();const d=readSave();if(!d)return;S=d;S.cg=false;$('#title').classList.add('hide');$('#end').classList.add('hide');$('#play').classList.remove('hide');$('#hud').classList.remove('hide');$('#bg').style.background='';updHud();goChap(S.chap,true)}
 function goChap(id,resumed){
@@ -1220,7 +1223,7 @@ function ending(){
 }
 function renderGallery(){const g=store.get();let u=[];try{u=JSON.parse(localStorage.getItem('xd-cg')||'[]')}catch(e){}
   $('#gallery').innerHTML=CAST.map(c=>`<span class="badge" style="${g[c.id]?'':'opacity:.45'}">${esc(c.name)}：${g[c.id]?END_NAME[g[c.id]]:'未攻略'}</span>`).join('')+`<div class="cgs"><p class="note" style="width:100%;margin:8px 0 2px">交往紀念圖收藏 ${u.length}／12（男女玩家各 6 張）</p>${CAST.flatMap(c=>['M','F'].map(p=>{const k=c.id+'_'+p;return u.includes(k)?`<img src="art2/cgt_${k}.jpg" alt="${esc(c.name)}">`:`<span class="lock">?</span>`})).join('')}</div>`}
-$('#again').addEventListener('click',()=>{SND.bgm(null);SND.ambience(null);$('#end').classList.add('hide');$('#hud').classList.add('hide');$('#title').classList.remove('hide');pickedId=null;renderCast();showResume();window.scrollTo(0,0)});
+$('#again').addEventListener('click',()=>{SND.bgm(null);SND.ambience(null);$('#end').classList.add('hide');$('#hud').classList.add('hide');$('#title').classList.remove('hide');pickedId=null;$('#cname').value='';$('#cname').placeholder='先選一位攻略對象';renderCast();showResume();window.scrollTo(0,0)});
 /* ===== 錯題練習：不跑劇情、不計好感度，答錯的題目會再出現，直到全部答對 ===== */
 function practice(){
   const pool=[...(S.wq||[])].sort(()=>Math.random()-.5);if(!pool.length)return;
@@ -1239,7 +1242,7 @@ function practice(){
   show();
 }
 $('#practice').addEventListener('click',practice);
-$('#retry').addEventListener('click',()=>{if(S&&S.c)start({p:S.p,pg:S.pg,id:S.c.id});else start()});
+$('#retry').addEventListener('click',()=>{if(S&&S.c)start({p:S.p,pg:S.pg,id:S.c.id,cn:S.cn||''});else start()});
 
 renderCast();showResume();
 SND.label();$('#sndBtn').addEventListener('click',()=>SND.cycle());
