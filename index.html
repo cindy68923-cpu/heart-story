@@ -78,7 +78,7 @@ h2{font-size:20px;margin:18px 0 8px}
   <section class="panel" id="title">
     <div class="kvw"><img class="kv" src="art2/title.jpg" alt=""><h1 class="kvt">心動物語</h1></div>
     <p class="sub">高中英文 B1 L7～R3＋English 4U 12 月號 U8、U9｜單字、片語、介系詞、句型全都考。關鍵時刻英雄救美，還有綠茶情敵來攪局。</p>
-    <details class="rules"><summary>好感度怎麼算？</summary><table><tr><th>題型</th><th>時限</th><th>答對</th><th>答錯／超時</th></tr><tr><td>單字／延伸字</td><td>40 秒</td><td>+2</td><td>−1</td></tr><tr><td>拼字題</td><td>50 秒</td><td>+2</td><td>−1</td></tr><tr><td>片語</td><td>40 秒</td><td>+2</td><td>−1</td></tr><tr><td>介系詞搭配</td><td>40 秒</td><td>+2</td><td>−1</td></tr><tr><td>句型／文法</td><td>60 秒</td><td>+3</td><td>−2</td></tr><tr><td>連續答對每滿 10 題</td><td></td><td>+1</td><td>連擊中斷</td></tr><tr><td>劇情選擇（4 次）</td><td></td><td>合對方心意 +2</td><td>不扣分</td></tr><tr><td>情敵對決（2 場）</td><td></td><td>勝 +1</td><td>敗 −1</td></tr></table><p class="note">每輪 45 題，全部穿插在劇情對話裡（約 30～35 分鐘），好感度上限 100。90 以上才能交往成功；75 戀人未滿、55 最好的朋友。終章輸給情敵又不到 75 分，對方會被情敵搶走！每答一題自動存檔，中途關掉也能接著玩。</p><p class="note"><b>難度會自動調整：</b>一開始是「普通」。連錯 4 題會降到「簡單」（附中文句意、選項剩 3 個、沒有拼字題）；在簡單模式連對 5 題就回到「普通」。普通模式不會再往上升。每題配分都一樣。</p></details>
+    <details class="rules"><summary>好感度怎麼算？</summary><table><tr><th>題型</th><th>時限</th><th>答對</th><th>答錯／超時</th></tr><tr><td>單字／延伸字</td><td>40 秒</td><td>+2</td><td>−1</td></tr><tr><td>拼字題</td><td>50 秒</td><td>+2</td><td>−1</td></tr><tr><td>片語</td><td>40 秒</td><td>+2</td><td>−1</td></tr><tr><td>介系詞搭配</td><td>40 秒</td><td>+2</td><td>−1</td></tr><tr><td>句型／文法</td><td>60 秒</td><td>+3</td><td>−2</td></tr><tr><td>連續答對每滿 10 題</td><td></td><td>+1</td><td>連擊中斷</td></tr><tr><td>劇情選擇（4 次）</td><td></td><td>合對方心意 +2</td><td>不扣分</td></tr><tr><td>情敵對決（2 場）</td><td></td><td>勝 +1</td><td>敗 −1</td></tr></table><p class="note">每輪 50 題，全部穿插在劇情對話裡（約 30～35 分鐘），好感度上限 100。90 以上才能交往成功；75 戀人未滿、55 最好的朋友。終章輸給情敵又不到 75 分，對方會被情敵搶走！每答一題自動存檔，中途關掉也能接著玩。</p><p class="note"><b>難度會自動調整：</b>一開始是「普通」。連錯 4 題會降到「簡單」（附中文句意、選項剩 3 個、沒有拼字題）；在簡單模式連對 5 題就回到「普通」。普通模式不會再往上升。每題配分都一樣。</p></details>
     <div class="field"><label for="pname"><b>你的名字</b></label><input type="text" id="pname" maxlength="12" placeholder="例如：王小明" autocomplete="off"></div>
     <div class="field"><b>你的角色</b>
       <div class="chips" id="pg">
@@ -909,7 +909,7 @@ const LN={L7:'課本L7',L8:'課本L8',L9:'課本L9',R3:'課本R3',M8:'雜誌U8',
 const TYPE_NAME={w:'單字',d:'衍生字',p:'片語',r:'介系詞搭配',s:'句型文法'};
 /* 20 題的題型順序：v=單字或衍生字 */
 const SLOTS=['vvvvvvvvvvpp','vvvvvvvvpppprr','vvvvvvvvpppprr','vvvvppprrrss','pprrrrrsssss','rrrssssssss'].join('').split('');
-const MAX=100,NQ=45; /* 每輪 45 題，穿插在對話裡 */
+const MAX=100,NQ=50; /* 每輪 50 題，穿插在對話裡 */
 
 /* ===== 劇情 ===== */
 const SYS='系統';
@@ -1013,7 +1013,7 @@ const INTRO=[
  ['英文老師','接下來，你和{t}的每一段對話裡都藏著英文考驗。說對了，{t}會對你心動；說錯了……就自己看著辦吧。'],
  ['英文老師','單字、片語、介系詞答對 +2，句型 +3。答錯會扣分，連續答對 10 題還有連擊加分。'],
  ['英文老師','劇情選擇要猜中{t}的心意，而且……有個麻煩的情敵正在等著你。'],
- ['英文老師','一共 45 題，好感度上限 100，要 90 以上才能交往成功。那麼——祝你好運。']];
+ ['英文老師','一共 50 題，好感度上限 100，要 90 以上才能交往成功。那麼——祝你好運。']];
 const TEACH={R:'……被搶走了啊。句型就是你的武器，下次別再輸給情敵了！',S:'完美！這份成績，連我都要幫你按讚。記得請我喝喜酒……不對，是請我喝飲料。',A:'很接近了！錯的那幾題回去再看一次，下次一定成功。',B:'基礎有了，但句型和介系詞還要加強喔。',C:'……下課來辦公室找我，我們一起複習。'};
 const ROUTE_NAME={c2a:'便利商店',c2b:'成果發表會',c3a:'暴雨',c3b:'七星潭',c4a:'塗鴉牆',c4b:'紀錄片'};
 /* ===== 劇情＋對話題（每章依序：對話、題目穿插；{v:[...]} 代表這一格每次隨機抽一個版本） ===== */
@@ -1037,6 +1037,9 @@ c1:[
  V([Q('M8','w','C','It\'s so hot today. After running, I can hardly ____.',['breathe','hatch','flow','surface'],'breathe 呼吸','今天好熱，跑完步我幾乎喘不過氣。',['C','{p}，陪我去樹蔭下休息一下好不好？','h'])],
    [Q('L7','w','P','Are you OK? You look a little ____ after all that running.',['dizzy','invaluable','overseas','bare'],'dizzy 頭暈目眩的','你還好嗎？跑了那麼久，你看起來有點頭暈。',['C','有一點……謝謝你注意到。','s'])],
    [Q('M8','p','P','Hey, ____! You\'re running too fast right after lunch.',['slow down','dive in','set up','stay behind'],'slow down 減速；放慢','欸，慢一點！你剛吃完午餐就跑那麼快。',['C','你怎麼跟我媽講一樣的話啦～','h'])]),
+ V([Q('L7','p','C','There are ____ clubs to choose from. I can\'t decide!',['tons of','as if','side by side','in place'],'tons of 大量的','可以選的社團好多，我好難決定！',['C','你會幫我想吧？','h'])],
+   [Q('L8','w','P','Free snacks for new members? That\'s a ____ idea.',['clever','visible','familiar','profitable'],'clever 聰明的','新社員送零食？好聰明的點子。',['C','對吧！我也是被零食吸引來的。','h'])],
+   [Q('L9','w','C','Look at this poster. The drawing is so ____!',['detailed','detail','details','detailing'],'detailed 細緻的','你看這張海報，畫得好細緻！',['C','好想認識畫這張海報的人。','h'])]),
  ['同學','小心——！'],
  ['#prop','ball'],['','一顆失控的球朝{n}直直飛了過去！你的身體比腦袋先動了起來——','s'],
  [SYS,'【英雄技能・覺醒】答對題目，擋下命運之球！'],
@@ -1088,6 +1091,9 @@ c2a:[
    [Q('L8','w','P','You love sweet milk tea. ____, I can\'t live without it.',['Similarly','Eventually','Barely','Overseas'],'similarly 同樣地','你超愛甜奶茶，我也一樣，少了它活不下去。',['C','原來我們口味一樣！','h'])],
    [Q('L8','d','C','I heard the store makes a big ____ from drinks.',['profit','profitable','profitably','profiting'],'profit 利潤','我聽說這家店靠飲料賺很多錢。',['C','難怪飲料櫃永遠在最裡面。','h'])],
    [Q('L8','d','P','There\'s a big ____ between us. We both love chocolate.',['similarity','similar','similarly','familiar'],'similarity 相似處','我們有個很大的共同點：都超愛巧克力。',['C','……這樣算有緣嗎？','h'])]),
+ V([Q('L8','w','P','Let me ____ a drink for you as a thank-you.',['purchase','display','trap','urge'],'purchase 購買（v.）','讓我請你喝一杯飲料，當作謝謝你。',['C','欸？應該是我謝謝你才對吧！','h'])],
+   [Q('L8','p','C','The figure I want is on the top shelf. It\'s not ____.',['within reach','side by side','in place','as if'],'within reach 伸手可及','我想要的公仔放在最上層，我搆不到。',['','你踮起腳，幫{n}把公仔拿了下來。'])],
+   [Q('L8','p','C','Let\'s ____ with a drink, then look at the snacks.',['start off','line up','set up','take advantage of'],'start off 開始','我們先買飲料，再去看零食吧。',['C','我要那個新口味的！','h'])]),
  V([Q('L8','s','P','I\'ll hold your bag ____ you can pick snacks with both hands.',['so that','even though','as if','instead of'],'so that 以便','我幫你拿包包，這樣你就能用兩隻手挑零食。',['C','你也太貼心了吧！','h'])],
    [Q('L8','p','C','Look, the store has ____ a new self-checkout machine.',['set up','lined up','started off','stood for'],'set up 設置','你看，店裡新設了一台自助結帳機。',['C','我們一起試試看！','h'])],
    [Q('L8','d','C','The ____ winner of the point game gets a free drink.',['eventual','eventually','event','eventful'],'eventual 最後的；最終的','集點遊戲最後的贏家可以拿到一杯免費飲料。',['C','那個人一定是我！','h'])])
@@ -1122,6 +1128,9 @@ c2b:[
  V([Q('L7','w','C','The show was a total ____ thanks to you!',['triumph','faith','scream','pursuit'],'triumph 勝利；巨大成就','多虧你，這場表演超級成功！',['C','你是今晚真正的英雄。','h'])],
    [Q('L7','w','C','I have ____ in you. You always come through for me.',['faith','triumph','concert','scream'],'faith 信任；have faith in','我相信你，你總是會挺我。',['C','……這是真心話喔。','h'])],
    [Q('M9','p','C','Let\'s stand ____ and watch the last song.',['side by side','as if','break away from','depending on'],'side by side 並肩','我們並肩看最後一首歌吧。',['','你們並肩站在舞台側邊，燈光灑在{n}的臉上。'])]),
+ V([Q('L7','w','C','The performers ____ a huge round of applause.',['received','pursued','applied','screamed'],'receive 收到；獲得','表演者獲得了熱烈的掌聲。',['C','好想有一天也聽到這樣的掌聲。','h'])],
+   [Q('L9','d','P','The singer\'s ____ was so full of emotion.',['expression','express','expressed','expressing'],'expression 表情；表達','那位歌手的表情好有感情。',['C','對，我都快哭了。','s'])],
+   [Q('M9','p','C','____, the stage lights look like stars.',['From a distance','Side by side','In place','As if'],'from a distance 從遠處','從遠處看，舞台的燈光好像星星。',['C','今天真的好美。','h'])]),
  V([Q('L7','p','C','Beautiful music can ____ hard times.',['come out of','look for','make a living','get carried away'],'come out of 由…產生','美麗的音樂常常是從困境中誕生的。',['C','就像今天一樣。','h'])],
    [Q('L7','p','C','Someday I want to ____ as a musician.',['make a living','look for','come out of','look forward to'],'make a living 謀生','有一天，我想靠音樂維生。',['C','你會支持我嗎？','h'])],
    [Q('L7','s','C','I didn\'t know what ____ when the board started to fall.',['to do','doing','do','done'],'wh- + to + VR','布景板開始倒下的時候，我完全不知道該怎麼辦。',['C','還好你知道。','h'])])
@@ -1156,6 +1165,9 @@ c3a:[
  V([Q('R3','w','C','I almost ____ tears. I was so scared.',['shed','buried','captured','prevented'],'shed 流下（眼淚）','我差點哭出來，真的好怕。',['C','……謝謝你一直抓著我。','s'])],
    [Q('L9','d','C','Look at that ____ little cat hiding under the bench.',['innocent','violent','destructive','criminal'],'innocent 純真的；無辜的','你看那隻躲在長椅下的小貓，好無辜喔。',['C','我們帶牠去躲雨好不好？','h'])],
    [Q('R3','w','C','I\'m so ____ you were here with me.',['grateful','destructive','visual','detailed'],'grateful 感激的','好險有你在我身邊。',['C','真的……很感謝你。','h'])]),
+ V([Q('R3','w','P','The storm did a lot of ____ to the trees on this street.',['damage','scenery','proof','industry'],'damage 損害','暴風雨把這條街的樹弄得亂七八糟。',['C','好可怕，幸好我們沒事。','s'])],
+   [Q('L9','w','C','The whole street is a ____ after the wind.',['mess','community','permission','opinion'],'mess 混亂；髒亂','強風過後，整條街一團亂。',['C','我們小心一點走。','s'])],
+   [Q('M8','p','P','Let\'s ____. The road is really slippery.',['slow down','dive in','stay behind','set up'],'slow down 放慢','我們走慢一點，路很滑。',['C','嗯，我抓緊你。','h'])]),
  V([Q('M9','p','C','You held my hand ____ it was the most natural thing in the world.',['as if','depending on','rather than','side by side'],'as if 好像','你牽我的手，好像那是世界上最自然的事。',['C','……我沒有討厭喔。','h'])],
    [Q('L9','p','P','There\'s ____ rain and wind out here. Let\'s go inside.',['nothing but','stand for','get rid of','when it comes to'],'nothing but 只有；只不過','外面除了風雨什麼都沒有，我們進去躲一下吧。',['C','嗯，去便利商店躲雨吧。','h'])],
    [Q('R3','p','C','I\'m ____ afraid of thunder when you\'re around.',['no longer','on the contrary','started out','tore at'],'no longer 不再','只要你在，我就不再怕打雷了。',['C','……剛剛那句當我沒說。','h'])],
@@ -1189,6 +1201,9 @@ c3b:[
  V([Q('R3','w','C','I wish a ____ had taken a picture of that moment.',['photographer','industry','disaster','conservation'],'photographer 攝影師','真希望剛剛有攝影師把那一刻拍下來。',['C','你剛剛真的好勇敢。','h'])],
    [Q('R3','w','C','Let\'s ____ this sunset with my phone.',['capture','bury','shed','prevent'],'capture 拍攝；捕捉','我們用我的手機把這個夕陽拍下來吧。',['','{n}靠過來，按下快門。'])],
    [Q('M9','p','C','____, the waves looked so gentle.',['From a distance','Side by side','In place','As if'],'from a distance 從遠處','從遠處看，那些浪明明很溫柔的。',['C','原來大海也會騙人。','s'])]),
+ V([Q('R3','w','C','Let\'s ____ how much trash we collected today.',['record','bury','shed','prevent'],'record 記錄','我們把今天撿了多少垃圾記錄下來吧。',['C','哇，整整五大袋！','h'])],
+   [Q('M8','w','P','Look how the water ____ back to the sea.',['flows','hatches','pumps','breathes'],'flow 流動','你看，海水又流回大海了。',['C','剛剛的浪好像一場夢。','s'])],
+   [Q('M8','w','C','This ____ is perfect for watching sea turtles.',['location','creature','grain','rate'],'location 地點','這個地點最適合看海龜了。',['C','下次我們一起來看好不好？','h'])]),
  V([Q('R3','p','C','Our hard work today really ____.',['paid off','started out','tore at','no longer'],'pay off 得到回報','我們今天的努力真的有回報。',['C','海灘變得好乾淨！','h'])],
    [Q('M9','p','C','When everyone ____, we cleaned the whole beach.',['came together','stood for','sped up','tore at'],'come together 團結起來；結合','大家一團結起來，整片海灘就清乾淨了。',['C','跟你一組真好。','h'])],
    [Q('R3','w','P','Even small actions can have a big ____.',['impact','proof','scenery','tragedy'],'impact 影響','就算是小小的行動，也能帶來很大的影響。',['C','嗯，我也這麼覺得。','h'])])
@@ -1218,6 +1233,9 @@ c4a:[
  V([Q('L9','s',RIVAL,'I like soft colors, ____ {p} only likes boring black~',['whereas','so that','as if','because of'],'whereas 然而（表對比）','我喜歡柔和的顏色，而{p}只喜歡無聊的黑色～',['P','我們是要把黑色變成夜空，不是無聊。'])],
    [Q('L9','s','P','____ the black paint with stars, we turned the wall into a night sky.',['Covering','Covered','Cover','Covers'],'分詞構句：V-ing…, S + V','我們用星星蓋過黑漆，把牆變成了夜空。',['C','比原本的還漂亮！','h'])],
    [Q('M9','w','C','With a little ____, a mess can become art.',['imagination','outline','shadow','experiment'],'imagination 想像力','只要一點想像力，髒亂也能變成藝術。',['C','這是你教我的。','h'])]),
+ V([Q('L9','w','C','Art helps us ____ feelings we can\'t say out loud.',['express','associate','contrast','permit'],'express 表達','藝術能幫我們表達說不出口的感受。',['C','所以我才喜歡畫畫。','h'])],
+   [Q('L9','d','P','For many people, black has a strong ____ with sadness.',['association','associate','associated','associating'],'association 聯想','對很多人來說，黑色很容易讓人聯想到悲傷。',['C','那我們就把它變成快樂的顏色。','h'])],
+   [Q('L9','d',RIVAL,'The school doesn\'t ____ graffiti anywhere else, you know~',['permit','permission','permitted','permitting'],'permit 允許（v.）','學校可是不准在其他地方塗鴉的喔～',['P','所以我們更要好好畫這面牆。'])]),
  V([Q('L9','w','P','Thanks to everyone\'s ____, the wall looks even better now.',['effort','horror','violence','crime'],'effort 努力','多虧大家的努力，牆現在比原本更好看。',['C','你最努力了。','h'])],
    [Q('L9','w','C','The whole school ____ came to see our new wall.',['community','opinion','permission','pollution'],'community 社群；社區','全校的人都跑來看我們的新牆。',['C','我好驕傲。','h'])],
    [Q('M9','p','C','Let\'s ____ the old design and try something new.',['break away from','depend on','side by side','as if'],'break away from 擺脫','我們拋開原本的設計，試試全新的吧。',['C','跟你一起，什麼都敢試。','h'])])
@@ -1247,6 +1265,9 @@ c4b:[
  V([Q('M8','w','P','My ____ alarm went off. I knew you were in danger!',['internal','extreme','religious','historical'],'internal 內部的；internal alarm 心中的警報','我心裡的警鈴大響，我就知道你有危險！',['','你衝了過去。'])],
    [Q('L7','w',RIVAL,'Don\'t worry~ I learned first aid ____ last summer!',['overseas','barely','somehow','bare'],'overseas 在海外','別擔心～我去年夏天在國外學過急救！',['P','現在不是說這個的時候！'])],
    [Q('M9','p','C','The edge is dangerous. ____, the view is amazing.',['On the other hand','As if','Depending on','Side by side'],'on the other hand 另一方面','邊緣很危險，不過另一方面，景色超美。',['P','先別管景色了，快離開那裡！'])]),
+ V([Q('R3','w','P','Let\'s ____ the sunset before it\'s gone.',['capture','bury','shed','prevent'],'capture 拍攝；捕捉','我們趁夕陽還沒消失前把它拍下來吧。',['C','好，快！','h'])],
+   [Q('R3','w','C','These photos are ____ of how much our school has changed.',['proof','damage','scenery','industry'],'proof 證據','這些照片證明了學校改變了多少。',['C','我們的影片也會變成未來的證據。','h'])],
+   [Q('R3','w','C','The golden light has a magical ____ on the film.',['effect','proof','tragedy','industry'],'effect 效果；影響','金色的光讓影片有一種魔幻的效果。',['C','這一幕一定要放進片子裡。','h'])]),
  V([Q('M9','p','P','Keep the camera ____. I\'ve got you.',['in place','side by side','as if','from a distance'],'in place 在原位','把攝影機固定好，我抓住你了。',['','你從後面穩穩扶住了{n}。'])],
    [Q('L7','d','C','You\'re always ____ to your word. You said you\'d help me, and you did.',['faithful','faith','faithfully','faithless'],'faithful 忠實的；be faithful to','你總是說到做到。你說過會幫我，你真的做到了。',['C','……謝謝你。','h'])],
    [Q('L7','d','C','My ____ of this film is all because of you.',['pursuit','pursue','pursued','pursuing'],'pursuit 追求','我能堅持拍這部片，全都是因為你。',['C','謝謝你一直陪著我。','h'])])
@@ -1275,6 +1296,9 @@ c5:[
  V([Q('L7','w','C','You ____ saw anything, but you still came for me.',['barely','overseas','somehow','similarly'],'barely 幾乎不','你幾乎什麼都看不到，卻還是來救我了。',['C','……謝謝你。','s'])],
    [Q('L7','p','C','I was so scared, I ____ and cried.',['got carried away','made a living','looked for','came out of'],'get carried away 情緒失控','我好害怕，一激動就哭出來了。',['P','沒事了，我在這裡。'])],
    [Q('L8','w','C','You saw I was in danger, and ____, you saved me again.',['eventually','similarly','barely','overseas'],'eventually 最後','你發現我有危險，最後又再一次救了我。',['C','你是不是我的守護神啊？','h'])]),
+ V([Q('L7','w','C','Your courage tonight was ____. I\'ll never forget it.',['invaluable','dizzy','overseas','bare'],'invaluable 非常寶貴的','你今晚的勇氣太寶貴了，我永遠不會忘記。',['P','只要你沒事就好。'])],
+   [Q('L8','w','C','You saved me today. ____, I\'ll be there for you someday.',['Similarly','Barely','Overseas','Bare'],'similarly 同樣地','你今天救了我。同樣地，總有一天我也會守護你。',['P','……那我等你。'])],
+   [Q('L9','d','C','I was so scared. I felt like an ____ little kid.',['innocent','violent','destructive','criminal'],'innocent 天真無助的；無辜的','我好害怕，覺得自己像個無助的小孩。',['P','不管你多害怕，我都會來。'])]),
  ['','燈光剛好亮起，全場都在為你歡呼。'],
  V([Q('L7','w','C','Everyone is cheering for you. What a ____!',['triumph','faith','scream','concert'],'triumph 勝利；成功','大家都在為你歡呼，太成功了！',['C','我就知道你一定會來。','h'])],
    [Q('L7','w','C','You ____ everyone tonight. They can\'t stop talking about you.',['dazzled','screamed','applied','pursued'],'dazzle 使讚嘆','你今晚讓大家都看呆了，大家一直在討論你。',['C','包括我。','h'])],
