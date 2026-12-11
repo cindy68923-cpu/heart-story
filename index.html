@@ -1178,7 +1178,7 @@ function quiz(n,done){
     const label=TYPE_NAME[q.t]+(q.spell?'・拼字':'');
     const stem=esc(q.stem).replace('____',q.spell?`<u>${esc(q.ans[0])}…</u>`:'<u>？</u>');
     card.innerHTML=`<div class="qmeta"><span>第 ${S.qi+1}／${NQ} 題・${LN[q.l]||q.l}・${label}</span><span>難度：${LVN[lv]}・+${full}／−${lose}</span></div><p class="stem">${stem}</p>${q.hint?`<p class="note" style="margin:0 0 8px;color:#5b6b80">句意提示：${esc(q.tr)}</p>`:''}<div class="tbar"><b><i id="tb"></i></b><span id="tsec"></span></div>`+
-      (q.spell?`<p class="note" style="margin:0 0 8px;color:#5b6b80">中文：${esc(q.zh)}（${q.ans.length} 個字母，只錯一個字母不扣分）</p><form class="spell"><input id="sp" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="輸入英文單字" placeholder="${esc(q.ans[0])}…"><button>送出</button></form>`
+      (q.spell?`<p class="note" style="margin:0 0 8px;color:#5b6b80">提示：開頭字母已給，共 ${q.ans.length} 個字母（只錯一個字母不扣分）</p><form class="spell"><input id="sp" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="輸入英文單字" placeholder="${esc(q.ans[0])}…"><button>送出</button></form>`
       :`<div class="opts">${q.opts.map(o=>`<button data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`)+`<div id="fbx"></div>`;
     const key=q.spell?'spell':q.t==='d'?'w':q.t;
     S.stat[key]=S.stat[key]||{n:0,ok:0};
