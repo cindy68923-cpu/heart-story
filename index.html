@@ -78,7 +78,7 @@ h2{font-size:20px;margin:18px 0 8px}
   <section class="panel" id="title">
     <div class="kvw"><img class="kv" src="art2/title.jpg" alt=""><h1 class="kvt">心動物語</h1></div>
     <p class="sub">高中英文 B1 L7～R3＋English 4U 12 月號 U8、U9｜單字、片語、介系詞、句型全都考。關鍵時刻英雄救美，還有綠茶情敵來攪局。</p>
-    <details class="rules"><summary>好感度怎麼算？</summary><table><tr><th>題型</th><th>時限</th><th>答對</th><th>答錯／超時</th></tr><tr><td>單字／延伸字</td><td>40 秒</td><td>+2</td><td>−1</td></tr><tr><td>拼字題</td><td>50 秒</td><td>+2</td><td>−1</td></tr><tr><td>片語</td><td>40 秒</td><td>+2</td><td>−1</td></tr><tr><td>介系詞搭配</td><td>40 秒</td><td>+2</td><td>−1</td></tr><tr><td>句型／文法</td><td>60 秒</td><td>+3</td><td>−2</td></tr><tr><td>連續答對每滿 10 題</td><td></td><td>+1</td><td>連擊中斷</td></tr><tr><td>劇情選擇（4 次）</td><td></td><td>合對方心意 +2</td><td>不扣分</td></tr><tr><td>情敵對決（2 場）</td><td></td><td>勝 +1</td><td>敗 −1</td></tr></table><p class="note">每輪 45 題，全部穿插在劇情對話裡（約 30～35 分鐘），好感度上限 100。90 以上才能交往成功；75 戀人未滿、55 最好的朋友。終章輸給情敵又不到 75 分，對方會被情敵搶走！每答一題自動存檔，中途關掉也能接著玩。</p><p class="note"><b>難度會自動調整：</b>一開始是「普通」。連錯 4 題會降到「簡單」（附中文句意、選項剩 3 個、沒有拼字題），之後就維持簡單模式；連續答對不會升高難度。每題配分都一樣。</p></details>
+    <details class="rules"><summary>好感度怎麼算？</summary><table><tr><th>題型</th><th>時限</th><th>答對</th><th>答錯／超時</th></tr><tr><td>單字／延伸字</td><td>40 秒</td><td>+2</td><td>−1</td></tr><tr><td>拼字題</td><td>50 秒</td><td>+2</td><td>−1</td></tr><tr><td>片語</td><td>40 秒</td><td>+2</td><td>−1</td></tr><tr><td>介系詞搭配</td><td>40 秒</td><td>+2</td><td>−1</td></tr><tr><td>句型／文法</td><td>60 秒</td><td>+3</td><td>−2</td></tr><tr><td>連續答對每滿 10 題</td><td></td><td>+1</td><td>連擊中斷</td></tr><tr><td>劇情選擇（4 次）</td><td></td><td>合對方心意 +2</td><td>不扣分</td></tr><tr><td>情敵對決（2 場）</td><td></td><td>勝 +1</td><td>敗 −1</td></tr></table><p class="note">每輪 45 題，全部穿插在劇情對話裡（約 30～35 分鐘），好感度上限 100。90 以上才能交往成功；75 戀人未滿、55 最好的朋友。終章輸給情敵又不到 75 分，對方會被情敵搶走！每答一題自動存檔，中途關掉也能接著玩。</p><p class="note"><b>難度會自動調整：</b>一開始是「普通」。連錯 4 題會降到「簡單」（附中文句意、選項剩 3 個、沒有拼字題）；在簡單模式連對 5 題就回到「普通」。普通模式不會再往上升。每題配分都一樣。</p></details>
     <div class="field"><label for="pname"><b>你的名字</b></label><input type="text" id="pname" maxlength="12" placeholder="例如：王小明" autocomplete="off"></div>
     <div class="field"><b>你的角色</b>
       <div class="chips" id="pg">
@@ -1461,7 +1461,8 @@ function adjustLevel(res){ /* 回傳要顯示的升降級訊息 */
   const lv=S.lv||2;S.miss=S.miss||0;S.up=S.up||0;
   if(res==='ok'){S.miss=0;S.up++}else if(res==='near'){S.up=0}else{S.up=0;S.miss++}
   if(S.miss>=4&&lv>1){S.lv=lv-1;S.miss=0;S.up=0;return S.lv===1?'連錯 4 題，難度調成「簡單」：會給你中文句意，選項也只剩 3 個，慢慢來！':'連錯 4 題，難度調回「普通」。'}
-  /* 連續答對不升級，維持目前難度 */
+  /* 在簡單模式連對 5 題，回到普通；普通模式不會再往上升 */
+  if(S.up>=5&&lv===1){S.lv=2;S.miss=0;S.up=0;return '連對 5 題，難度回到「普通」，越來越厲害了！'}
   return '';
 }
 const ASKLBL={P:'你想說：',C:'{n}說到一半卡住了，幫{t}接下去：'};
