@@ -1505,7 +1505,10 @@ function adjustLevel(res){ /* 回傳要顯示的升降級訊息 */
 const ASKLBL={P:'你想說：',C:'{n}說到一半卡住了，幫{t}接下去：'};
 const RV_NG=['噗～{p}連這個都不會喔？','哎呀，答錯了耶～沒關係啦，人家不會笑你的～','{n}，你看{p}又答錯了～'];
 function askQ(q0,done){
-  const q=viewQ({...q0,stem:fill(q0.stem),tr:fill(q0.tr)}),lv=S.lv||2;
+  /* 拼字題：L7、L8、L9、雜誌的單字／衍生字（單一個字）中，約三成改成拼字；同一題每次都一樣。簡單模式不出拼字 */
+  const hs=[...q0.stem].reduce((h,c)=>(h*31+c.charCodeAt(0))>>>0,7);
+  const canSpell=(q0.t==='w'||q0.t==='d')&&q0.l!=='R3'&&!/[ -]/.test(q0.ans)&&q0.ans===q0.ans.toLowerCase();
+  const q=viewQ({...q0,stem:fill(q0.stem),tr:fill(q0.tr),spell:canSpell&&hs%10<3}),lv=S.lv||2;
   $('#box').classList.add('hide');$('#stage').classList.add('qz');{const pp=$('#stage .prop');if(pp)pp.classList.remove('on')}
   $('#portrait').innerHTML=q.who===RIVAL?nimg(RIVAL,'h'):cimg(S.c,'n');
   const card=document.createElement('div');card.className='qcard';$('#stage').appendChild(card);
@@ -1582,8 +1585,8 @@ function ending(){
   S.emo=r==='C'?'n':r==='A'||r==='R'?'s':'h';$('#portrait').innerHTML=cimg(c,S.emo);
   const cg=`art2/cg_${c.id}_${S.pg}.jpg`;
   const rcg=`art2/rcg_${c.id}_${S.pg}.jpg`;let rcgOk=false;
-  if(r==='R'){const im=new Image();im.onload=()=>{rcgOk=true;S.cg=true;$('#bg').className='bg';$('#bg').style.background=`#333 url(${rcg}) center/cover no-repeat`;$('#portrait').classList.add('away')};im.src=rcg}
-  if(r==='S'){S.cg=true;$('#bg').className='bg';$('#bg').style.background=`#333 url(${cg}) center/cover no-repeat`;$('#portrait').classList.add('away')}
+  if(r==='R'){const im=new Image();im.onload=()=>{rcgOk=true;S.cg=true;$('#bg').className='bg';$('#bg').style.background=`#333 url(${rcg}) center 12%/cover no-repeat`;$('#portrait').classList.add('away')};im.src=rcg}
+  if(r==='S'){S.cg=true;$('#bg').className='bg';$('#bg').style.background=`#333 url(${cg}) center 12%/cover no-repeat`;$('#portrait').classList.add('away')}
   say([...lines,['英文老師',TEACH[r]]],()=>{
     const g=store.get();if(!g[c.id]||RANK[r]>RANK[g[c.id]])g[c.id]=r;store.set(g);
     $('#play').classList.add('hide');$('#end').classList.remove('hide');
