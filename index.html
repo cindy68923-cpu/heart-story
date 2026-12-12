@@ -1502,6 +1502,15 @@ function adjustLevel(res){ /* 回傳要顯示的升降級訊息 */
   if(S.up>=5&&lv===1){S.lv=2;S.miss=0;S.up=0;return '連對 5 題，難度回到「普通」，越來越厲害了！'}
   return '';
 }
+/* 答錯時攻略對象的反應：不管在哪個場景都說得通，並順便說出正確答案 */
+const NGR={
+ yc:{P:['「{w}」？哈哈，你是想說「{a}」吧！','欸？「{w}」？我猜你要說的是「{a}」！','嗯？好像怪怪的耶，是「{a}」才對吧？'],C:['好像不是這個字……啊，我想起來了，是「{a}」！','嗯……應該是「{a}」吧？我們一起記住！'],T:['{p}？你怎麼突然發呆啦？我想想……是「{a}」！']},
+ yr:{P:['……「{w}」？是「{a}」吧。','……你是想說「{a}」？','……嗯，應該是「{a}」。'],C:['……不是這個。是「{a}」。','……我想起來了，「{a}」。'],T:['……{p}？算了，是「{a}」。']},
+ ja:{P:['「{w}」嗎？這裡用「{a}」會比較通順喔。','我想你要說的是「{a}」，沒關係，慢慢來。','差一點，這裡應該是「{a}」。'],C:['謝謝你，不過這裡應該是「{a}」喔。','我想了一下，是「{a}」，我們一起記起來吧。'],T:['沒關係，想不起來很正常。這裡是「{a}」喔。']},
+ zq:{P:['「{w}」？噗，是「{a}」啦！','哈哈，你講錯了啦，是「{a}」！','欸？你是想說「{a}」對吧！'],C:['不對不對～我想起來了，是「{a}」！','嗯？好像怪怪的……啊，是「{a}」啦！'],T:['{p}～你在發什麼呆啦！是「{a}」！']},
+ ry:{P:['「{w}」……？你是想說「{a}」吧。','……嗯？應該是「{a}」喔。','我好像聽懂了，你想說的是「{a}」。'],C:['嗯……我想應該是「{a}」。','好像不是這個字……是「{a}」吧。'],T:['……{p}？沒關係，是「{a}」。']},
+ me:{P:['「{w}」？真是的，是「{a}」才對！','哼，你是想說「{a}」吧？下次別再說錯了。','……是「{a}」啦，笨蛋。'],C:['不對吧？是「{a}」。你也要好好讀書啊。','……哼，是「{a}」才對，我剛剛只是一時想不起來。'],T:['發什麼呆？是「{a}」。真是的。']}
+};
 const ASKLBL={P:'你想說：',C:'{n}說到一半卡住了，幫{t}接下去：'};
 const RV_NG=['噗～{p}連這個都不會喔？','哎呀，答錯了耶～沒關係啦，人家不會笑你的～','{n}，你看{p}又答錯了～'];
 function askQ(q0,done){
@@ -1540,7 +1549,9 @@ function askQ(q0,done){
     let rw,rt,re;
     if(res==='ok'){[rw,rt,re]=q.ok}
     else if(q.who===RIVAL){rw=RIVAL;rt=RV_NG[Math.floor(Math.random()*RV_NG.length)];re='h'}
-    else{rw='C';rt=(picked&&q.who==='P'?`「${picked}」？`:'')+S.c.ng[Math.floor(Math.random()*S.c.ng.length)];re=res==='near'?'s':'a'}
+    else{rw='C';const bank=NGR[S.c.id]||NGR.yc,typed=picked||(q.spell&&card.querySelector('#sp')?card.querySelector('#sp').value.trim():'');
+      const pool=res==='time'?bank.T:(q.who==='P'&&typed?bank.P:bank.C);
+      rt=pool[Math.floor(Math.random()*pool.length)].replace('{w}',typed).replace('{a}',q.ans);re=res==='near'||res==='time'?'s':'n'}
     const head=res==='ok'?`<b class="g">答對了！+${full}</b>${msg}`:res==='near'?`<b class="g">差一個字母！不扣分</b>　正確拼法：<b>${esc(q.ans)}</b>`:`<b class="r">${res==='time'?'時間到！':'可惜！'}−${lose}</b>　正解是 <b>${esc(q.ans)}</b>`;
     card.querySelector('#fbx').innerHTML=`<div class="fb">${lvMsg?`<b style="color:#7c3aed">${lvMsg}</b><br>`:''}${head}<br><span class="tg">${esc(q.zh)}</span><br>${esc(q.tr)}</div><button class="big" id="nx" style="margin-top:10px">繼續</button>`;
     saveGame();
