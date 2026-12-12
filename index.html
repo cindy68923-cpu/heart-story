@@ -78,7 +78,7 @@ h2{font-size:20px;margin:18px 0 8px}
   <section class="panel" id="title">
     <div class="kvw"><img class="kv" src="art2/title.jpg" alt=""><h1 class="kvt">心動物語</h1></div>
     <p class="sub">高中英文 B1 L7～R3＋English 4U 12 月號 U8、U9｜單字、片語、介系詞、句型全都考。關鍵時刻英雄救美，還有綠茶情敵來攪局。</p>
-    <details class="rules"><summary>好感度怎麼算？</summary><table><tr><th>題型</th><th>時限</th><th>答對</th><th>答錯／超時</th></tr><tr><td>單字／延伸字</td><td>40 秒</td><td>+2</td><td>−1</td></tr><tr><td>拼字題</td><td>50 秒</td><td>+2</td><td>−1</td></tr><tr><td>片語</td><td>40 秒</td><td>+2</td><td>−1</td></tr><tr><td>介系詞搭配</td><td>40 秒</td><td>+2</td><td>−1</td></tr><tr><td>句型／文法</td><td>60 秒</td><td>+3</td><td>−2</td></tr><tr><td>連續答對每滿 10 題</td><td></td><td>+1</td><td>連擊中斷</td></tr><tr><td>劇情選擇（4 次）</td><td></td><td>合對方心意 +2</td><td>不扣分</td></tr><tr><td>情敵對決（2 場）</td><td></td><td>勝 +1</td><td>敗 −1</td></tr></table><p class="note">每輪 50 題，全部穿插在劇情對話裡（約 30～35 分鐘），好感度上限 100。90 以上才能交往成功；75 戀人未滿、55 最好的朋友。終章輸給情敵又不到 75 分，對方會被情敵搶走！每答一題自動存檔，中途關掉也能接著玩。</p><p class="note"><b>難度會自動調整：</b>一開始是「普通」。連錯 4 題會降到「簡單」（附中文句意、選項剩 3 個、沒有拼字題）；在簡單模式連對 5 題就回到「普通」。普通模式不會再往上升。每題配分都一樣。</p></details>
+    <details class="rules"><summary>好感度怎麼算？</summary><table><tr><th>題型</th><th>時限</th><th>答對</th><th>答錯／超時</th></tr><tr><td>單字／延伸字</td><td>40 秒</td><td>+2</td><td>−1</td></tr><tr><td>拼字題</td><td>50 秒</td><td>+2</td><td>−1</td></tr><tr><td>片語</td><td>40 秒</td><td>+2</td><td>−1</td></tr><tr><td>介系詞搭配</td><td>40 秒</td><td>+2</td><td>−1</td></tr><tr><td>句型／文法</td><td>60 秒</td><td>+3</td><td>−2</td></tr><tr><td>連續答對每滿 10 題</td><td></td><td>+1</td><td>連擊中斷</td></tr><tr><td>劇情選擇（4 次）</td><td></td><td>合對方心意 +2</td><td>不扣分</td></tr><tr><td>情敵對決（2 場）</td><td></td><td>勝 +1</td><td>敗 −1</td></tr></table><p class="note">每輪 50 題，全部穿插在劇情對話裡（約 30～35 分鐘），好感度上限 100。90 以上交往成功、75～89 戀人未滿；不到 75 分的話，終章告白戰贏了是「當好朋友」，輸了對方就會被情敵搶走！每答一題自動存檔，中途關掉也能接著玩。</p><p class="note"><b>難度會自動調整：</b>一開始是「普通」。連錯 4 題會降到「簡單」（附中文句意、選項剩 3 個、沒有拼字題）；在簡單模式連對 5 題就回到「普通」。普通模式不會再往上升。每題配分都一樣。</p></details>
     <div class="field"><label for="pname"><b>你的名字</b></label><input type="text" id="pname" maxlength="12" placeholder="例如：王小明" autocomplete="off"></div>
     <div class="field"><b>你的角色</b>
       <div class="chips" id="pg">
@@ -1572,13 +1572,13 @@ function pop(t,bad){const h=document.createElement('div');h.className='heart'+(b
 function ending(){
   clearSave();
   const sc=clamp(S.raw),c=S.c;
-  let r=sc>=90?'S':sc>=75?'A':sc>=55?'B':'C';
-  if(S.finalWin===false&&sc<75)r='R';
+  /* 90 以上交往成功；75～89 戀人未滿；75 以下：告白戰輸了被情敵搶走，贏了則是「當好朋友」 */
+  let r=sc>=90?'S':sc>=75?'A':S.finalWin===false?'R':'B';
   SND.bgm({S:'love',A:'warm',B:'warm',C:'sad',R:'sad'}[r]);SND.ambience('fireworks');if(r==='S')setTimeout(()=>SND.sfx('fanfare'),300);
   const lines={
     S:[['C',c.S],['','從那天起，你和{n}成了全校最甜的一對情侶。{rv}……據說在頂樓吹了一整晚的風。']],
     A:[['C',c.A],['','你們之間，只差一點點。再多練幾個句型，下次一定成功！']],
-    B:[['C','你是我最好的朋友！以後也要一直這樣喔。'],['','好像……被發了好人卡？再挑戰一次吧！']],
+    B:[['C','{p}，謝謝你今天說的話……可是，我覺得我們比較適合當好朋友。'],['C','以後也要一直當我最好的朋友喔，好不好？'],['','……被發了好人卡。好感度再高一點，下次一定能打動{t}！']],
     C:[['C','嗯？你剛剛說什麼？煙火太大聲了，我沒聽清楚……'],['','好感度還不夠，回去複習再來吧！']],
     R:[['C','……對不起，{p}。{rv}的心意，我想好好回應。','s'],[RIVAL,'走吧，{n}～煙火還沒結束呢。{p}，謝謝你成全我們喔！','h'],['','{rv}牽起{n}的手，兩人的背影消失在人群裡。你一個人站在操場上，看著最後一發煙火散開……'],['','下次一定要贏回來！把句型練熟再挑戰吧！']]
   }[r];
