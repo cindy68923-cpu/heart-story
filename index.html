@@ -227,7 +227,7 @@ h2{font-size:20px;margin:18px 0 8px}
       <div class="row"><span>路線</span><b id="rRoute"></b></div>
       <div class="row"><span>範圍</span><b id="rRange"></b></div>
       <div class="row"><span>時間</span><b id="rTime"></b></div>
-      <div style="text-align:center;margin-top:10px"><div class="note">好感度</div><div class="score" id="rScore"></div><div id="rCount"></div></div>
+      <div style="display:flex;justify-content:center;gap:28px;text-align:center;margin-top:10px"><div><div class="note">好感度</div><div class="score" id="rScore" style="white-space:nowrap"></div></div><div><div class="note">答對率</div><div class="score" id="rRate"></div></div></div><div id="rCount" style="text-align:center"></div>
       <div style="margin-top:12px" id="rBreak"></div>
       <table class="tt"><tbody id="rType"></tbody></table>
       <div id="rWrong"></div>
@@ -1611,8 +1611,9 @@ function ending(){
     $('#rRange').textContent=S.lessons.map(l=>LN[l]).join('、');
     const d=new Date(),p=n=>String(n).padStart(2,'0');
     $('#rTime').textContent=`${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
-    $('#rScore').textContent=`${sc}／100`;
+    $('#rScore').innerHTML=`${sc}<small style="font-size:.45em">／100</small>`;
     const okN=Object.values(S.stat).reduce((a,b)=>a+b.ok,0);
+    $('#rRate').textContent=`${Math.round(okN/NQ*100)}%`;
     $('#rCount').textContent=`答對 ${okN}／${NQ} 題・最高連擊 ${S.best}`;
     const sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
     $('#rBreak').innerHTML=[['答題得分',S.base],['心動連擊',S.combo],['劇情選擇',S.story],['情敵對決',S.duel],['答錯扣分',S.minus]].map(([a,b])=>`<div class="row"><span>${a}</span><b>${sg(b)}</b></div>`).join('')+'<p class="note" style="margin:6px 0 0">好感度最低 0、最高 100，到底後再加減不會累積，所以各項加總可能和最終分數不同。</p>';
