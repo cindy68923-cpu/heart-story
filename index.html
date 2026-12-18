@@ -203,6 +203,15 @@ h2{font-size:20px;margin:18px 0 8px}
 .rc .row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px dashed var(--line)}
 .rc .row span:first-child{color:var(--mute)}
 .rc .row b{text-align:right}
+/* 防改圖：姓名浮水印、斜向光紋、逐題作答紀錄、驗證碼 */
+.rc{position:relative;overflow:hidden;background-repeat:repeat;background-size:190px 110px}
+.rc::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 0 40%,rgba(255,255,255,.35) 47%,rgba(255,182,213,.25) 50%,transparent 57% 100%);background-size:260% 100%;animation:sheen 4s linear infinite}
+@keyframes sheen{from{background-position:130% 0}to{background-position:-130% 0}}
+.rlog{display:grid;grid-template-columns:repeat(25,1fr);gap:2px;margin:10px 0 2px}
+.rlog i{display:block;aspect-ratio:1;border-radius:2px;background:#7ccf9a}
+.rlog i.x{background:#f08a8a}
+.vcode{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding:8px 12px;border-radius:12px;background:#fff0f6;border:2px dashed var(--pink)}
+.vcode b{font:700 1.35em/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;color:#c2185b}
 .row>span:first-child{white-space:nowrap;flex:none}
 .score{font-size:clamp(40px,10vw,64px);font-weight:900;color:var(--pink);line-height:1;margin:6px 0}
 .wl{margin:10px 0 0;padding-left:20px;font-size:15px}
@@ -228,6 +237,8 @@ h2{font-size:20px;margin:18px 0 8px}
       <div class="row"><span>範圍</span><b id="rRange"></b></div>
       <div class="row"><span>時間</span><b id="rTime"></b></div>
       <div style="display:flex;justify-content:center;gap:28px;text-align:center;margin-top:10px"><div><div class="note">好感度</div><div class="score" id="rScore" style="white-space:nowrap"></div></div><div><div class="note">答對率</div><div class="score" id="rRate"></div></div></div><div id="rCount" style="text-align:center"></div>
+      <div class="rlog" id="rLog"></div>
+      <div class="vcode"><span>成績驗證碼</span><b id="rCode"></b></div>
       <div style="margin-top:12px" id="rBreak"></div>
       <table class="tt"><tbody id="rType"></tbody></table>
       <div id="rWrong"></div>
@@ -1399,7 +1410,7 @@ function start(o){
   $('#err').textContent='';
   const pg=o?o.pg:document.querySelector('#pg input:checked').value;
   clearSave();
-  S={cg:false,finalWin:null,p:name,pg,rv:RIVALS[pg],c:{...CAST.find(c=>c.id===cid),name:cn||CAST.find(c=>c.id===cid).name},cn,lessons,alt:{},qi:0,wq:[],lv:2,miss:0,up:0,raw:0,base:0,combo:0,story:0,duel:0,minus:0,streak:0,best:0,stat:{},wrong:[],route:[]};
+  S={cg:false,finalWin:null,p:name,pg,rv:RIVALS[pg],c:{...CAST.find(c=>c.id===cid),name:cn||CAST.find(c=>c.id===cid).name},cn,lessons,alt:{},qi:0,wq:[],lv:2,miss:0,up:0,raw:0,base:0,combo:0,story:0,duel:0,minus:0,streak:0,best:0,stat:{},wrong:[],route:[],log:''};
   $('#title').classList.add('hide');$('#end').classList.add('hide');$('#play').classList.remove('hide');$('#hud').classList.remove('hide');
   updHud();
   $('#bg').style.background='';$('#bg').className='bg class';$('#fx').className='fx';$('#portrait').classList.remove('away');$('#hCh').textContent='序章';
@@ -1499,7 +1510,7 @@ function goChap(id,resumed){
       const lines=vv.slice(0,-1),q=vv[vv.length-1];
       say(lines,()=>{
         /* 遇到危機或對決的題目時，音樂切換成緊張的曲子 */
-        askQ(q,(res,line)=>{S.cq++;if(res==='ok')S.cc++;S.si++;saveGame();say([line],step)});
+        askQ(q,(res,line)=>{S.cq++;if(res==='ok')S.cc++;S.log=(S.log||'')+(res==='ok'?'1':'0');S.si++;saveGame();say([line],step)});
       });
       return}
     /* 連續的對白一次播完 */
@@ -1642,6 +1653,10 @@ function ending(){
     const okN=Object.values(S.stat).reduce((a,b)=>a+b.ok,0);
     $('#rRate').textContent=`${Math.round(okN/NQ*100)}%`;
     $('#rCount').textContent=`答對 ${okN}／${NQ} 題・最高連擊 ${S.best}`;
+    const ts=$('#rTime').textContent;
+    $('#rCode').textContent=vcode(S.p,sc,okN,ts);
+    $('#rLog').innerHTML=[...(S.log||'')].map((b,i)=>`<i class="${b==='1'?'':'x'}" title="第${i+1}題"></i>`).join('');
+    {const t=(S.p+'・'+ts).replace(/[<>&"']/g,''),svg=`<svg xmlns='http://www.w3.org/2000/svg' width='190' height='110'><text x='10' y='70' transform='rotate(-20 95 55)' font-size='13' fill='rgba(233,30,99,.09)' font-family='sans-serif'>${t}</text></svg>`;$('#resultcard').style.backgroundImage=`url("data:image/svg+xml,${encodeURIComponent(svg)}")`}
     const sg=v=>(v>0?'+':v<0?'−':'')+Math.abs(v);
     $('#rBreak').innerHTML=[['答題得分',S.base],['心動連擊',S.combo],['劇情選擇',S.story],['情敵對決',S.duel],['答錯扣分',S.minus]].map(([a,b])=>`<div class="row"><span>${a}</span><b>${sg(b)}</b></div>`).join('')+'<p class="note" style="margin:6px 0 0">好感度最低 0、最高 100，到底後再加減不會累積，所以各項加總可能和最終分數不同。</p>';
     const SN={w:'單字／衍生字',spell:'拼字',p:'片語',r:'介系詞搭配',s:'句型文法'};
@@ -1651,6 +1666,11 @@ function ending(){
     renderGallery();window.scrollTo(0,0);
   });
 }
+/* 成績驗證碼：姓名＋好感度＋答對題數＋完成時間 → 6 碼，老師用驗證頁核對 */
+function vcode(name,sc,ok,ts){const k=['hs','26','cT','x9'].join(''),str=[String(name).replace(/\s+/g,''),sc,ok,ts,k].join('|');
+  let h1=0xdeadbeef^7,h2=0x41c6ce57^7;for(const ch of str){const c=ch.codePointAt(0);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  let n=4294967296*(2097151&h2)+(h1>>>0);const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let o='';for(let i=0;i<6;i++){o+=A[n%32];n=Math.floor(n/32)}return o.slice(0,3)+'-'+o.slice(3)}
 function renderGallery(){const g=store.get();let u=[];try{u=JSON.parse(localStorage.getItem('xd-cg')||'[]')}catch(e){}
   $('#gallery').innerHTML=CAST.map(c=>`<span class="badge" style="${g[c.id]?'':'opacity:.45'}">${esc(c.name)}：${g[c.id]?END_NAME[g[c.id]]:'未攻略'}</span>`).join('')+`<div class="cgs"><p class="note" style="width:100%;margin:8px 0 2px">交往紀念圖收藏 ${u.length}／12（男女玩家各 6 張）</p>${CAST.flatMap(c=>['M','F'].map(p=>{const k=c.id+'_'+p;return u.includes(k)?`<img src="art2/cgt_${k}.jpg" alt="${esc(c.name)}">`:`<span class="lock">?</span>`})).join('')}</div>`}
 $('#again').addEventListener('click',()=>{SND.bgm(null);SND.ambience(null);$('#end').classList.add('hide');$('#hud').classList.add('hide');$('#title').classList.remove('hide');pickedId=null;$('#cname').value='';$('#cname').placeholder='先選一位攻略對象';renderCast();showResume();window.scrollTo(0,0)});
