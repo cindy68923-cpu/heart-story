@@ -78,7 +78,7 @@ h1{font:900 clamp(44px,12vw,82px)/1.05 "Noto Serif TC",serif;margin:0;letter-spa
 .kv{display:grid;grid-template-columns:auto 1fr;gap:3px 14px;margin:12px 0;font-size:16px}.kv span{color:var(--mut)}.kv b{text-align:right}
 .lg{display:flex;flex-wrap:wrap;gap:3px;margin:8px 0}.lg i{width:11px;height:11px;border-radius:2px;background:var(--ok)}.lg i.n{background:var(--bad)}
 .wd{display:flex;flex-wrap:wrap;gap:5px;font-size:14px}.wd span{border-radius:6px;padding:1px 7px;background:#1f6b46}.wd span.n{background:#7a2529}
-.cd{font:900 27px/1 ui-monospace,monospace;letter-spacing:.2em;text-align:center;background:#0a1518;border-radius:10px;padding:12px;margin-top:12px;color:#ffd0b4}
+.cd{font:900 23px/1 ui-monospace,monospace;letter-spacing:.12em;color:#ffd0b4}.qr{position:relative;display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:6px}.qr svg{flex:none;width:min(172px,53%);height:auto;border-radius:8px;display:block}#card .qr .rk{font-size:26px}#card .qr .sc{font-size:60px;white-space:nowrap}
 #ld{position:fixed;inset:0;z-index:12;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:700}#ld div{width:220px;height:8px;background:var(--pan2);border-radius:4px;overflow:hidden}#ld i{display:block;height:100%;width:0;background:var(--hot)}
 @media(min-width:800px){#title{flex-direction:row;justify-content:flex-start;background-image:linear-gradient(90deg,#0a1114 22%,#0a1114aa 48%,#0a111455),url(art/B4.webp)}#title .in{width:440px;margin:auto 0 auto 5vw;background:none;padding:16px}#cast{left:calc(50% + 245px);bottom:0;height:min(78vh,640px,calc((100vw - 500px)*.6));max-height:none}h1{font-size:clamp(44px,6vw,80px)}#cast img{margin:0 -2.5vw}#cast img:nth-child(1),#cast img:nth-child(4){display:none}}
 @media(orientation:landscape) and (max-height:560px){#pad.mut{display:none}#qz{justify-content:flex-end}.sh{width:55vw;max-height:100vh;height:100vh;border-radius:0}h1{font-size:44px}#title .in{gap:7px}#por{width:56vh}.box{min-height:104px;padding-top:18px}}
@@ -94,5 +94,5 @@ h1{font:900 clamp(44px,12vw,82px)/1.05 "Noto Serif TC",serif;margin:0;letter-spa
  <div class="f"><button class="btn hide" id="cont">繼續上次的冒險</button><input id="nm" maxlength="14" placeholder="班級座號＋姓名" autocomplete="off" aria-label="班級座號和姓名"><div class="gd"><button data-g="0" class="on">男主角</button><button data-g="1">女主角</button></div><button class="btn" id="go">開始逃生</button><button class="lk" id="ldB">我有存檔密碼</button></div><div style="font-size:14px;color:#b9c9cc">by Cindy Tsai</div></div></div>
 <div id="end" class="fs hide"></div><div id="md"></div>
 <div id="ld">載入感染區…<div><i id="ldi"></i></div></div>
-<script src="data.js?v=3"></script><script src="audio.js?v=3"></script><script src="game.js?v=3"></script>
+<script src="data.js?v=4"></script><script src="qr.js?v=4"></script><script src="audio.js?v=4"></script><script src="game.js?v=4"></script>
 </body></html>

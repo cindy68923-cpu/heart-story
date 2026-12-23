@@ -235,14 +235,17 @@ async function night(){MODE='night';const c=await choose(null,0,'守夜練習：
 /* ---------- 成果卡 ---------- */
 const stamp=()=>{const d=new Date,p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
 function vcode(...a){const s='零號·L5·'+a.join('|')+'·dawn';let h=2166136261,k=5381;for(const c of s){const n=c.codePointAt(0);h=Math.imul(h^n,16777619)>>>0;k=(Math.imul(k,33)^n)>>>0}const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let o='';for(let i=0;i<3;i++)o+=A[(h>>>(i*5+3))&31]+A[(k>>>(i*5+2))&31];return o}
+// QR code 內容：DAWN1|姓名|分數|答對|總題數|退回|完成時間|秒數|最後仍答錯的字|簽章
+const sign=a=>vcode('qr',...a)+vcode(...a,'qr2');
+function qrSVG(d,p){const a=[S.name.replace(/\|/g,' '),p,d.ok,d.all,d.fails,d.d,d.t,(d.bad||[]).join('.')];qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];const q=qrcode(0,'M');q.addData(['DAWN1',...a,sign(a)].join('|'),'Byte');q.make();const n=q.getModuleCount();let s='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x)){let w=1;while(x+w<n&&q.isDark(y,x+w))w++;s+=`M${x} ${y}h${w}v1h-${w}z`;x+=w-1}return`<svg viewBox="-3 -3 ${n+6} ${n+6}" shape-rendering="crispEdges" role="img" aria-label="成績 QR code"><rect x="-3" y="-3" width="${n+6}" height="${n+6}" fill="#fff"/><path d="${s}" fill="#000"/></svg>`}
 const rank=p=>p>=90?'零號曙光':p>=75?'末日先鋒':p>=60?'暗夜行者':'倖存見習生';
 function showEnd(){const d=S.done,p=Math.round(100*d.ok/d.all),e=$('end');AU.bgm('safe');
- e.innerHTML=`<div id="card"><div class="wm">${Array(40).fill(`<span>${esc(S.name)} ${d.d}</span>`).join('')}</div><div style="font-weight:700">末日黎明　第 1 集：爆發</div><div class="rk">${rank(p)}</div><div class="sc">${p}<small> 分</small></div>
+ e.innerHTML=`<div id="card"><div class="wm">${Array(40).fill(`<span>${esc(S.name)} ${d.d}</span>`).join('')}</div><div style="font-weight:700">末日黎明　第 1 集：爆發</div><div class="qr"><div><div class="rk">${rank(p)}</div><div class="sc">${p}<small> 分</small></div></div>${qrSVG(d,p)}</div>
  <div class="kv"><span>姓名</span><b>${esc(S.name)}</b><span>答對／總題數</span><b>${d.ok}／${d.all}</b><span>退回據點</span><b>${d.fails} 次</b><span>遊玩時間</span><b>${Math.floor(d.t/60)} 分 ${d.t%60} 秒</b><span>完成時間</span><b>${d.d}</b></div>
  <div style="font-weight:700;font-size:14px">作答紀錄</div><div class="lg">${[...S.log.slice(0,d.all)].map(c=>`<i class="${c==='1'?'':'n'}"></i>`).join('')}</div>
  <div class="wd">${WORDS.map((w,i)=>`<span class="${(d.bad||[]).includes(i)?'n':''}">${esc(w.id)}</span>`).join('')}</div>
- <div class="cd">${vcode(S.name,p,d.ok,d.all,d.fails,d.d)}</div><div style="text-align:center;font-size:14px;color:var(--mut)">成績驗證碼</div></div>
- <div class="f" style="padding:0 16px 30px"><p style="margin:0;text-align:center">截圖上面整張卡片，就可以交作業。</p><button class="btn" id="e1">回體育館，守夜練習</button><button class="btn g" id="e2">重新挑戰第 1 集</button></div>`;
+ <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><span style="font-size:14px;color:var(--mut)">成績驗證碼</span><span class="cd">${vcode(S.name,p,d.ok,d.all,d.fails,d.d)}</span></div></div>
+ <div class="f" style="padding:0 16px 30px"><p style="margin:0;text-align:center">截圖上面整張卡片，就可以交作業。右上角的 QR code 一定要拍到。</p><button class="btn" id="e1">回體育館，守夜練習</button><button class="btn g" id="e2">重新挑戰第 1 集</button></div>`;
  e.style.padding='0 14px';e.classList.remove('hide');e.scrollTop=0;$('e1').onclick=()=>{e.classList.add('hide');mood()};$('e2').onclick=async()=>{const n=S.name,g=S.g,w=S.w,b=S.best;S=fresh();S.name=n;S.g=g;S.best=b;for(const k in w)S.w[k]=[0,0,1,w[k][3]];e.classList.add('hide');begin()}}
 
 /* ---------- 選單 ---------- */
