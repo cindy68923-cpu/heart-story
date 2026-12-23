@@ -157,8 +157,8 @@ function sheet(q){return new Promise(res=>{const w=BY[q.id],el=$('qz');el.classL
  const bx=$('qb');Q={T:q.T,t:q.T,bar:el.querySelector('.tm i'),over:false,timeout:()=>end(false,'時間到！')};
  function end(ok,m){if(Q.over)return;Q.over=true;KQ=null;rec(q.id,ok);
   const full=q.big?q.big:q.en.replace('___',q.a),x=$('qx');if(!q.big)el.querySelector('u').textContent=q.a;
-  x.className='ex';x.innerHTML=`<p><b class="${ok?'ok':'no'}">${ok?rnd(['答對了！','漂亮！','命中！','清醒度 100%！']):(m||'答錯了')}</b>　<b>${esc(w.id)}</b>　${esc(w.pos)} ${esc(w.zh)}</p>${q.zh?`<p>${esc(q.zh)}</p>`:''}<div class="rw"><button class="btn g" id="qs">聽發音</button><button class="btn" id="qn">繼續</button></div>`;
-  $('qs').onclick=()=>speak(q.big?w.id.replace('…',''):full);$('qn').onclick=()=>{AU.play('tap');KQ=null;closeQ();res(ok)};KQ=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('qn').click()}};x.scrollIntoView({block:'end'})}
+  x.className='ex';x.innerHTML=`<p><b class="${ok?'ok':'no'}">${ok?rnd(['答對了！','漂亮！','命中！','清醒度 100%！']):(m||'答錯了')}</b>　<b>${esc(w.id)}</b>　${esc(w.pos)} ${esc(w.zh)}</p>${q.zh?`<p>${esc(q.zh)}</p>`:''}<div class="rw"><button class="btn g" id="qs">聽單字</button>${q.big?'':'<button class="btn g" id="qf">聽整句</button>'}<button class="btn" id="qn">繼續</button></div>`;
+  $('qs').onclick=()=>VO.play('w:'+w.id,w.id.replace('…',''));if(!q.big)$('qf').onclick=()=>VO.play(full,full);$('qn').onclick=()=>{VO.stop();AU.play('tap');KQ=null;closeQ();res(ok)};KQ=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('qn').click()}};x.scrollIntoView({block:'end'})}
  if(q.kind==='spell')spell(q,bx,end);else{
   let d=q.d;if(S.easy)d=shuf(d).slice(0,2);const o=shuf([q.a,...d]);bx.className='op';bx.innerHTML=o.map((t,i)=>`<button data-i="${i}">${esc(t)}</button>`).join('');
   const ch=i=>{if(Q.over||!o[i])return;const ok=o[i]===q.a;[...bx.children].forEach((b,j)=>{b.disabled=true;b.className=o[j]===q.a?'ok':j===i?'no':'dim'});end(ok)};

@@ -53,7 +53,7 @@ input{user-select:text;-webkit-user-select:text}
 .op button{background:var(--pan2);border:2px solid var(--ln);border-radius:11px;min-height:54px;padding:8px 10px;font-size:18px;font-weight:700;line-height:1.3}
 .op button.ok{background:#1f6b46;border-color:var(--ok)}.op button.no{background:#7a2529;border-color:var(--bad)}.op button.dim{opacity:.4}
 @media(hover:hover){.op button:not(:disabled):hover{border-color:var(--hot)}}
-.ex{margin-top:12px;border-top:1px solid var(--ln);padding-top:10px}.ex b.ok{color:var(--ok)}.ex b.no{color:var(--bad)}.ex p{margin:4px 0}.ex .rw{display:flex;gap:10px;margin-top:10px}.ex .rw .btn:last-child{flex:1}
+.ex{margin-top:12px;border-top:1px solid var(--ln);padding-top:10px}.ex b.ok{color:var(--ok)}.ex b.no{color:var(--bad)}.ex p{margin:4px 0}.ex .rw{display:flex;gap:10px;margin-top:10px}.ex .rw .btn:last-child{flex:1}.ex .rw .g{padding:12px 13px;white-space:nowrap}
 .sp{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0}.sp span{width:32px;height:42px;border-bottom:3px solid var(--ln);font-size:25px;font-weight:900;text-align:center}.sp span.fx{color:var(--mut)}
 .ks{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}.ks button{width:48px;height:48px;border-radius:9px;background:var(--pan2);border:2px solid var(--ln);font-size:21px;font-weight:700}.ks button:disabled{opacity:.2}.ks .bk{width:104px;font-size:16px}
 .mt{display:grid;grid-template-columns:1.25fr 1fr;gap:8px 12px}.mt button{width:100%;background:var(--pan2);border:2px solid var(--ln);border-radius:10px;min-height:48px;font-weight:700;padding:5px 8px;line-height:1.3}.mt .sel{border-color:var(--hot);background:#4a2b20}.mt .done{opacity:.25}.mt .bad{border-color:var(--bad);background:#7a2529}
@@ -94,5 +94,5 @@ h1{font:900 clamp(44px,12vw,82px)/1.05 "Noto Serif TC",serif;margin:0;letter-spa
  <div class="f"><button class="btn hide" id="cont">繼續上次的冒險</button><input id="nm" maxlength="14" placeholder="班級座號＋姓名" autocomplete="off" aria-label="班級座號和姓名"><div class="gd"><button data-g="0" class="on">男主角</button><button data-g="1">女主角</button></div><button class="btn" id="go">開始逃生</button><button class="lk" id="ldB">我有存檔密碼</button></div><div style="font-size:14px;color:#b9c9cc">by Cindy Tsai</div></div></div>
 <div id="end" class="fs hide"></div><div id="md"></div>
 <div id="ld">載入感染區…<div><i id="ldi"></i></div></div>
-<script src="data.js"></script><script src="audio.js"></script><script src="game.js"></script>
+<script src="data.js?v=3"></script><script src="audio.js?v=3"></script><script src="game.js?v=3"></script>
 </body></html>
