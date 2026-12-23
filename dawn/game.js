@@ -44,7 +44,7 @@ function loadAll(){let n=0;return Promise.all(FILES.map(f=>new Promise(r=>{const
 /* ---------- 畫布與主迴圈 ---------- */
 const cv=$('cv'),cx=cv.getContext('2d');let cw=0,ch=0,dpr=1,sc=1,camx=0,camy=0,shake=0,now=0;
 const P={x:0,y:0,d:'d',mv:0,ph:0,tx:null,ty:0,auto:null};let trail=[],Zs=[],busy=true,near=null,armed=true,BT=null,Q=null,paused=false;
-const keys={};
+const keys={},J={x:0,y:0};
 function size(){const r=$('stage').getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);cw=r.width;ch=r.height;cv.width=cw*dpr;cv.height=ch*dpr;sc=Math.max(cw/W,ch/H)}
 new ResizeObserver(size).observe($('stage'));
 const inP=(p,x,y)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[d,e]=p[j];if(b>y!==e>y&&x<(d-a)*(y-b)/(e-b)+a)c=!c}return c};
@@ -56,7 +56,7 @@ function step(dt){
  if(Q&&!Q.over&&Q.T){Q.t-=dt;if(Q.bar)Q.bar.style.width=Math.max(0,100*Q.t/Q.T)+'%';if(Q.t<=0)Q.timeout()}
  if(BT){const g=Q&&!Q.over&&Q.T?1-Q.t/Q.T:BT.p*.6;BT.p+=(g-BT.p)*Math.min(1,dt*4);if(BT.p>.45&&Q&&!Q.over&&(BT.hb=(BT.hb||0)-dt)<0){AU.play('heart');BT.hb=1.15-.75*BT.p}BT.hit=Math.max(0,BT.hit-dt);BT.hurt=Math.max(0,BT.hurt-dt);if(BT.die)BT.die+=dt;return}
  if(busy)return P.mv=0;
- let dx=(keys.r?1:0)-(keys.l?1:0),dy=(keys.d?1:0)-(keys.u?1:0);const h=sn.h(P.y),sp=h*1.35;
+ let dx=(keys.r?1:0)-(keys.l?1:0),dy=(keys.d?1:0)-(keys.u?1:0);if(J.x||J.y){dx=J.x;dy=J.y}const h=sn.h(P.y),sp=h*1.35;
  if(dx||dy){P.tx=null;P.auto=null}
  else if(P.tx!=null){const a=P.tx-P.x,b=P.ty-P.y,l=Math.hypot(a,b);if(l<sp*dt+2){P.x=P.tx;P.y=P.ty;P.tx=null;const s=P.auto;P.auto=null;if(s){P.mv=0;return use(s)}}else{dx=a/l;dy=b/l}}
  const l=Math.hypot(dx,dy);P.mv=l>0;
@@ -253,7 +253,7 @@ function modal(h){return new Promise(r=>{paused=true;const m=$('md');m.innerHTML
 async function menu(){const v=await modal(`<h2>選單</h2><div class="st"><button class="btn" data-x="">繼續遊戲</button><button class="btn g" data-x="s">聲音：${AU.on?'開':'關'}</button><button class="btn g" data-x="h">怎麼玩</button><button class="btn g" data-x="c">存檔密碼（換裝置用）</button><button class="btn g" data-x="t">回到標題</button></div>`);
  if(v==='s'){AU.toggle();menu()}if(v==='h')help();if(v==='t'){save();location.reload()}
  if(v==='c'){save();const p=modal(`<h2>存檔密碼</h2><p>把整段複製起來，傳給自己或貼在備忘錄。換手機或電腦時，在標題畫面按「我有存檔密碼」貼上。</p><textarea readonly id="cd1">${enc(S)}</textarea><div class="st"><button class="btn" id="cpy">複製</button><button class="btn g" data-x>關閉</button></div>`);$('cpy').onclick=()=>{const t=$('cd1');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>$('cpy').textContent='已複製',()=>{$('cpy').textContent=document.execCommand('copy')?'已複製':'請長按文字手動複製'})};await p}}
-const help=()=>modal(`<h2>怎麼玩</h2><p>用方向鍵走路，或直接點地板。發亮的圓圈可以調查，答對就拿到物資。</p><p>遇到喪屍要在時間內答題。答對射出一箭，答錯扣一顆心。三顆心都沒了，會退回據點。</p><p>集滿食物 4、水 4、急救包 3、電池 2，就能前往體育館。急救包也可以用來補一顆心。</p><div class="st"><button class="btn" data-x>知道了</button></div>`);
+const help=()=>modal(`<h2>怎麼玩</h2><p>推右下角的圓形搖桿走路，也可以直接點地板。用電腦的話，鍵盤方向鍵也能走。發亮的圓圈可以調查，答對就拿到物資。</p><p>遇到喪屍要在時間內答題。答對射出一箭，答錯扣一顆心。三顆心都沒了，會退回據點。</p><p>集滿食物 4、水 4、急救包 3、電池 2，就能前往體育館。急救包也可以用來補一顆心。</p><div class="st"><button class="btn" data-x>知道了</button></div>`);
 
 /* ---------- 開始 ---------- */
 async function begin(){$('title').classList.add('hide');AU.init();size();place(S.scene,...SCN[S.scene].in,'d');hud();busy=false;
@@ -268,7 +268,11 @@ $('menuB').onclick=()=>{if(!paused)menu()};
 $('medB').onclick=()=>{if(busy||S.hp>=3||S.sup.m<1)return;S.sup.m--;S.hp++;AU.play('pick');hud();save();toast('用了 1 個急救包，恢復一顆心。',1200)};
 $('act').onclick=()=>{if(near&&!busy)use(near)};
 cv.addEventListener('pointerdown',e=>{AU.init();if(busy||BT||paused)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/sc+camx,y=(e.clientY-r.top)/sc+camy;let b=null,m=70;for(const s of spots()){const d=Math.hypot(x-s.x,y-(s.y-25));if(d<m){m=d;b=s}}if(b){P.auto=b;[P.tx,P.ty]=clampP(cur().poly,b.ax,b.ay)}else{P.auto=null;let t=[x,y];for(const q of cur().ex)if(Math.hypot(x-q.x,y-q.y)<60)t=[q.x,q.y];[P.tx,P.ty]=clampP(cur().poly,...t)}});
-document.querySelectorAll('.dp button').forEach(b=>{const k=b.dataset.k,on=e=>{e.preventDefault();keys[k]=1;b.classList.add('on')},off=()=>{keys[k]=0;b.classList.remove('on')};b.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(v=>b.addEventListener(v,off));b.addEventListener('contextmenu',e=>e.preventDefault())});
+{const js=$('joy'),kn=$('knob');let id=null;
+ const mv=e=>{const r=js.getBoundingClientRect(),R=r.width*.34;let x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2;const l=Math.hypot(x,y);if(l>R){x*=R/l;y*=R/l}kn.style.transform=`translate(${x}px,${y}px)`;const on=l>R*.25;J.x=on?x/R:0;J.y=on?y/R:0};
+ const off=e=>{if(e&&e.pointerId!==id)return;id=null;J.x=J.y=0;kn.style.transform='';js.classList.remove('on')};
+ js.addEventListener('pointerdown',e=>{e.preventDefault();AU.init();if(id!==null)return;id=e.pointerId;try{js.setPointerCapture(id)}catch(_){}js.classList.add('on');mv(e)});
+ js.addEventListener('pointermove',e=>{if(e.pointerId===id)mv(e)});['pointerup','pointercancel','lostpointercapture'].forEach(v=>js.addEventListener(v,off));js.addEventListener('contextmenu',e=>e.preventDefault());addEventListener('blur',()=>off())}
 const KM={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',w:'u',s:'d',a:'l',d:'r'};
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)||paused)return;if(KQ)return KQ(e);if(ADV&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(!e.repeat)ADV();return}const k=KM[e.key];if(k){keys[k]=1;e.preventDefault()}else if((e.key==='Enter'||e.key===' ')&&near&&!busy){e.preventDefault();use(near)}});
 addEventListener('keyup',e=>{const k=KM[e.key];if(k)keys[k]=0});addEventListener('blur',()=>{for(const k in keys)keys[k]=0});
