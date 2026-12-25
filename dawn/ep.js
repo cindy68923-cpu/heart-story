@@ -1,4 +1,5 @@
 // 第 2～4 集：場景、線索和劇情。題目一律從 data.js 的題庫抽，換課本不用動這裡。
+const OFF=(VER.part-1)*4,PT={1:'第一部　逃出校園',2:'第二部　塗鴉密碼',3:'第三部　最後一個字'},EPT=['爆發','體育館的規矩','暴雨夜','收容所之夜','會指路的牆','黑暗隧道','塗鴉餐廳','隊長的謊言','斷橋','無聲研究所','零號病患','黎明'];
 const has=(...k)=>k.every(x=>S.fl[x]);
 const EPSCN={
  /* ---- 第 2 集 體育館的規矩 ---- */
@@ -90,7 +91,7 @@ const EPS={
 const need=()=>EPS[S.ep].need,full=()=>Object.keys(need()).every(k=>S.sup[k]>=need()[k]);
 async function ask(n,head){for(let i=0;i<n;)if(await askOne(KS[ki++%4],null,`${head} ${i+1}／${n}`))i++;else if(S.hp<=0)throw new Fail}
 async function wire(){const ids=[];while(ids.length<5){const i=pick(WORDS.map(w=>w.id).filter(x=>!ids.includes(x)&&!ids.some(y=>same(x,y))));ids.push(i)}const ok=await match(ids);if(S.hp<=0)throw new Fail;return ok}
-async function epClue(s){if(s.pre)await talk(s.pre);else await talk([['me',0,'上面有英文。答對了，應該就看得懂。']]);await ask(s.ask,s.t);S.fl[s.c]=1;S.sr[s.k]=1;AU.play('win');save();hud();await toast(`找到線索 ${clues()}／3`,1200);await talk(s.got);if(s.after)await s.after()}
+async function epClue(s){if(s.pre)await talk(s.pre);else await talk([['me',0,'上面有英文。答對了，應該就看得懂。']]);await ask(s.ask,s.t);S.fl[s.c]=1;S.sr[s.k]=1;AU.play('win');save();hud();await toast(`找到線索 ${clues()}／3`,1200);if(s.bird)await clueCard();await talk(s.got);if(s.after)await s.after()}
 const open1=e=>(e.nd||[]).every(k=>S.fl[k]);
 async function epLeave(e){const back=()=>{const p=clampP(cur().poly,P.x+(cur().in[0]-P.x)*.22,P.y+(cur().in[1]-P.y)*.22);[P.x,P.y]=p;armed=true};
  if(e.shut&&S.fl[e.shut]){back();return}
@@ -104,13 +105,13 @@ async function epLeave(e){const back=()=>{const p=clampP(cur().poly,P.x+(cur().i
 function refill(){const L=Object.entries(SCN).filter(([id])=>EPSCN[id]&&id.endsWith(S.ep)).flatMap(([,s])=>s.sp).filter(s=>s.g&&S.sup[s.g]<need()[s.g]);for(const k of new Set(L.map(s=>s.g))){const M=L.filter(s=>s.g===k);if(M.every(s=>S.sr[s.k]))M.forEach(s=>delete S.sr[s.k])}}
 
 /* ---- 每集結算、成果卡、存檔密碼 ---- */
-function finish(){const L=[...S.log],ok=L.filter(x=>x==='1').length,r={ok,all:L.length,fails:S.fails,t:Math.round(S.t),d:stamp(),bad:ITEMS.map((w,i)=>S.w[w.id]&&!S.w[w.id][2]?i:-1).filter(i=>i>=0)},o=S.res[S.ep];
- if(!o||r.ok/r.all>=o.ok/o.all)S.res[S.ep]=r;S.done=r;S.hp=3;save();AU.play('win');showEnd()}
+function finish(){const L=[...S.log],ok=L.filter(x=>x==='1').length,r={ok,all:L.length,fails:S.fails,t:Math.round(S.t),d:stamp(),bad:ITEMS.map((w,i)=>S.w[w.id]&&!S.w[w.id][2]?i:-1).filter(i=>i>=0)},L0=S.ep-OFF,o=S.res[L0];
+ if(!o||r.ok/r.all>=o.ok/o.all)S.res[L0]=r;S.done=r;S.hp=3;save();AU.play('win');showEnd()}
 const doneN=()=>{let n=S.base?S.base.n:0;while(S.res[n+1])n++;return n};
 function total(){const L=Object.values(S.res),b=S.base||{ok:0,all:0,fails:0},a=k=>L.reduce((s,r)=>s+r[k],b[k]||0),d=L.map(r=>r.d).sort().pop()||stamp();return{ok:a('ok'),all:a('all'),fails:a('fails'),t:a('t'),d,bad:[...new Set(L.flatMap(r=>r.bad))].filter(i=>{const w=S.w[ITEMS[i].id];return!w||!w[2]})}}
-function startEp(n){const w=S.w;S={...fresh(),name:S.name,g:S.g,w,res:S.res,base:S.base,ch:S.ch,best:S.best,ep:n};if(n>1)Object.assign(S.fl,{su:1,ye:1});if(n>3)S.fl.dog=1;S.scene=EPS[n].at[0];S.cp=S.scene;save();$('end').classList.add('hide');begin()}
+function startEp(n){const w=S.w;S={...fresh(),name:S.name,g:S.g,w,res:S.res,base:S.base,ch:S.ch,ch0:S.ch0,best:S.best,ep:n+OFF};n+=OFF;if(n>1)Object.assign(S.fl,{su:1,ye:1});if(n>3)S.fl.dog=1;if(n>7)S.fl.tu=1;S.scene=EPS[n].at[0];S.cp=S.scene;save();$('end').classList.add('hide');begin()}
 // 10 碼：完成集數、答對、總題數、退回次數、選擇、角色，加上和姓名綁在一起的檢查碼
 const A32='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',nkey=s=>s.replace(/\s/g,'').normalize('NFKC');
-function chk(name,v){let h=2166136261;for(const c of 'dawn·'+VER.id+VER.part+'·'+nkey(name)+'·'+v){h=Math.imul(h^c.codePointAt(0),16777619)>>>0}h^=h>>>15;return BigInt(h&0x3ffff)}
+function chk(name,v,part=VER.part){let h=2166136261;for(const c of 'dawn·'+VER.id+part+'·'+nkey(name)+'·'+v){h=Math.imul(h^c.codePointAt(0),16777619)>>>0}h^=h>>>15;return BigInt(h&0x3ffff)}
 function shortCode(){const t=total(),n=doneN();let v=0n;const p=(x,b)=>{v=(v<<BigInt(b))|BigInt(Math.max(0,Math.min(2**b-1,x)))};p(n,3);p(t.ok,10);p(t.all,10);p(t.fails,5);p((S.ch.a?1:0)+(S.ch.b?2:0),2);p(S.g?1:0,1);p(0,1);v=(v<<18n)|chk(S.name,v);let o='';for(let i=0;i<10;i++){o=A32[Number(v&31n)]+o;v>>=5n}return o.slice(0,5)+'-'+o.slice(5)}
-function readCode(name,s){s=s.toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/0/g,'O').replace(/1/g,'I');if(s.length!==10||[...s].some(c=>!A32.includes(c)))return null;let v=0n;for(const c of s)v=(v<<5n)|BigInt(A32.indexOf(c));const k=v&0x3ffffn;v>>=18n;if(chk(name,v)!==k)return null;const q=b=>{const x=Number(v&((1n<<BigInt(b))-1n));v>>=BigInt(b);return x};q(1);const g=q(1),c=q(2),fails=q(5),all=q(10),ok=q(10),n=q(3);if(n<1||n>4||ok>all)return null;return{g,base:{n,ok,all,fails},ch:{a:c&1,b:c>>1}}}
+function readCode(name,s,part=VER.part){s=s.toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/0/g,'O').replace(/1/g,'I');if(s.length!==10||[...s].some(c=>!A32.includes(c)))return null;let v=0n;for(const c of s)v=(v<<5n)|BigInt(A32.indexOf(c));const k=v&0x3ffffn;v>>=18n;if(chk(name,v,part)!==k)return null;const q=b=>{const x=Number(v&((1n<<BigInt(b))-1n));v>>=BigInt(b);return x};q(1);const g=q(1),c=q(2),fails=q(5),all=q(10),ok=q(10),n=q(3);if(n<1||n>4||ok>all)return null;return{g,base:{n,ok,all,fails},ch:{a:c&1,b:c>>1}}}

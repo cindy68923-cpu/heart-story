@@ -1,7 +1,7 @@
 // 第 1 集題庫：高職 B1 L5（P98–101）15 個單字＋7 個片語。中文意思依課本。
 // 每句格式：[英文句（___ 是空格）, 正解, [三個干擾選項], 中文翻譯]
 // 版本：換課本時改這裡和下面的題庫
-const VER={id:'V',name:'高職版',key:'dawn_ep1',part:1,pt:'第一部　逃出校園'};
+const VER={id:'V',name:'高職版',key:'dawn_ep1',root:'dawn_ep1',part:1,parts:[1]};
 const WORDS=[
 {id:'difficulty',pos:'n.',zh:'困難',sp:2,s:[
  ["My leg was hurt, so I had ___ walking up the stairs.","difficulty",["blessing","shelter","talent"],"我的腿受傷了，所以上樓梯有困難。"],

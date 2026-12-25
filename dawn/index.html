@@ -59,11 +59,9 @@ input{user-select:text;-webkit-user-select:text}
 .mt{display:grid;grid-template-columns:1.25fr 1fr;gap:8px 12px}.mt button{width:100%;background:var(--pan2);border:2px solid var(--ln);border-radius:10px;min-height:48px;font-weight:700;padding:5px 8px;line-height:1.3}.mt .sel{border-color:var(--hot);background:#4a2b20}.mt .done{opacity:.25}.mt .bad{border-color:var(--bad);background:#7a2529}
 /* full screens */
 .fs{position:fixed;inset:0;z-index:9;overflow-y:auto;background:var(--bg);display:flex;flex-direction:column;align-items:center}
-#title{background:#0d1518 url(art/B4.webp) center/cover}
+#title{background:#0d1518 url(art/K1.webp) 50% 0/cover}
 #title .in{margin-top:auto;width:100%;background:linear-gradient(transparent,#0a1114ee 22%,#0a1114);padding:70px 20px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;gap:13px;position:relative;z-index:1}
-#cast{position:absolute;left:50%;transform:translateX(-50%);bottom:300px;display:flex;align-items:flex-end;height:46vh;max-height:470px}
-#cast img{height:100%;margin:0 -3.2vh;filter:drop-shadow(0 0 3px #ffb48a88) brightness(.86)}#cast img:nth-child(1),#cast img:nth-child(4){height:88%;filter:brightness(.6)}
-@media(max-width:600px){#cast{height:39vh;bottom:385px}#cast img{margin:0 -5.4vh}#cast img:nth-child(1),#cast img:nth-child(4){display:none}}
+#cast{display:none}
 h1{font:900 clamp(44px,12vw,82px)/1.05 "Noto Serif TC",serif;margin:0;letter-spacing:.06em;text-shadow:0 0 28px #ff6a3d88,0 3px 0 #000;text-align:center}
 .sub{font-size:19px;font-weight:700;color:#ffc7ab;margin:0;text-align:center}
 .f{width:min(420px,100%);display:grid;gap:11px}.f input{width:100%;font-size:18px;padding:12px 14px;border-radius:10px;border:2px solid var(--ln);background:#0f1b20;color:var(--ink)}
@@ -80,10 +78,12 @@ h1{font:900 clamp(44px,12vw,82px)/1.05 "Noto Serif TC",serif;margin:0;letter-spa
 .wd{display:flex;flex-wrap:wrap;gap:5px;font-size:14px}.wd span{border-radius:6px;padding:1px 7px;background:#1f6b46}.wd span.n{background:#7a2529}
 .cd{white-space:nowrap;font:900 23px/1 ui-monospace,monospace;letter-spacing:.12em;color:#ffd0b4}.qr{position:relative;display:flex;justify-content:space-between;gap:8px;align-items:center;margin-top:6px}.qr svg{flex:none;width:min(172px,53%);height:auto;border-radius:8px;display:block}#card .qr .rk{font-size:26px}#card .qr .sc{font-size:60px;white-space:nowrap}
 #ld{position:fixed;inset:0;z-index:12;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:700}#ld div{width:220px;height:8px;background:var(--pan2);border-radius:4px;overflow:hidden}#ld i{display:block;height:100%;width:0;background:var(--hot)}
-@media(min-width:800px){#title{flex-direction:row;justify-content:flex-start;background-image:linear-gradient(90deg,#0a1114 22%,#0a1114aa 48%,#0a111455),url(art/B4.webp)}#title .in{width:440px;margin:auto 0 auto 5vw;background:none;padding:16px}#cast{left:calc(50% + 245px);bottom:0;height:min(78vh,640px,calc((100vw - 500px)*.6));max-height:none}h1{font-size:clamp(44px,6vw,80px)}#cast img{margin:0 -2.5vw}#cast img:nth-child(1),#cast img:nth-child(4){display:none}}
-@media(orientation:landscape) and (max-height:560px){#qz{justify-content:flex-end}.sh{width:55vw;max-height:100vh;height:100vh;border-radius:0}h1{font-size:44px}#title .in{gap:7px}#por{width:56vh}.box{min-height:104px;padding-top:18px}}
+@media(orientation:portrait){#title h1,#title .sub{position:absolute;left:0;right:0;text-align:center}#title h1{top:calc(max(4.5vh,14px) + env(safe-area-inset-top))}#title .sub{top:calc(max(4.5vh,14px) + env(safe-area-inset-top) + clamp(52px,13.5vw,96px));text-shadow:0 1px 6px #000}#title{position:fixed}#title .in{position:static;padding-top:96px}}
+@media(orientation:landscape){#title{flex-direction:row;justify-content:flex-start;background-image:linear-gradient(90deg,#0a1114 30%,#0a1114bb),url(art/B4.webp);background-position:center}#title .in{width:min(440px,50vw);margin:auto 0 auto 4vw;background:none;padding:10px 0}#cast{display:block;position:absolute;right:0;top:0;bottom:0;width:max(46vw,75vh);max-width:58vw;background:url(art/K1.webp) 50% 38%/cover;-webkit-mask-image:linear-gradient(90deg,transparent,#000 26%);mask-image:linear-gradient(90deg,transparent,#000 26%)}h1{font-size:clamp(40px,6vw,80px)}}
+@media(orientation:landscape) and (max-height:560px){#qz{justify-content:flex-end}.sh{width:55vw;max-height:100vh;height:100vh;border-radius:0}h1{font-size:34px}#title .in{gap:5px;padding:4px 0;max-height:100vh;overflow:auto}#title .in button,#title .in input{padding-top:7px;padding-bottom:7px;min-height:38px;font-size:15px}#title .sub{font-size:13px}#por{width:56vh}.box{min-height:104px;padding-top:18px}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .od{min-height:54px;border:2px dashed var(--ln);border-radius:11px;padding:10px 12px;font-size:18px;font-weight:700;margin-bottom:10px}.ks.os button{padding:0 14px;width:auto;font-size:18px}
+@media(max-width:380px){#title .sub{font-size:14px}}
 </style></head><body>
 <div id="app"><div id="stage"><canvas id="cv" aria-label="遊戲畫面"></canvas>
  <div id="hud"><div class="chip hp" id="hp"></div><div class="chip" id="sup"></div><button class="chip hide" id="clue">線索 0／2</button><button class="chip" id="medB">使用急救包</button><button class="chip" id="menuB" aria-label="選單">選單</button><div class="chip" id="goal"></div></div>
@@ -91,9 +91,9 @@ h1{font:900 clamp(44px,12vw,82px)/1.05 "Noto Serif TC",serif;margin:0;letter-spa
  <div id="pad"><div id="tip">推搖桿走路，也可以直接點地板或發亮的東西。</div><div id="joy" role="application" aria-label="走路搖桿"><div id="knob"></div></div></div></div>
 <div id="dlg" class="hide"><img id="por" alt=""><div class="box" id="dbox"></div></div>
 <div id="qz" class="hide"></div><div id="toast" class="hide"></div>
-<div id="title" class="fs"><div id="cast"></div><div class="in"><h1>末日黎明</h1><p class="sub">零號感染區　第一部：逃出校園　<span id="vn">高職版</span></p>
- <div class="f"><button class="btn hide" id="cont">繼續上次的冒險</button><input id="nm" maxlength="14" placeholder="班級座號＋姓名" autocomplete="off" aria-label="班級座號和姓名"><div class="gd"><button data-g="0" class="on">男主角</button><button data-g="1">女主角</button></div><button class="btn" id="go">開始逃生</button><div style="display:flex;justify-content:center;gap:26px"><button class="lk" id="fsB">全螢幕</button><button class="lk" id="ldB">我有存檔密碼</button></div></div><div style="font-size:14px;color:#b9c9cc">by Cindy Tsai</div></div></div>
+<div id="title" class="fs"><div id="cast"></div><div class="in"><h1>末日黎明</h1><p class="sub">零號感染區　<span id="pt">第一部　逃出校園</span>（<span id="vn">高職版</span>）</p>
+ <div class="f"><div class="gd hide" id="parts" style="margin-bottom:2px"></div><button class="btn hide" id="cont">繼續上次的冒險</button><input id="nm" maxlength="14" placeholder="班級座號＋姓名" autocomplete="off" aria-label="班級座號和姓名"><div class="gd" id="hero"><button data-g="0" class="on">男主角</button><button data-g="1">女主角</button></div><button class="btn" id="go">開始逃生</button><div style="display:flex;justify-content:center;gap:26px"><button class="lk" id="fsB">全螢幕</button><button class="lk" id="ldB">我有存檔密碼</button></div></div><div style="font-size:14px;color:#b9c9cc">by Cindy Tsai</div></div></div>
 <div id="end" class="fs hide"></div><div id="md"></div>
 <div id="ld">載入感染區…<div><i id="ldi"></i></div></div>
-<script src="data.js?v=9"></script><script src="qr.js?v=9"></script><script src="audio.js?v=9"></script><script src="ep.js?v=9"></script><script src="game.js?v=9"></script>
+<script src="data.js?v=10"></script><script src="qr.js?v=10"></script><script src="audio.js?v=10"></script><script src="ep.js?v=10"></script><script src="ep2.js?v=10"></script><script src="game.js?v=10"></script>
 </body></html>
