@@ -102,5 +102,5 @@ const DQ={
  d5:['used to',"They ___ be able to talk, but the virus ate their words.","used to",["took care of","nodded off","turned out"],"他們過去會說話，但病毒吃掉了他們的語言。"],
  d6:['confirm',"Wait. Let me ___ that this medicine is still safe.","confirm",["adopt","approach","complain"],"等等，讓我確認這個藥還安不安全。"],
  d7:['otherwise',"Prove that you can still talk; ___, you can't come in.","otherwise",["instead","at first","at last"],"證明你還能說話，否則你不能進來。"],
- d8:['at last',"___, someone answered! This is the lab. We have a vaccine.","At last",["At first","Anymore","Otherwise"],"終於有人回應了！這裡是研究所，我們有疫苗。"]
+ d8:['at last',"___, good news! The lab is sending us a vaccine.","At last",["At first","Anymore","Otherwise"],"終於有好消息了！研究所要送疫苗來給我們。"]
 };

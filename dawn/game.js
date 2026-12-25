@@ -29,10 +29,10 @@ const SCN={
   sp:[{k:'camp',x:915,y:680,img:'D1_7',s:.42,ax:850,ay:690,t:'提燈（臨時據點）',kind:'camp'}]},
  B3:{n:'超商',h:lin(352,140,.45),in:[680,690],dark:1,poly:[[350,492],[345,400],[590,368],[745,368],[850,398],[1010,465],[1030,560],[1085,650],[1120,742],[375,742],[300,570]],
   ex:[{to:'B4',x:690,y:738,r:34,t:'回街道',sp:[440,640]}],
-  sp:[{k:'gen',x:440,y:415,img:'D1_4',s:.5,ax:470,ay:455,t:'發電機',kind:'gen'},{k:'b3a',x:240,y:510,ax:325,ay:560,t:'收銀台旁的紙箱',g:'f'},{k:'b3b',x:288,y:690,ax:400,ay:700,t:'掉落的罐頭',g:'f'},{k:'b3c',x:1075,y:545,ax:1005,ay:560,t:'滾落的水瓶',g:'w'},{k:'b3d',x:1290,y:640,ax:1100,ay:690,t:'貨架下的紙箱',g:'b'},{k:'b3e',x:960,y:330,ax:930,ay:440,t:'冷藏櫃',g:'w'},{k:'ware',x:645,y:345,ax:650,ay:380,t:'倉庫門',kind:'ware'}]},
+  sp:[{k:'gen',x:440,y:415,img:'D1_4',s:.5,ax:470,ay:455,t:'發電機',kind:'gen'},{k:'b3a',x:240,y:510,ax:325,ay:560,t:'收銀台旁的紙箱',g:'f'},{k:'b3b',x:288,y:690,ax:400,ay:700,t:'掉落的罐頭',g:'f'},{k:'b3c',x:1075,y:545,ax:1005,ay:560,t:'滾落的水瓶',g:'w'},{k:'b3d',x:1290,y:640,ax:1100,ay:690,t:'貨架下的紙箱',g:'b'},{k:'b3e',x:960,y:330,ax:930,ay:440,t:'冷藏櫃',g:'w'},{k:'ware',x:645,y:345,ax:650,ay:380,t:'倉庫門',kind:'ware'},{k:'c1',x:800,y:500,ax:790,ay:505,t:'撕破的紙',kind:'clue'}]},
  S2:{n:'藥局',h:lin(352,140,.45),in:[700,690],poly:[[595,366],[750,366],[785,425],[845,462],[990,545],[1080,625],[1165,742],[385,742],[398,600],[392,520],[405,446],[590,428]],
   ex:[{to:'B4',x:720,y:738,r:34,t:'回街道',sp:[950,640]}],
-  sp:[{k:'s2a',x:330,y:480,ax:405,ay:485,t:'疊起來的紙箱',g:'m'},{k:'s2b',x:288,y:700,ax:400,ay:700,t:'封好的大箱子',g:'m'},{k:'s2c',x:1060,y:530,ax:975,ay:550,t:'打開的紙箱',g:'w'},{k:'s2d',x:1260,y:625,ax:1090,ay:660,t:'藥櫃下的箱子',g:'m'},{k:'iron',x:648,y:345,ax:655,ay:380,t:'後門的密碼鎖',kind:'iron'}]},
+  sp:[{k:'s2a',x:330,y:480,ax:405,ay:485,t:'疊起來的紙箱',g:'m'},{k:'s2b',x:288,y:700,ax:400,ay:700,t:'封好的大箱子',g:'m'},{k:'s2c',x:1060,y:530,ax:975,ay:550,t:'打開的紙箱',g:'w'},{k:'s2d',x:1260,y:625,ax:1090,ay:660,t:'藥櫃下的箱子',g:'m'},{k:'iron',x:648,y:345,ax:655,ay:380,t:'後門的密碼鎖',kind:'iron'},{k:'c2',x:760,y:520,ax:750,ay:525,t:'撕破的紙',kind:'clue'}]},
  B2:{n:'體育館避難所',h:y=>.58*(y-242),in:[672,690],poly:[[505,388],[860,388],[955,470],[1070,590],[1150,740],[195,740],[285,590],[390,470]],ex:[],
   sp:[{k:'night',x:672,y:450,img:'D1_7',s:.5,ax:672,ay:490,t:'守夜的提燈',kind:'night'},{k:'card',x:1190,y:560,ax:1040,ay:580,t:'隊長的登記桌',kind:'card'}]}
 };
@@ -71,7 +71,7 @@ function step(dt){
  let bn=null,bd=sn.h(P.y)*.55;for(const s of spots()){const d=Math.hypot(P.x-s.ax,P.y-s.ay);if(d<bd){bd=d;bn=s}}
  if(bn!==near){near=bn;const b=$('act');b.classList.toggle('hide',!near);if(near)b.textContent='調查'+near.t}
 }
-const spots=()=>cur().sp.filter(s=>!S.sr[s.k]&&(s.k!=='gen'||!S.fl.gen)&&(s.k!=='ware'||S.fl.gen)&&(!['night','card'].includes(s.k)||S.done)&&(s.k!=='camp'||S.fl.b4));
+const spots=()=>cur().sp.filter(s=>!S.sr[s.k]&&(s.k!=='gen'||!S.fl.gen)&&(s.k!=='ware'||S.fl.gen)&&(!['night','card'].includes(s.k)||S.done)&&(s.k!=='camp'||S.fl.b4)&&(s.kind!=='clue'||!S.fl[s.k]&&(s.k==='c1'?S.fl.gen:S.fl.s2)));
 function spr(im,x,y,h,o={}){if(!im||!im.width)return;const w=h*im.width/im.height;cx.save();cx.translate(x,y-(o.dy||0));if(o.rot)cx.rotate(o.rot);if(o.flip)cx.scale(-1,1);if(o.a!=null)cx.globalAlpha=o.a;cx.drawImage(im,-w/2,-h,w,h);cx.restore()}
 function shad(x,y,r){if(!(r>0))return;cx.fillStyle='rgba(4,8,11,.42)';cx.beginPath();cx.ellipse(x,y,r,r*.27,0,0,TAU);cx.fill()}
 function man(id,x,y,d,mv,ph){const h=cur().h(y),st=(ph|0)%2;shad(x,y,h*.2);const f=d==='u'?1:d==='d'?0:mv&&st===0?2:3;spr(IMG[id+'_'+f],x,y,h,{flip:d==='l',dy:mv&&st?h*.018:0,rot:mv&&(d==='u'||d==='d')?(st?.022:-.022):0})}
@@ -81,7 +81,7 @@ function draw(){
  const sn=cur(),vw=cw/sc,vh=ch/sc,tx=Math.max(0,Math.min(W-vw,P.x-vw/2)),ty=Math.max(0,Math.min(H-vh,P.y-vh*.62));camx+=(tx-camx)*.12;camy+=(ty-camy)*.12;
  cx.save();cx.scale(sc,sc);cx.translate(-camx,-camy);cx.drawImage(IMG[S.scene],0,0,W,H);
  const A=[];
- for(const s of sn.sp){if(!s.img)continue;if((s.k==='night')&&!S.done)continue;if(s.k==='camp'&&!S.fl.b4)continue;const used=S.sr[s.k]||(s.k==='gen'&&S.fl.gen);A.push([s.y,()=>{const h=sn.h(s.y)*s.s;shad(s.x,s.y-2,h*.5);spr(IMG[s.img],s.x,s.y,h,{a:used&&!s.kind?.55:1});if(s.img==='D1_7')glow(s.x,s.y-h*.45,h*2.6,'255,170,80',.5)}])}
+ for(const s of sn.sp){if(s.kind==='clue'&&spots().includes(s)){A.push([s.y,()=>paper(s.x,s.y)]);continue}if(!s.img)continue;if((s.k==='night')&&!S.done)continue;if(s.k==='camp'&&!S.fl.b4)continue;const used=S.sr[s.k]||(s.k==='gen'&&S.fl.gen);A.push([s.y,()=>{const h=sn.h(s.y)*s.s;shad(s.x,s.y-2,h*.5);spr(IMG[s.img],s.x,s.y,h,{a:used&&!s.kind?.55:1});if(s.img==='D1_7')glow(s.x,s.y-h*.45,h*2.6,'255,170,80',.5)}])}
  const hs=sn.h(P.y),gap=Math.max(7,hs*.075|0);[S.fl.su&&'W3',S.fl.ye&&'W4'].filter(Boolean).forEach((id,i)=>{const q=trail[Math.min(trail.length-1,(i+1)*gap)];if(q){const[a,b]=clampP(sn.poly,q.x+(i?1:-1)*hs*.3,q.y);A.push([b-.5-i,()=>man(id,a,b,q.d,P.mv,P.ph+i+1)])}});
  A.push([P.y,()=>man(S.g?'W2':'W1',P.x,P.y,P.d,P.mv,P.ph)]);
  for(const z of Zs)A.push([z.y,()=>{const h=sn.h(z.y)*1.02;shad(z.x,z.y,h*.2);spr(IMG[z.im],z.x,z.y,h,{rot:Math.sin(z.ph)*.05,flip:Math.sin(z.ph*.5)>0});glow(z.x,z.y-h*.9,h*.35,z.im==='Z2'?'255,110,40':'230,245,255',.4)}]);
@@ -91,13 +91,14 @@ function draw(){
  if(S.scene==='B4'){for(let i=0;i<4;i++){const x=((now*14*(i%2?1:-1)+i*420)%(W+700)+W+700)%(W+700)-350,g=cx.createRadialGradient(x,430+i*70,0,x,430+i*70,330);g.addColorStop(0,'rgba(190,175,180,.13)');g.addColorStop(1,'rgba(190,175,180,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}}
  if(!busy)for(const s of spots())mark(s.x,s.img?s.y-sn.h(s.y)*s.s*.5:s.y-20,s===near);
  cx.font='700 19px "Noto Sans TC",sans-serif';cx.textAlign='center';
- for(const e of sn.ex){const y=e.y-14+Math.sin(now*3)*3,t=e.t,w=cx.measureText(t).width+24;cx.fillStyle='rgba(9,17,20,.86)';rr(e.x-w/2,y-15,w,30,8);cx.fill();cx.fillStyle=e.gate&&!enough()?'#8fa3a8':'#ffc7ab';cx.fillText(t,e.x,y+7)}
+ for(const e of sn.ex){const y=e.y-14+Math.sin(now*3)*3,t=e.gate&&clues()<2?'？？？':e.t,w=cx.measureText(t).width+24;cx.fillStyle='rgba(9,17,20,.86)';rr(e.x-w/2,y-15,w,30,8);cx.fill();cx.fillStyle=e.gate&&!(enough()&&clues()>1)?'#8fa3a8':'#ffc7ab';cx.fillText(t,e.x,y+7)}
  if(P.tx!=null){cx.strokeStyle='#ffb48a';cx.lineWidth=2;cx.beginPath();cx.ellipse(P.tx,P.ty,14,6,0,0,TAU);cx.stroke()}
  cx.restore();vig();
 }
 const rr=(x,y,w,h,r)=>{cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)};
 function glow(x,y,r,c,a){const f=a*(.8+.2*Math.sin(now*6+x));const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${c},${f})`);g.addColorStop(1,`rgba(${c},0)`);cx.save();cx.globalCompositeOperation='lighter';cx.fillStyle=g;cx.fillRect(x-r,y-r,2*r,2*r);cx.restore()}
 function mark(x,y,on){const p=(now*1.1)%1;cx.save();cx.strokeStyle=`rgba(255,176,120,${1-p})`;cx.lineWidth=3;cx.beginPath();cx.arc(x,y,9+p*17,0,TAU);cx.stroke();cx.fillStyle=on?'#ff6a3d':'#ffd9c2';cx.beginPath();cx.arc(x,y,on?9:6,0,TAU);cx.fill();cx.restore()}
+function paper(x,y){glow(x,y-6,70,'255,214,150',.5);cx.save();cx.translate(x,y);cx.rotate(-.18);cx.fillStyle='#efe2c4';cx.beginPath();[[-26,-14],[24,-16],[20,-6],[27,2],[21,12],[-24,14]].forEach((p,i)=>i?cx.lineTo(...p):cx.moveTo(...p));cx.fill();cx.strokeStyle='#8a6d4a';cx.lineWidth=2;cx.beginPath();cx.moveTo(-18,-6);cx.lineTo(8,-7);cx.moveTo(-18,2);cx.lineTo(12,1);cx.stroke();cx.restore()}
 function vig(){const g=cx.createRadialGradient(cw/2,ch*.55,Math.min(cw,ch)*.35,cw/2,ch*.55,Math.max(cw,ch)*.72);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');cx.fillStyle=g;cx.fillRect(0,0,cw,ch);if(S.hp===1&&!BT){cx.fillStyle=`rgba(200,20,20,${.07+.05*Math.sin(now*5)})`;cx.fillRect(0,0,cw,ch)}}
 function drawBT(){
  const side=ch<560&&cw>ch,mx=side?cw*.23:cw/2,b=BT,av=side?ch-14:Math.min(ch,Math.max(170,($('qz').firstElementChild?$('qz').firstElementChild.getBoundingClientRect().top:ch)-$('stage').getBoundingClientRect().top)),im=IMG[b.im],sx=b.hurt>0?(Math.random()-.5)*20*b.hurt:0;
@@ -113,15 +114,19 @@ function drawBT(){
 let lt=0;function loop(t){const dt=Math.min(.05,(t-lt)/1000||0);lt=t;now+=dt;requestAnimationFrame(loop);if(!paused)step(dt);draw()}
 
 /* ---------- 介面 ---------- */
+const clues=()=>(S.fl.c1?1:0)+(S.fl.c2?1:0);
+function pw(){if(!S.pw)S.pw=shuf(WORDS.filter(w=>!w.ph&&w.id.length<10).map(w=>w.id)).slice(0,2);return S.pw}
 const enough=()=>Object.keys(NEED).every(k=>S.sup[k]>=NEED[k]);
-function goal(){const f=S.fl;if(S.done)return'第 1 集完成。可以守夜練習，或到登記桌看成果卡。';switch(S.scene){case'B1':return'搜一搜教室，再從前門到走廊。';case'S1':return f.s1?'可以搜書包和櫃子，再從樓梯口離開學校。':'小心！樓梯口有東西靠近。';case'B4':return enough()?'物資齊了！往前走到體育館。':'左邊超商有食物、水、電池，右邊藥局有急救包。集滿才能進體育館。';case'B3':return f.gen?'搜刮食物、水和電池。倉庫裡還有更多。':'先啟動發電機，或摸黑搜物資。';case'S2':return'搜尋急救包。後門有密碼鎖。';default:return''}}
+function goal(){const f=S.fl;if(S.done)return'第 1 集完成。可以守夜練習，或到登記桌看成果卡。';switch(S.scene){case'B1':return'搜一搜教室，再從前門到走廊。';case'S1':return f.s1?'可以搜書包和櫃子，再從樓梯口離開學校。':'小心！樓梯口有東西靠近。';case'B4':return clues()<2?`避難所在哪裡？${!f.c1&&!f.c2?'到超商和藥局找線索和物資':f.c1?'藥局還有一條線索':'超商還有一條線索'}。`:enough()?'線索和物資都齊了！往前走到體育館。':'知道體育館在哪了。再去超商和藥局，把物資收集滿。';case'B3':return!f.gen?'太暗了，看不到線索。先啟動發電機。':!f.c1?'燈亮了！地上有一張撕破的紙。':'搜刮食物、水和電池。倉庫裡還有更多。';case'S2':return f.c2?'搜尋急救包。後門有密碼鎖。':'地上有一張撕破的紙。也別忘了找急救包。';default:return''}}
 function hud(){$('hp').innerHTML=[0,1,2].map(i=>`<i class="${i<S.hp?'':'x'}"></i>`).join('');$('hp').title='生命 '+S.hp;
  $('sup').innerHTML=Object.keys(SUP).map(k=>`<span title="${SUP[k][0]}"><img src="art/${SUP[k][1]}.webp" alt="${SUP[k][0]}">${S.done?S.sup[k]:`<b class="${S.sup[k]>=NEED[k]?'full':''}">${S.sup[k]}</b><i class="need" style="font-style:normal">/${NEED[k]}</i>`}</span>`).join('');
- $('medB').classList.toggle('hide',!(S.hp<3&&S.sup.m>0&&!busy));$('goal').textContent=goal();$('goal').classList.toggle('hide',busy);$('pad').classList.toggle('mut',busy)}
+ $('clue').textContent=`線索 ${clues()}／2`;$('clue').classList.toggle('hide',!S.fl.b4||!!S.done);$('medB').classList.toggle('hide',!(S.hp<3&&S.sup.m>0&&!busy));$('goal').textContent=goal();$('goal').classList.toggle('hide',busy);$('pad').classList.toggle('mut',busy)}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let tt=0;function toast(h,ms=1500){const t=$('toast');t.innerHTML=h;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),ms);return wait(ms*.75)}
 async function gain(k,n=1){S.sup[k]=Math.min(9,S.sup[k]+n);AU.play('pick');hud();await toast(`<img src="art/${SUP[k][1]}.webp" alt="">獲得 ${SUP[k][0]} ×${n}`)}
 async function run(fn){if(busy)return;busy=true;P.tx=null;near=null;$('act').classList.add('hide');hud();try{await fn()}catch(e){if(e instanceof Fail)await fail();else console.error(e)}BT=null;closeQ();closeD();busy=false;save();hud();mood()}
+function clueCard(){const f=S.fl,p=pw(),w=i=>f['c'+(i+1)]?`<b style="font-size:22px">${esc(p[i])}</b>　${esc(BY[p[i]].zh)}`:'還沒找到';
+ return modal(`<h2>找到的線索 ${clues()}／2</h2><svg viewBox="0 0 300 170" role="img" aria-label="避難地圖" style="width:100%;max-height:34vh;display:block;margin:6px 0 10px"><rect x="1" y="1" width="298" height="168" rx="8" fill="none" stroke="#5d7279" stroke-dasharray="6 6"/><clipPath id="hl"><path d="M0 0H152L143 30L158 62L144 96L157 130L148 170H0Z"/></clipPath><clipPath id="hr"><path d="M156 0H300V170H152L161 130L148 96L162 62L147 30Z"/></clipPath>${[f.c1&&'hl',f.c2&&'hr'].filter(Boolean).map(c=>`<g clip-path="url(#${c})"><rect width="300" height="170" rx="8" fill="#efe2c4"/><path d="M0 128H215V60" fill="none" stroke="#c9b48c" stroke-width="22"/><path d="M20 128H215V84" fill="none" stroke="#b8402a" stroke-width="4" stroke-dasharray="9 7"/><g font-size="15" font-weight="700" fill="#4b3a26" text-anchor="middle"><rect x="38" y="72" width="60" height="36" rx="4" fill="#d6c39b"/><text x="68" y="95">超商</text><rect x="238" y="110" width="52" height="36" rx="4" fill="#d6c39b"/><text x="264" y="133">藥局</text><circle cx="215" cy="46" r="32" fill="none" stroke="#b8402a" stroke-width="5"/><text x="215" y="51">體育館</text></g></g>`).join('')}</svg><p>大門密碼的第 1 個字：${w(0)}</p><p>大門密碼的第 2 個字：${w(1)}</p><p>把密碼記起來，開門時要自己拼出來。</p><div class="st"><button class="btn" data-x>${clues()>1?'記住了':'繼續找'}</button></div>`)}
 function mood(){AU.bgm(BT?BT.bg||'fight':{B2:'safe',B4:'street'}[S.scene]||'suspense')}
 
 /* ---------- 對話 ---------- */
@@ -134,7 +139,7 @@ function say(w,e,t){return new Promise(r=>{$('dlg').classList.remove('hide');fac
 let ADV=null;
 function choose(w,e,t,ops){return new Promise(r=>{$('dlg').classList.remove('hide');face(w,e);ADV=null;$('dlg').onclick=null;$('dbox').innerHTML=(nm(w)?`<span class="nm">${esc(nm(w))}</span>`:'')+`<p>${esc(t)}</p><div class="ch">${ops.map((o,i)=>`<button class="btn ${i?'g':''}" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;$('dbox').onclick=x=>{const b=x.target.closest('[data-i]');if(!b)return;$('dbox').onclick=null;AU.play('tap');r(+b.dataset.i)}})}
 async function talk(L){for(const l of L){if(typeof l==='string')AU.play(l);else if(l.length===2&&l[0]==='q')await dq(l[1],l[1]);else await say(...l)}closeD()}
-async function dq(k){const[id,en,a,d,zh]=DQ[k],who={d1:'radio',d2:'su',d3:'su',d4:'ye',d5:'ye',d6:'ye',d7:'lei',d8:'radio'}[k],e={d2:0,d3:3,d4:1,d5:0,d6:0,d7:3}[k]||0;$('dlg').classList.remove('hide');face(who,e);$('dbox').innerHTML='';$('dbox').style.visibility='hidden';
+async function dq(k){const[id,en,a,d,zh]=DQ[k],who={d1:'radio',d2:'su',d3:'su',d4:'ye',d5:'ye',d6:'ye',d7:'lei',d8:'lei'}[k],e={d2:0,d3:3,d4:1,d5:0,d6:0,d7:3,d8:1}[k]||0;$('dlg').classList.remove('hide');face(who,e);$('dbox').innerHTML='';$('dbox').style.visibility='hidden';
  for(;;){const ok=await sheet({id,kind:'sen',en,a,d,zh,T:40,head:nm(who)});if(ok)break;if(S.hp<=0)throw new Fail}$('dbox').style.visibility=''}
 
 /* ---------- 出題 ---------- */
@@ -195,7 +200,7 @@ async function enter(from){hud();const f=S.fl;
  if(S.scene==='S1'&&!f.s1){if(!f.s1a){await talk([['su',2,'別出聲……樓梯口有一隻。'],['me',2,'牠看到我們了！'],['su',0,'答對，箭就會射出去。答錯或拖太久，牠就會咬過來。']]);f.s1a=1}
   Zs=[{im:'Z1',x:800,y:350,v:.42,ph:0,go:async()=>{await battle('Z1',4,'遊蕩者');f.s1=1;await talk([['me',1,'等等，你剛剛是不是抖了一下？'],['q','d3'],['me',1,'好啦，我相信你。'],['su',0,'……閉嘴。牆邊的書包和櫃子搜一搜，樓梯口出去就是街上。']])}}]}
  if(S.scene==='B4'){if(!f.b4){await talk([[null,0,'街上起了濃霧。紅綠燈還在閃，卻一個人都沒有。'],'groan',['ye',2,'救命！誰來幫幫我！'],['su',3,'騎樓那邊！']]);await battle('Z1',3,'遊蕩者');f.ye=1;
-   await talk([['ye',1,'謝謝你們！我是葉晴，護理科的。咦，你的手受傷了。'],['q','d4'],['ye',0,'我觀察牠們很久了。這個病毒不會讓人死掉，它是把「語言」吃掉。'],['q','d5'],['ye',0,'所以只要一直用英文思考，大腦就不會被病毒佔領。'],['me',1,'原來背單字，就是在打疫苗……'],['su',0,'體育館只收帶物資的人。左邊超商有食物和水，右邊藥局有急救包。'],[null,0,'你們在騎樓下點起一盞提燈。這裡是你們的臨時據點，倒下時會回到這裡。']]);f.b4=1;S.cp='B4';S.hp=3}
+   await talk([['ye',1,'謝謝你們！我是葉晴，護理科的。咦，你的手受傷了。'],['q','d4'],['ye',0,'我觀察牠們很久了。這個病毒不會讓人死掉，它是把「語言」吃掉。'],['q','d5'],['ye',0,'所以只要一直用英文思考，大腦就不會被病毒佔領。'],['me',1,'原來背單字，就是在打疫苗……'],['me',0,'所以避難所到底在哪裡？'],['su',0,'沒有人知道。我只聽說，他們不收空手的人。左邊有超商，右邊有藥局，先去找線索和物資。'],[null,0,'你們在騎樓下點起一盞提燈。這裡是你們的臨時據點，倒下時會回到這裡。']]);f.b4=1;S.cp='B4';S.hp=3}
   else if(from==='B3'||from==='S2'){if(Math.random()<.75)Zs=[{im:Math.random()<.35?'Z2':'Z1',x:677,y:410,v:.3,ph:0,go(){return battle(this.im,2,this.im==='Z2'?'奔跑者':'遊蕩者')}}]}}
  if(S.scene==='B2'&&!S.done)await arrive();
  if(S.scene==='B3'&&!f.b3){f.b3=1;await talk([['su',0,'停電了。腳步輕一點。'],['ye',0,'收銀台後面有一台發電機，先讓燈亮起來吧。']])}
@@ -205,22 +210,25 @@ async function use(s){return run(async()=>{
  if(s.kind==='gen'){await talk([['ye',0,'把電線接對，燈就會亮。英文和中文要配成一對。']]);const ids=[];while(ids.length<5){const i=pick(WORDS.map(w=>w.id).filter(x=>!ids.includes(x)&&!ids.some(y=>same(x,y))));ids.push(i)}const ok=await match(ids);if(S.hp<=0)throw new Fail;if(ok){S.fl.gen=1;AU.play('win');await gain('b')}else await toast('線接錯了，再試一次。');return}
  if(s.kind==='ware'){const c=await choose('su',0,'倉庫裡物資最多，但裡面有聲音，是跑得很快的那種。要進去嗎？',['進去拼一把','先不要']);closeD();if(c)return;AU.play('door');await battle('Z2',3,'奔跑者');S.sr.ware=1;await gain('f',2);await gain('w',2);return}
  if(s.kind==='iron'){await talk([['ye',0,'後門用密碼鎖住了。裡面應該有更多急救包。拼對單字就能打開。']]);if(await askOne('spell',WORDS.filter(w=>!w.ph).map(w=>w.id),'密碼鎖')){S.sr.iron=1;AU.play('door');await gain('m',2)}else await toast('密碼錯誤，換一題再試試。');return}
+ if(s.kind==='clue'){await talk([['me',0,s.k==='c1'?'這張紙被撕成一半……好像是地圖。答對上面的題目，應該就看得懂。':'又是撕破的紙，邊邊寫著英文。']]);if(!await askOne(['sen','zh'][Math.random()*2|0],null,'撕破的紙'))return toast('字跡太模糊了，再看一次吧。');S.fl[s.k]=1;AU.play('win');save();hud();await clueCard();
+  if(clues()>1)await talk([['ye',1,'兩半拼起來了！避難所就在霧的後面，是體育館！'],['su',0,enough()?'物資也夠了。回街上，往前走。':'先把物資收集滿，他們不收空手的人。']]);else await talk([['su',0,s.k==='c1'?'只有一半。另一半可能在藥局。':'只有一半。另一半可能在超商。']]);return}
  if(s.kind==='camp'){const c=await choose(null,0,'提燈旁很安全。複習 3 題，就能把生命補滿。',['開始複習','離開']);closeD();if(c)return;const bad=WORDS.filter(w=>S.w[w.id]&&!S.w[w.id][2]).map(w=>w.id);S.hp=Math.max(S.hp,1)+3;for(let i=0;i<3;i++)await sheet({...make(KS[ki++%4],pick(bad.length>2?bad:null)),head:`複習 ${i+1}／3`});S.hp=3;await toast('休息好了，生命補滿！');return}
  if(s.kind==='card')return showEnd();
  if(s.kind==='night')return night();
  S.sr[s.k]=1;const ok=await askOne(KS[ki++%4],null,s.t);if(ok){const n=S.run>0&&S.run%3===0?2:1;if(n>1)await toast(`連續答對 ${S.run} 題，物資加倍！`,1100);await gain(s.g,n)}else await toast('手滑了，什麼都沒拿到。')})}
 async function gate(){
  [P.x,P.y]=[677,455];P.d='u';
+ if(clues()<2)return talk([['su',0,'霧太濃了，看不到路。不知道避難所在哪裡就往前衝，等於送死。'],['ye',0,`${!S.fl.c1&&!S.fl.c2?'先去超商和藥局':S.fl.c1?'藥局還沒找過，先去那裡':'超商還沒找過，先去那裡'}找線索吧。`]]);
  if(!enough()){const m=Object.keys(NEED).filter(k=>S.sup[k]<NEED[k]).map(k=>`${SUP[k][0]}還差 ${NEED[k]-S.sup[k]}`).join('、');return talk([['su',0,`物資不夠，體育館不會讓我們進去。${m}。`]])}
  const f=S.fl;const c=await choose('su',0,f.z2?'只差最後一段路了。再衝一次？':'體育館就在霧的後面。準備好了嗎？',['衝！','再準備一下']);closeD();if(c)return;S.hp=3;hud();
  if(!f.z2){await talk(['groan',['ye',2,'霧裡有東西……牠跑得好快！']]);await battle('Z2',5,'奔跑者');f.z2=1;save()}
  const bad=WORDS.filter(w=>S.w[w.id]&&S.w[w.id][1]<S.w[w.id][0]).map(w=>w.id);
  if(bad.length&&!f.z3){S.hp=Math.min(3,S.hp+1);await talk([[null,0,'紫色的光從霧裡亮起。你之前答錯的單字，變成了怪物。'],['su',3,'變異種！牠會拿你答錯過的題目來攻擊！']]);await battle('Z3',Math.min(4,Math.max(2,bad.length)),'變異喪屍',bad);f.z3=1;save()}
- S.hp=Math.min(3,S.hp+1);hud();await talk([[null,0,'體育館的鐵門就在眼前，門上的密碼鎖亮著。'],['ye',2,'快！拼出兩個單字，門才會開！']]);
- f.lk=f.lk||0;while(f.lk<2)if(await askOne('spell',WORDS.filter(w=>!w.ph).map(w=>w.id),`密碼 ${f.lk+1}／2`))f.lk++;
+ S.hp=Math.min(3,S.hp+1);hud();await talk([[null,0,'體育館的鐵門就在眼前，門上的密碼鎖亮著。'],['ye',2,'快！把線索上的兩個單字拼出來，門才會開！']]);
+ f.lk=f.lk||0;while(f.lk<2)if(await askOne('spell',[pw()[f.lk]],`大門密碼 ${f.lk+1}／2`))f.lk++;
  AU.play('door');await fade(()=>place('B2',...SCN.B2.in,'u'));hud();save();await arrive()}
 async function arrive(){
- await talk([['lei',3,'站住！把手舉起來！'],['q','d7'],['lei',1,'……能說話，是活人。進來吧。'],['ye',1,'太好了，我們得救了！'],['me',1,'安全了……終於安全了。'],[null,0,'你剛坐下，脖子上的無線電又亮了。'],'noise',['q','d8'],['me',1,'疫苗？真的有疫苗！'],['lei',0,'那個頻道是假的。誰都不准出去。'],['su',0,'（小聲）他在說謊。你看，他的手在抖。'],[null,0,'你看向雷隊長的腰間。那裡掛著一台無線電，和你的一模一樣。'],[null,0,'第 1 集　完']]);
+ await talk([['lei',3,'站住！把手舉起來！'],['q','d7'],['lei',1,'……能說話，是活人。進來吧。'],['ye',1,'太好了，我們得救了！'],['me',1,'安全了……終於安全了。'],['q','d8'],['me',1,'疫苗？真的有疫苗！'],['su',0,'（小聲）他在說謊。你看，他的手在抖。'],[null,0,'半夜，大家都睡了。你脖子上的無線電，突然自己亮了。'],'noise',['radio',0,"Don't trust... the..."],'noise',[null,0,'是一個女人的聲音。最後一個字，被雜音蓋掉了。'],[null,0,'你抬起頭。雷隊長站在黑暗裡，正看著你的無線電。'],[null,0,'第 1 集　完']]);
  const a=S.log.length,o=[...S.log].filter(x=>x==='1').length;S.cp='B2';S.done={ok:o,all:a,fails:S.fails,t:Math.round(S.t),d:stamp(),bad:WORDS.map((w,i)=>S.w[w.id]&&!S.w[w.id][2]?i:-1).filter(i=>i>=0)};S.hp=3;save();AU.play('win');showEnd()}
 async function fail(){closeQ();closeD();const z=BT;BT=null;AU.play('groan');AU.bgm('');
  if(MODE==='night')return;
@@ -253,11 +261,11 @@ function modal(h){return new Promise(r=>{paused=true;const m=$('md');m.innerHTML
 async function menu(){const v=await modal(`<h2>選單</h2><div class="st"><button class="btn" data-x="">繼續遊戲</button><button class="btn g" data-x="s">聲音：${AU.on?'開':'關'}</button><button class="btn g" data-x="h">怎麼玩</button><button class="btn g" data-x="c">存檔密碼（換裝置用）</button><button class="btn g" data-x="t">回到標題</button></div>`);
  if(v==='s'){AU.toggle();menu()}if(v==='h')help();if(v==='t'){save();location.reload()}
  if(v==='c'){save();const p=modal(`<h2>存檔密碼</h2><p>把整段複製起來，傳給自己或貼在備忘錄。換手機或電腦時，在標題畫面按「我有存檔密碼」貼上。</p><textarea readonly id="cd1">${enc(S)}</textarea><div class="st"><button class="btn" id="cpy">複製</button><button class="btn g" data-x>關閉</button></div>`);$('cpy').onclick=()=>{const t=$('cd1');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>$('cpy').textContent='已複製',()=>{$('cpy').textContent=document.execCommand('copy')?'已複製':'請長按文字手動複製'})};await p}}
-const help=()=>modal(`<h2>怎麼玩</h2><p>推右下角的圓形搖桿走路，也可以直接點地板。用電腦的話，鍵盤方向鍵也能走。發亮的圓圈可以調查，答對就拿到物資。</p><p>遇到喪屍要在時間內答題。答對射出一箭，答錯扣一顆心。三顆心都沒了，會退回據點。</p><p>集滿食物 4、水 4、急救包 3、電池 2，就能前往體育館。急救包也可以用來補一顆心。</p><div class="st"><button class="btn" data-x>知道了</button></div>`);
+const help=()=>modal(`<h2>怎麼玩</h2><p>推右下角的圓形搖桿走路，也可以直接點地板。用電腦的話，鍵盤方向鍵也能走。發亮的圓圈可以調查，答對就拿到物資。</p><p>遇到喪屍要在時間內答題。答對射出一箭，答錯扣一顆心。三顆心都沒了，會退回據點。</p><p>沒有人知道避難所在哪裡。到各個地方找齊線索，再集滿食物 4、水 4、急救包 3、電池 2，才能前進。急救包也可以用來補一顆心。</p><div class="st"><button class="btn" data-x>知道了</button></div>`);
 
 /* ---------- 開始 ---------- */
 async function begin(){$('title').classList.add('hide');AU.init();size();place(S.scene,...SCN[S.scene].in,'d');hud();busy=false;
- run(async()=>{if(!S.fl.in){await help();await talk([[null,0,'星期五，最後一節課。教室前面的廣播喇叭，突然發出刺耳的雜音。'],'noise',[null,0,'雜音停下來以後，全班都安靜了。太安靜了。'],['me',0,'欸，你們怎麼都不講話？'],[null,0,'隔壁的同學張開嘴巴，卻只發出「啊……啊……」的聲音。他的眼睛慢慢變成白色。'],'groan',['me',2,'不會吧……不要靠過來！'],[null,0,'桌椅翻倒，你躲到講桌後面。等你再探出頭，教室裡只剩你一個人。'],'noise',[null,0,'脖子上那台舊無線電，突然亮了。'],['q','d1'],['me',0,'避難所……是英文。我聽得懂，而且腦袋好像突然清醒了。'],['su',0,'喂。你躲在那裡，是打算等牠們來點名嗎？'],['me',2,'哇啊！'],['q','d2'],['su',0,'我是弓箭社的蘇曜。記住，牠們聽不懂人話。能用英文回答的，才是活人。'],['me',3,'所以……英文不好會死？'],['su',1,'會。恭喜你，單字終於派上用場了。'],['su',0,'體育館是避難所，但校內的門封死了，要從街上繞過去。先搜一搜教室。']]);S.fl.in=1;S.fl.su=1}
+ run(async()=>{if(!S.fl.in){await help();await talk([[null,0,'星期五，最後一節課。教室前面的廣播喇叭，突然發出刺耳的雜音。'],'noise',[null,0,'雜音停下來以後，全班都安靜了。太安靜了。'],['me',0,'欸，你們怎麼都不講話？'],[null,0,'隔壁的同學張開嘴巴，卻只發出「啊……啊……」的聲音。他的眼睛慢慢變成白色。'],'groan',['me',2,'不會吧……不要靠過來！'],[null,0,'桌椅翻倒，你躲到講桌後面。等你再探出頭，教室裡只剩你一個人。'],'noise',[null,0,'脖子上那台舊無線電，突然亮了。'],['q','d1'],['me',0,'避難所……是英文。我聽得懂，而且腦袋好像突然清醒了。'],['su',0,'喂。你躲在那裡，是打算等牠們來點名嗎？'],['me',2,'哇啊！'],['q','d2'],['su',0,'我是弓箭社的蘇曜。記住，牠們聽不懂人話。能用英文回答的，才是活人。'],['me',3,'所以……英文不好會死？'],['su',1,'會。恭喜你，單字終於派上用場了。'],['su',0,'避難所在哪，我也不知道。校內的出口都封死了，只能從樓梯口上街找。先搜一搜教室。']]);S.fl.in=1;S.fl.su=1}
   else await enter()})}
 function titleUI(){$('cast').innerHTML=['C3_0','C1_3','C2_3','C4_0'].map(f=>`<img src="art/${f}.webp" alt="">`).join('');const o=load();let g=0;if(o){$('cont').classList.remove('hide');$('cont').textContent=`繼續：${o.name}（${SCN[o.scene].n}）`;$('nm').value=o.name}
  document.querySelector('.gd').onclick=e=>{const b=e.target.closest('button');if(!b)return;g=+b.dataset.g;document.querySelectorAll('.gd button').forEach(x=>x.classList.toggle('on',x===b))};
@@ -265,6 +273,7 @@ function titleUI(){$('cast').innerHTML=['C3_0','C1_3','C2_3','C4_0'].map(f=>`<im
  $('go').onclick=async()=>{const n=$('nm').value.trim();if(!n){$('nm').focus();$('nm').placeholder='請先填班級座號和姓名';return}if(o&&(await modal('<h2>要重新開始嗎？</h2><p>這台裝置上有一份進度，重新開始就會蓋掉它。</p><div class="st"><button class="btn" data-x="1">重新開始</button><button class="btn g" data-x="">取消</button></div>'))!=='1')return;S=fresh();S.name=n;S.g=g;save();begin()};
  $('ldB').onclick=()=>{modal('<h2>貼上存檔密碼</h2><textarea id="cd2" aria-label="存檔密碼"></textarea><p id="cde" style="color:var(--bad);margin:6px 0 0"></p><div class="st"><button class="btn" id="cgo">讀取進度</button><button class="btn g" data-x>取消</button></div>');$('cgo').onclick=()=>{try{S=dec($('cd2').value);save();$('md').innerHTML='';paused=false;begin()}catch(e){$('cde').textContent='密碼不完整，請把整段重新複製一次。'}}}}
 $('menuB').onclick=()=>{if(!paused)menu()};
+$('clue').onclick=()=>{if(!busy&&!paused&&!BT)clueCard()};
 $('medB').onclick=()=>{if(busy||S.hp>=3||S.sup.m<1)return;S.sup.m--;S.hp++;AU.play('pick');hud();save();toast('用了 1 個急救包，恢復一顆心。',1200)};
 $('act').onclick=()=>{if(near&&!busy)use(near)};
 cv.addEventListener('pointerdown',e=>{AU.init();if(busy||BT||paused)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)/sc+camx,y=(e.clientY-r.top)/sc+camy;let b=null,m=70;for(const s of spots()){const d=Math.hypot(x-s.x,y-(s.y-25));if(d<m){m=d;b=s}}if(b){P.auto=b;[P.tx,P.ty]=clampP(cur().poly,b.ax,b.ay)}else{P.auto=null;let t=[x,y];for(const q of cur().ex)if(Math.hypot(x-q.x,y-q.y)<60)t=[q.x,q.y];[P.tx,P.ty]=clampP(cur().poly,...t)}});
