@@ -304,8 +304,8 @@ function gateUI(){const f=$('gate'),L=VER.lock[VER.part],pn=['','第一部','第
  f.innerHTML=`<p style="margin:0;text-align:center;font-weight:700;color:#ffd0b4">${['','第二','第三'][VER.part-1]}次段考複習，要先解鎖</p><input id="g1" maxlength="14" placeholder="班級座號＋姓名（和${pn}一樣）" autocomplete="off" aria-label="班級座號和姓名">${d?`<p style="margin:0;text-align:center">這支手機已經玩完${pn}，不用再輸入密碼。</p>`:''}<input id="g2" class="${d?'hide':''}" maxlength="12" placeholder="${pn}成果卡上的存檔密碼（10 碼）" autocapitalize="characters" autocomplete="off" aria-label="${pn}的存檔密碼"><input id="g3" maxlength="16" placeholder="老師公布的開放密碼" autocapitalize="characters" autocomplete="off" aria-label="老師公布的開放密碼"><p id="ge" role="alert" style="margin:0;color:#ff9d9d;text-align:center"></p><button class="btn" id="gb">解鎖</button><div style="display:flex;justify-content:center"><button class="lk" id="gl">我玩過這一部，換手機了</button></div>`;
  if(d)$('g1').value=d.name;$('gl').onclick=()=>$('ldB').click();
  $('g1').oninput=()=>{if(d)$('g2').classList.toggle('hide',nkey($('g1').value)===nkey(d.name))};
- $('gb').onclick=async()=>{const n=$('g1').value.trim(),t=$('g3').value.toUpperCase().normalize('NFKC').replace(/[^A-Z0-9]/g,''),E=m=>{$('ge').textContent=m};if(!n)return E('請先填班級座號和姓名。');const h=await sha(t);
-  if(h===VER.lock.t)return open2(n,{g:0,ch:{}});
+ $('gb').onclick=async()=>{const n=$('g1').value.trim(),t=$('g3').value.toUpperCase().normalize('NFKC').replace(/[^A-Z0-9]/g,''),E=m=>{$('ge').textContent=m};if(!n)return E('請先填班級座號和姓名。');const h=await sha(t),h2=await sha($('g2').value.toUpperCase().normalize('NFKC').replace(/[^A-Z0-9]/g,''));
+  if(h===VER.lock.t||h2===VER.lock.t)return open2(n,{g:0,ch:{}});
   const same=d&&nkey(d.name)===nkey(n),c=same?{g:d.g,ch:d.ch,base:{n:4}}:readCode(n,$('g2').value,VER.part-1);
   if(!c)return E(`姓名和存檔密碼對不起來。請看${pn}成果卡的截圖，姓名和 10 碼都要一樣。`);if(c.base.n<4)return E(`${pn}還沒玩完。先把${pn}的 4 集玩完，再用成果卡上的密碼。`);
   if(h!==L)return E('開放密碼不對。老師還沒公布的話，請再等一下。');open2(n,c)};
