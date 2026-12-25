@@ -93,6 +93,8 @@ const WORDS=[
  ["The class was so boring that some students ___.","nodded off",["turned out","used to","adopted"],"那堂課太無聊了，有些學生打起瞌睡。"],
  ["He was so tired that he ___ during the movie.","nodded off",["turned out","took care of","used to"],"他太累了，看電影時打起瞌睡。"]]}
 ];
+// 句型題：高職版換下學期課本時再加
+const PATS=[];
 // 意思相近，不能同時出現在同一題的選項
 const SAME=[['eventually','at last'],['scared','terrified']];
 // 對話裡的題目

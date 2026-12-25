@@ -56,22 +56,22 @@ const EPSCN={
   async enter(){await talk([['su',0,'雨停了。拿了東西就回去，別走遠。']])}}
 };
 function lin2(y0,h0,k){return y=>h0+(y-y0)*k}
-const wrongPool=()=>{const b=WORDS.filter(w=>S.w[w.id]&&(!S.w[w.id][2]||S.w[w.id][1]<S.w[w.id][0])).map(w=>w.id);return b.length>3?b:null};
+const wrongPool=()=>{const b=ITEMS.filter(w=>S.w[w.id]&&(!S.w[w.id][2]||S.w[w.id][1]<S.w[w.id][0])).map(w=>w.id);return b.length>3?b:null};
 
-async function boss2(){S.hp=3;hud();await talk(['noise',[null,0,'電線縮回天花板。所有的喇叭同時發出同一個聲音。'],['spk',0,'「……爸……」'],['su',2,'後面！']]);await battle('Z3',6,'被聲音吸引的變異種',wrongPool());S.fl.a2=1;
+async function boss2(){S.fl.fin=1;S.hp=3;hud();await talk(['noise',[null,0,'電線縮回天花板。所有的喇叭同時發出同一個聲音。'],['spk',0,'「……爸……」'],['su',2,'後面！']]);await battle('Z3',6,'被聲音吸引的變異種',wrongPool());S.fl.a2=1;
  await talk([[null,0,'廣播室安靜下來。桌上的紀錄本，停在病毒爆發的那一天。'],['ye',0,'你們看。那天下午，學校根本沒有開過廣播。'],['me',2,'可是我們全班都聽到了。'],['su',0,'所以那個聲音，是從別的地方傳進來的。']]);
  await fade(()=>place('G2',672,600,'u'));await talk([[null,0,'你們趁天亮前回到體育館。角落裡，有人正把食物一包一包裝進袋子。'],['ye',2,'偷糧食的人……是雷隊長？'],['lei',2,'……你們看到了。'],[null,0,'隔離區的布簾後面，傳來小小的、說不出話的聲音。'],['lei',3,'他們還沒有全忘。只要還記得一個字，就還是人。我不會放棄他們。']]);
  const c=await choose('su',0,'要怎麼做？糧食已經不夠了，大家都在找小偷。',['告訴大家真相','幫隊長保密']);S.ch.a=c;closeD();
  await talk(c?[['lei',1,'……謝謝。這個人情，我會記住。'],['su',0,'你想清楚了就好。']]:[['lei',0,'我明白。做錯事，就要承認。'],[null,0,'那天早上，雷隊長站在所有人面前，把話說完。沒有人鼓掌，也沒有人離開。']]);
  await talk([['ye',0,'等等。你們有沒有聽到，外面的聲音？'],'groan',[null,0,'鐵門外面，好像整座城市都醒了。'],[null,0,'第 2 集　完']]);finish()}
-async function gate3(){if(await choose('su',0,'小屋就在前面。後面的霧裡有很多聲音。要衝過去嗎？',['衝！','再準備一下']))return closeD();closeD();S.hp=3;hud();
- await talk(['groan',['ye',2,'牠們從兩邊過來了！']]);await battle('Z2',4,'奔跑者');await battle('Z3',5,'變異喪屍',wrongPool());
+async function gate3(){if(await choose('su',0,'小屋就在前面。後面的霧裡有很多聲音。要衝過去嗎？',['衝！','再準備一下']))return closeD();closeD();S.fl.fin=1;S.hp=3;hud();
+ if(!S.fl.w1){await talk(['groan',['ye',2,'牠們從兩邊過來了！']]);await battle('Z2',4,'奔跑者');S.fl.w1=1;S.hp=3;save()}await battle('Z3',5,'變異喪屍',wrongPool());
  await talk([['me',2,'黑豆！快！'],[null,0,'黑豆撞開門，你們一起跌進屋子裡。門外的聲音，慢慢遠了。'],['ye',1,'大家都在。都還會說話。'],['su',0,'……葉晴，那個……那個射箭用的東西，在你旁邊嗎？'],['ye',0,'弓？在這裡啊。你怎麼連這個都說不出來？'],['su',3,'太累了而已。'],[null,0,'你抬起頭。桌上有一盞提燈，火燒得很穩，像是剛剛才點的。'],['me',0,'這盞燈……是誰點的？'],[null,0,'第 3 集　完']]);finish()}
-async function siege(){const c=await choose('ye',0,'三個地方要守：前門、後門、電源箱。後門最危險。誰去？',['我去守後門','請蘇曜守後門']);closeD();S.ch.b=c;S.fl.n1=1;S.hp=3;hud();
- await talk([c?['su',0,'交給我。你們別死就好。']:['su',3,'你？……好。撐不住就喊我。'],[null,0,'深夜十二點。第一波。']]);await battle('Z1',4,'前門的遊蕩者');
- await talk([[null,0,'凌晨兩點。第二波。燈開始一閃一閃。'],['ye',2,'電源箱！線被扯掉了！']]);S.hp=Math.min(3,S.hp+1);await ask(3,'把電線接回去');await battle('Z2',4,'後門的奔跑者');
+async function siege(){S.fl.fin=1;if(S.fl.w1||S.fl.w2){if(await choose('ye',0,'門又關上了。要接著守下去嗎？',['繼續守夜','先休息一下']))return closeD();closeD();S.fl.n1=1;S.hp=3;hud()}else{const c=await choose('ye',0,'三個地方要守：前門、後門、電源箱。後門最危險。誰去？',['我去守後門','請蘇曜守後門']);closeD();S.ch.b=c;S.fl.n1=1;S.hp=3;hud();
+ await talk([c?['su',0,'交給我。你們別死就好。']:['su',3,'你？……好。撐不住就喊我。'],[null,0,'深夜十二點。第一波。']]);await battle('Z1',4,'前門的遊蕩者');S.fl.w1=1;save()}
+ if(!S.fl.w2){await talk([[null,0,'凌晨兩點。第二波。燈開始一閃一閃。'],['ye',2,'電源箱！線被扯掉了！']]);S.hp=Math.min(3,S.hp+1);await ask(3,'把電線接回去');await battle('Z2',4,'後門的奔跑者');S.fl.w2=1;save()}
  S.hp=3;hud();await talk([[null,0,'凌晨四點。蘇曜拉開弓，嘴巴張開，卻停住了。'],['su',2,'把……把那個……給我……'],['me',2,'什麼？你要什麼？'],['su',3,'那個……我說不出來……那個字……'],['ye',2,'箭！他要箭！快拿給他！'],[null,0,'紫色的光穿過窗戶。牠學著你們每一個人的聲音，叫你們開門。']]);
- await battle('Z3',7,'學人說話的變異種',wrongPool());S.fl.dawn=1;
+ await battle('Z3',6,'學人說話的變異種',wrongPool());S.fl.dawn=1;
  await talk([[null,0,'第一道陽光照進來的時候，門外終於安靜了。'],['ye',1,'天亮了……我們撐過來了。'],['me',0,'蘇曜，剛剛是怎麼回事？'],['su',0,'……太累了。我說過了。'],[null,0,'葉晴蹲下來幫黑豆擦乾身體，把紅色的項圈翻了過來。'],['ye',2,'你們看這個。項圈背面，刻著一個數字。'],[null,0,'「0」。'],'noise',[null,0,'無線電自己亮了。這一次，沒有雜音。'],['radio',0,"Don't trust the vaccine. Find the child who draws."],['me',2,'不要相信疫苗……去找會畫畫的孩子？'],[null,0,'第一部　逃出校園　完']]);finish()}
 
 const CLU={2:['點名簿缺了廣播社那一頁','值日表上，負責廣播的名字被塗掉了','廣播室的鑰匙，和一張求助的紙條'],3:['行車紀錄：隊伍往加油站走','手電筒和狗飼料','黑豆的腳印通往小屋'],4:['Day 1：他還會寫字，有一隻狗','Day 9：他忘記很多字，還記得 dog 和 home','最後：Dog. Good.']};
@@ -104,10 +104,10 @@ async function epLeave(e){const back=()=>{const p=clampP(cur().poly,P.x+(cur().i
 function refill(){const L=Object.entries(SCN).filter(([id])=>EPSCN[id]&&id.endsWith(S.ep)).flatMap(([,s])=>s.sp).filter(s=>s.g&&S.sup[s.g]<need()[s.g]);for(const k of new Set(L.map(s=>s.g))){const M=L.filter(s=>s.g===k);if(M.every(s=>S.sr[s.k]))M.forEach(s=>delete S.sr[s.k])}}
 
 /* ---- 每集結算、成果卡、存檔密碼 ---- */
-function finish(){const L=[...S.log],ok=L.filter(x=>x==='1').length,r={ok,all:L.length,fails:S.fails,t:Math.round(S.t),d:stamp(),bad:WORDS.map((w,i)=>S.w[w.id]&&!S.w[w.id][2]?i:-1).filter(i=>i>=0)},o=S.res[S.ep];
+function finish(){const L=[...S.log],ok=L.filter(x=>x==='1').length,r={ok,all:L.length,fails:S.fails,t:Math.round(S.t),d:stamp(),bad:ITEMS.map((w,i)=>S.w[w.id]&&!S.w[w.id][2]?i:-1).filter(i=>i>=0)},o=S.res[S.ep];
  if(!o||r.ok/r.all>=o.ok/o.all)S.res[S.ep]=r;S.done=r;S.hp=3;save();AU.play('win');showEnd()}
 const doneN=()=>{let n=S.base?S.base.n:0;while(S.res[n+1])n++;return n};
-function total(){const L=Object.values(S.res),b=S.base||{ok:0,all:0,fails:0},a=k=>L.reduce((s,r)=>s+r[k],b[k]||0),d=L.map(r=>r.d).sort().pop()||stamp();return{ok:a('ok'),all:a('all'),fails:a('fails'),t:a('t'),d,bad:[...new Set(L.flatMap(r=>r.bad))].filter(i=>{const w=S.w[WORDS[i].id];return!w||!w[2]})}}
+function total(){const L=Object.values(S.res),b=S.base||{ok:0,all:0,fails:0},a=k=>L.reduce((s,r)=>s+r[k],b[k]||0),d=L.map(r=>r.d).sort().pop()||stamp();return{ok:a('ok'),all:a('all'),fails:a('fails'),t:a('t'),d,bad:[...new Set(L.flatMap(r=>r.bad))].filter(i=>{const w=S.w[ITEMS[i].id];return!w||!w[2]})}}
 function startEp(n){const w=S.w;S={...fresh(),name:S.name,g:S.g,w,res:S.res,base:S.base,ch:S.ch,best:S.best,ep:n};if(n>1)Object.assign(S.fl,{su:1,ye:1});if(n>3)S.fl.dog=1;S.scene=EPS[n].at[0];S.cp=S.scene;save();$('end').classList.add('hide');begin()}
 // 10 碼：完成集數、答對、總題數、退回次數、選擇、角色，加上和姓名綁在一起的檢查碼
 const A32='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',nkey=s=>s.replace(/\s/g,'').normalize('NFKC');

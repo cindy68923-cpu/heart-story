@@ -6,7 +6,7 @@ const AU=(()=>{let c,m,bus,on=true,mode='';
  function nz(t,d,v,fq,q=1,dst){const n=c.sampleRate*d|0,b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=c.createBufferSource(),l=c.createBiquadFilter(),g=c.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=fq;l.Q.value=q;g.gain.value=v;s.connect(l);l.connect(g);g.connect(dst||m);s.start(t)}
  // 五首原創配樂；檔案前後各多 0.5 秒，循環時才不會有接縫
  const TR={suspense:[58.1818,.62],street:[48,.66],fight:[39.4521,.95],boss:[45.7143,1],safe:[50.5263,.62]},BUF={};let cur=null;
- function get(k){return BUF[k]||(BUF[k]=fetch('audio/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>c.decodeAudioData(b,y,n))).catch(()=>{delete BUF[k];return null}))}
+ function get(k){return BUF[k]||(BUF[k]=fetch((VER.base||'')+'audio/'+k+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((y,n)=>c.decodeAudioData(b,y,n))).catch(()=>{delete BUF[k];return null}))}
  async function swap(){if(!c)return;const k=mode,t=c.currentTime,o=cur;if(o&&o.k===k)return;const fast=k==='fight'||k==='boss';
   if(o){cur=null;o.g.gain.cancelScheduledValues(t);o.g.gain.setValueAtTime(o.g.gain.value,t);o.g.gain.linearRampToValueAtTime(0,t+(fast?.35:1.4));o.s.stop(t+1.5)}
   if(!k)return;const b=await get(k);if(!b||mode!==k||cur)return;const s=c.createBufferSource(),g=c.createGain(),n=c.currentTime;s.buffer=b;s.loop=true;s.loopStart=.5;s.loopEnd=.5+TR[k][0];s.connect(g);g.connect(bus);g.gain.setValueAtTime(0,n);g.gain.linearRampToValueAtTime(TR[k][1],n+(fast?.12:1.6));s.start(n,.5);cur={k,s,g}}
@@ -18,8 +18,8 @@ const AU=(()=>{let c,m,bus,on=true,mode='';
  return{init,rain,decode,voice,duck,bgm(x){if(x!==mode){mode=x;swap()}},get now(){return cur&&cur.k},play(k){if(c&&on)try{S[k]()}catch(e){}},toggle(){on=!on;if(m)m.gain.value=on?.8:0;return on},get on(){return on}}})();
 // 單字與例句發音：預先錄好的美式女聲（audio/voice.json），不靠瀏覽器念
 const VO=(()=>{let data=null,src=null,no=0;
- const load=()=>data||(data=fetch('audio/voice.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{data=null;throw e}));
+ const load=()=>VER.vo?Promise.resolve({}):data||(data=fetch('audio/voice.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{data=null;throw e}));
  const stop=()=>{no++;if(src){try{src.stop()}catch(e){}src=null}AU.duck(false)};
  function tts(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
- async function play(key,text){AU.init();stop();const me=no;try{const d=await load();if(!d[key])throw 0;const b=atob(d[key]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);const buf=await AU.decode(a.buffer);if(me!==no)return;src=AU.voice(buf,()=>{if(me===no){src=null;AU.duck(false)}});AU.duck(true)}catch(e){if(me===no)tts(text)}}
+ async function play(key,text){AU.init();stop();const me=no;try{let ab;if(VER.vo){if(VOI[key]==null)throw 0;const r=await fetch(VER.vo+VOI[key]+'.mp3');if(!r.ok)throw 0;ab=await r.arrayBuffer()}else{const d=await load();if(!d[key])throw 0;const b=atob(d[key]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);ab=a.buffer}const buf=await AU.decode(ab);if(me!==no)return;src=AU.voice(buf,()=>{if(me===no){src=null;AU.duck(false)}});AU.duck(true)}catch(e){if(me===no)tts(text)}}
  return{play,stop,load,get on(){return!!src}}})();
