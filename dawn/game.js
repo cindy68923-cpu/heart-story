@@ -71,7 +71,11 @@ function step(dt){
  let bn=null,bd=sn.h(P.y)*.55;for(const s of spots()){const d=Math.hypot(P.x-s.ax,P.y-s.ay);if(d<bd){bd=d;bn=s}}
  if(bn!==near){near=bn;const b=$('act');b.classList.toggle('hide',!near);if(near)b.textContent='調查'+near.t}
 }
-const spots=()=>S.ep>1?cur().sp.filter(s=>!S.sr[s.k]&&(s.nd||[]).every(k=>S.fl[k])&&!(s.no&&S.fl[s.no])):cur().sp.filter(s=>!S.sr[s.k]&&(s.k!=='gen'||!S.fl.gen)&&(s.k!=='ware'||S.fl.gen)&&(!['night','card'].includes(s.k)||S.done)&&(s.k!=='camp'||S.fl.b4)&&(s.kind!=='clue'||!S.fl[s.k]&&(s.k==='c1'?S.fl.gen:S.fl.s2)));
+const spots0=()=>S.ep>1?cur().sp.filter(s=>!S.sr[s.k]&&(s.nd||[]).every(k=>S.fl[k])&&!(s.no&&S.fl[s.no])):cur().sp.filter(s=>!S.sr[s.k]&&(s.k!=='gen'||!S.fl.gen)&&(s.k!=='ware'||S.fl.gen)&&(!['night','card'].includes(s.k)||S.done)&&(s.k!=='camp'||S.fl.b4)&&(s.kind!=='clue'||!S.fl[s.k]&&(s.k==='c1'?S.fl.gen:S.fl.s2)));
+// 一個地方的東西全部調查完，線索才會出現
+const todo=()=>spots0().filter(s=>s.g||s.kind==='gen'||['ware','iron'].includes(s.kind)&&!S.fl['t_'+s.k]),cleared=q=>{const k='k_'+S.scene;if(!S.fl[k]&&(q||!busy)&&!todo().length)S.fl[k]=1;return!!S.fl[k]},waitClue=()=>!cleared()&&spots0().some(s=>s.kind==='clue');
+const spots=()=>{const L=spots0();return L.some(s=>s.kind==='clue')&&!cleared()?L.filter(s=>s.kind!=='clue'):L};
+async function reveal(w){if(!w||!cleared(1))return;const c=spots0().find(s=>s.kind==='clue');if(!c)return;AU.play('win');hud();await toast(`都調查完了！出現新的線索：${c.t}`,2000)}
 function spr(im,x,y,h,o={}){if(!im||!im.width)return;const w=h*im.width/im.height;cx.save();cx.translate(x,y-(o.dy||0));if(o.rot)cx.rotate(o.rot);if(o.flip)cx.scale(-1,1);if(o.a!=null)cx.globalAlpha=o.a;cx.drawImage(im,-w/2,-h,w,h);cx.restore()}
 function shad(x,y,r){if(!(r>0))return;cx.fillStyle='rgba(4,8,11,.42)';cx.beginPath();cx.ellipse(x,y,r,r*.27,0,0,TAU);cx.fill()}
 function man(id,x,y,d,mv,ph){const h=cur().h(y)*(id==='W5'?(d==='u'||d==='d'?.62:.55):id==='W6'?.8:1),st=(ph|0)%2;shad(x,y,h*.2);const f=d==='u'?1:d==='d'?0:mv&&st===0?2:3;spr(IMG[id+'_'+f],x,y,h,{flip:d==='l',dy:mv&&st?h*.018:0,rot:mv&&(d==='u'||d==='d')?(st?.022:-.022):0})}
@@ -130,7 +134,7 @@ const enough=()=>full();
 function goal(){if(S.ep>1)return S.done?`第 ${S.ep} 集完成。`:EPS[S.ep].goal();const f=S.fl;if(S.done)return'第 1 集完成。可以守夜練習，或到登記桌看成果卡。';switch(S.scene){case'B1':return'搜一搜教室，再從前門到走廊。';case'S1':return f.s1?'可以搜書包和櫃子，再從樓梯口離開學校。':'小心！樓梯口有東西靠近。';case'B4':return clues()<2?`避難所在哪裡？${!f.c1&&!f.c2?'到超商和藥局找線索和物資':f.c1?'藥局還有一條線索':'超商還有一條線索'}。`:enough()?'線索和物資都齊了！往前走到體育館。':'知道體育館在哪了。再去超商和藥局，把物資收集滿。';case'B3':return!f.gen?'太暗了，看不到線索。先啟動發電機。':!f.c1?'燈亮了！地上有一張撕破的紙。':'搜刮食物、水和電池。倉庫裡還有更多。';case'S2':return f.c2?'搜尋急救包。後門有密碼鎖。':'地上有一張撕破的紙。也別忘了找急救包。';default:return''}}
 function hud(){$('hp').innerHTML=[0,1,2].map(i=>`<i class="${i<S.hp?'':'x'}"></i>`).join('');$('hp').title='生命 '+S.hp;
  const nd=need();$('sup').innerHTML=Object.keys(SUP).filter(k=>S.ep<2||nd[k]).map(k=>`<span title="${SUP[k][0]}"><img src="${BASE}art/${SUP[k][1]}.webp" alt="${SUP[k][0]}">${S.done?S.sup[k]:`<b class="${S.sup[k]>=nd[k]?'full':''}">${S.sup[k]}</b><i class="need" style="font-style:normal">/${nd[k]}</i>`}</span>`).join('');
- $('clue').textContent=`線索 ${clues()}／${clueN()}`;$('clue').classList.toggle('hide',S.ep<2&&!S.fl.b4||!!S.done);$('medB').classList.toggle('hide',!(S.hp<3&&S.sup.m>0&&!busy));$('goal').textContent=goal();$('goal').classList.toggle('hide',busy);$('pad').classList.toggle('mut',busy)}
+ $('clue').textContent=`線索 ${clues()}／${clueN()}`;$('clue').classList.toggle('hide',S.ep<2&&!S.fl.b4||!!S.done);$('medB').classList.toggle('hide',!(S.hp<3&&S.sup.m>0&&!busy));$('goal').textContent=!S.done&&!(S.ep<2&&S.scene==='B3'&&!S.fl.gen)&&waitClue()?`先把這裡調查完，線索才會出現。還有 ${todo().length} 個地方。`:goal();$('goal').classList.toggle('hide',busy);$('pad').classList.toggle('mut',busy)}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let tt=0;function toast(h,ms=1500){const t=$('toast');t.innerHTML=h;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),ms);return wait(ms*.75)}
 async function gain(k,n=1){S.sup[k]=Math.min(9,S.sup[k]+n);AU.play('pick');hud();await toast(`<img src="${BASE}art/${SUP[k][1]}.webp" alt="">獲得 ${SUP[k][0]} ×${n}`)}
@@ -225,20 +229,21 @@ async function enter(from){hud();const f=S.fl;
  if(S.scene==='B3'&&!f.b3){f.b3=1;await talk([['su',0,'停電了。腳步輕一點。'],['ye',0,'收銀台後面有一台發電機，先讓燈亮起來吧。']])}
  if(S.scene==='S2'&&!f.s2){await talk([['ye',1,'這裡是我的主場。不過藥不能亂拿。'],['q','d6'],['ye',1,'沒過期！紙箱和藥櫃都搜一搜吧。']]);f.s2=1}
  save()}
-async function use(s){return run(async()=>{
+async function use(s){return run(async()=>{const w=waitClue();await use1(s);await reveal(w)})}
+async function use1(s){
  if(s.full&&!full()){return talk([['su',0,`還不行。物資不夠撐到天亮：${Object.keys(need()).filter(k=>S.sup[k]<need()[k]).map(k=>`${SUP[k][0]}還差 ${need()[k]-S.sup[k]}`).join('、')}。`]])}
  if(s.fn)return s.fn();
  if(S.ep>1&&s.kind==='clue')return epClue(s);
  if(s.kind==='gen'){await talk([['ye',0,'把電線接對，燈就會亮。英文和中文要配成一對。']]);const ids=[];while(ids.length<5){const i=pick(WORDS.map(w=>w.id).filter(x=>!ids.includes(x)&&!ids.some(y=>same(x,y))));ids.push(i)}const ok=await match(ids);if(S.hp<=0)throw new Fail;if(ok){S.fl.gen=1;AU.play('win');await gain('b')}else await toast('線接錯了，再試一次。');return}
- if(s.kind==='ware'){const c=await choose('su',0,'倉庫裡物資最多，但裡面有聲音，是跑得很快的那種。要進去嗎？',['進去拼一把','先不要']);closeD();if(c)return;AU.play('door');await battle('Z2',3,'奔跑者');S.sr.ware=1;await gain('f',2);await gain('w',2);return}
- if(s.kind==='iron'){await talk([['ye',0,'後門用密碼鎖住了。裡面應該有更多急救包。拼對單字就能打開。']]);if(await askOne('spell',WORDS.filter(w=>!w.ph).map(w=>w.id),'密碼鎖')){S.sr.iron=1;AU.play('door');await gain('m',2)}else await toast('密碼錯誤，換一題再試試。');return}
+ if(s.kind==='ware'){const c=await choose('su',0,'倉庫裡物資最多，但裡面有聲音，是跑得很快的那種。要進去嗎？',['進去拼一把','先不要']);closeD();if(c)return;AU.play('door');S.fl.t_ware=1;await battle('Z2',3,'奔跑者');S.sr.ware=1;await gain('f',2);await gain('w',2);return}
+ if(s.kind==='iron'){await talk([['ye',0,'後門用密碼鎖住了。裡面應該有更多急救包。拼對單字就能打開。']]);S.fl.t_iron=1;if(await askOne('spell',WORDS.filter(w=>!w.ph).map(w=>w.id),'密碼鎖')){S.sr.iron=1;AU.play('door');await gain('m',2)}else await toast('密碼錯誤，換一題再試試。');return}
  if(s.kind==='clue'){await talk([['me',0,s.k==='c1'?'這張紙被撕成一半……好像是地圖。答對上面的題目，應該就看得懂。':'又是撕破的紙，邊邊寫著英文。']]);if(!await askOne(['sen','zh'][Math.random()*2|0],null,'撕破的紙'))return toast('字跡太模糊了，再看一次吧。');S.fl[s.k]=1;AU.play('win');save();hud();await clueCard();
   if(clues()>1)await talk([['ye',1,'兩半拼起來了！避難所就在霧的後面，是體育館！'],['su',0,enough()?'物資也夠了。回街上，往前走。':'先把物資收集滿，他們不收空手的人。']]);else await talk([['su',0,s.k==='c1'?'只有一半。另一半可能在藥局。':'只有一半。另一半可能在超商。']]);return}
  if(s.kind==='camp'){const c=await choose(null,0,'提燈旁很安全。複習 3 題，就能把生命補滿。',['開始複習','離開']);closeD();if(c)return;const bad=WORDS.filter(w=>S.w[w.id]&&!S.w[w.id][2]).map(w=>w.id);S.hp=Math.max(S.hp,1)+3;for(let i=0;i<3;i++)await sheet({...make(KS[ki++%4],pick(bad.length>2?bad:null)),head:`複習 ${i+1}／3`});S.hp=3;await toast('休息好了，生命補滿！');return}
  if(s.kind==='card')return showEnd();
  if(s.kind==='night')return night();
  if(s.g&&ambush()){AU.play('door');await wait(350);await pounce(2);await talk([['me',2,rnd(['嚇死我了……牠躲在裡面！','我的心臟差點停掉……','下次先敲一敲再打開。'])]])}
- S.sr[s.k]=1;const ok=await askOne(KS[ki++%4],null,s.t);if(ok){const n=S.run>0&&S.run%3===0?2:1;if(n>1)await toast(`連續答對 ${S.run} 題，物資加倍！`,1100);await gain(s.g,n)}else await toast('手滑了，什麼都沒拿到。');if(S.ep>1&&!full())refill()})}
+ S.sr[s.k]=1;const ok=await askOne(KS[ki++%4],null,s.t);if(ok){const n=S.run>0&&S.run%3===0?2:1;if(n>1)await toast(`連續答對 ${S.run} 題，物資加倍！`,1100);await gain(s.g,n)}else await toast('手滑了，什麼都沒拿到。');cleared(1);if(S.ep>1&&!full())refill()}
 async function gate(){
  [P.x,P.y]=[677,455];P.d='u';
  if(clues()<2)return talk([['su',0,'霧太濃了，看不到路。不知道避難所在哪裡就往前衝，等於送死。'],['ye',0,`${!S.fl.c1&&!S.fl.c2?'先去超商和藥局':S.fl.c1?'藥局還沒找過，先去那裡':'超商還沒找過，先去那裡'}找線索吧。`]]);
