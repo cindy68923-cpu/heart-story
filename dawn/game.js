@@ -217,7 +217,7 @@ async function leave(e){if(S.ep>1)return epLeave(e);
  if(S.scene==='B1'&&!(S.sr.b1a&&S.sr.b1b)){await talk([['su',0,'急什麼？教室裡還有東西沒搜。發亮的地方都去看看。']]);[P.x,P.y]=[730,440];return}
  if(S.scene==='S1'&&e.to==='B4'&&!S.fl.s1)return;
  if(e.gate)return gate();
- AU.play('door');if((e.to==='B3'||e.to==='S2')&&!enough()&&SCN[e.to].sp.filter(s=>s.g).every(s=>S.sr[s.k]))SCN[e.to].sp.forEach(s=>s.g&&delete S.sr[s.k]);
+ AU.play('door');if((e.to==='B3'||e.to==='S2')&&!enough())for(const k in S.sup){const L=SCN[e.to].sp.filter(s=>s.g===k);if(S.sup[k]<need()[k]&&L.every(s=>S.sr[s.k]))L.forEach(s=>delete S.sr[s.k])}
  const from=S.scene;await fade(()=>{const p=e.sp||SCN[e.to].in;place(e.to,p[0],p[1],e.sp&&e.to!=='B3'&&e.to!=='S2'?'d':'u')});await enter(from)}
 async function enter(from){hud();const f=S.fl;
  if(S.scene==='S1'&&!f.s1){if(!f.s1a){await talk([['su',2,'別出聲……樓梯口有一隻。'],['me',2,'牠看到我們了！'],['su',0,'答對，箭就會射出去。答錯或拖太久，牠就會咬過來。']]);f.s1a=1}
@@ -260,9 +260,9 @@ async function arrive(){
  S.cp='B2';finish()}
 async function fail(){closeQ();closeD();const z=BT;BT=null;AU.play('groan');AU.bgm('');
  if(MODE==='night')return;
- S.fails++;if(S.fails%2===0)S.easy=1;const bad=WORDS.filter(w=>S.w[w.id]&&!S.w[w.id][2]).slice(0,6);if(!S.fl.fin)for(const k in S.sup)S.sup[k]=Math.max(0,S.sup[k]-1);
- for(const s of Object.values(SCN).flatMap(x=>x.sp))if(s.g)delete S.sr[s.k];if(!S.fl.dawn)delete S.fl.n1;if(!S.fl.a2&&S.sr.a20&&S.sr.a21&&S.sr.a22)delete S.sr.a21;if(S.cp==='B1')S.sr={};
- await modal(`<img src="${BASE}art/K2.webp" alt="" style="width:calc(100% + 44px);margin:-22px -22px 12px;max-height:34vh;object-fit:cover;border-radius:16px 16px 0 0;display:block"><h2>你被包圍了！</h2><p>夥伴拼命把你拖回${S.ep>1?'安全的地方':S.cp==='B1'?'教室':'騎樓的臨時據點'}。${S.fl.fin?'物資都還在，深呼吸，再試一次。':'每種物資掉了 1 個，重新收集再出發吧。'}</p>${bad.length?`<p><b>先記住這些字：</b><br>${bad.map(w=>`${esc(w.id)}　${esc(w.zh)}`).join('<br>')}</p>`:''}<div class="st"><button class="btn" data-x>站起來</button></div>`);
+ S.fails++;if(S.fails%2===0)S.easy=1;const bad=WORDS.filter(w=>S.w[w.id]&&!S.w[w.id][2]).slice(0,6);if(!S.fl.fin&&S.fails<3)for(const k in S.sup)S.sup[k]=Math.max(0,S.sup[k]-1);
+ for(const s of Object.values(SCN).flatMap(x=>x.sp))if(s.g&&S.fails<3)delete S.sr[s.k];if(!S.fl.dawn)delete S.fl.n1;if(!S.fl.a2&&S.sr.a20&&S.sr.a21&&S.sr.a22)delete S.sr.a21;if(S.cp==='B1')S.sr={};
+ await modal(`<img src="${BASE}art/K2.webp" alt="" style="width:calc(100% + 44px);margin:-22px -22px 12px;max-height:34vh;object-fit:cover;border-radius:16px 16px 0 0;display:block"><h2>你被包圍了！</h2><p>夥伴拼命把你拖回${S.ep>1?'安全的地方':S.cp==='B1'?'教室':'騎樓的臨時據點'}。${S.fl.fin||S.fails>2?'物資都還在，深呼吸，再試一次。':'每種物資掉了 1 個，重新收集再出發吧。'}</p>${bad.length?`<p><b>先記住這些字：</b><br>${bad.map(w=>`${esc(w.id)}　${esc(w.zh)}`).join('<br>')}</p>`:''}<div class="st"><button class="btn" data-x>站起來</button></div>`);
  S.hp=3;const c=S.cp;await fade(()=>S.ep>1?place(...EPS[S.ep].at,'d'):place(c,...(c==='B4'?[672,690]:SCN[c].in),'d'))}
 async function night(){MODE='night';const c=await choose(null,0,'守夜練習：10 題，喪屍會一直來。答錯 3 題就結束。不會影響成果卡的分數。',['開始守夜','離開']);closeD();if(c){MODE='';return}
  S.hp=3;hud();let n=0;try{for(let k=0;k<5;k++){const im=['Z1','Z2','Z1','Z3','Z2'][k];BT={im,mx:2,hp:2,p:0,hit:0,hurt:0,nm:{Z1:'遊蕩者',Z2:'奔跑者',Z3:'變異喪屍'}[im]};AU.bgm(k>2?'boss':'fight');AU.play('groan');await wait(500);while(BT.hp>0){if(await askOne(['sen','sen','spell'][(n+k)%3],null,`守夜 ${n}／10`))n++}BT.die=.01;await wait(500)}}catch(e){if(!(e instanceof Fail))throw e}
