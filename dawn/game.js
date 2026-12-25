@@ -2,18 +2,16 @@ const $=i=>document.getElementById(i),W=1344,H=756,TAU=Math.PI*2;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=a=>a[Math.random()*a.length|0],shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const BY={};WORDS.forEach(w=>BY[w.id]=w);
-const NAME={su:'蘇曜',ye:'葉晴',lei:'雷隊長',radio:'無線電'},POR={su:'C3',ye:'C4',lei:'C7'};
-const SUP={f:['食物','P1_0'],w:['水','P1_1'],m:['急救包','P1_2'],b:['電池','P1_3']},NEED={f:4,w:4,m:3,b:2};
-const KEY='dawn_ep1';
+const NAME={su:'蘇曜',ye:'葉晴',lei:'雷隊長',radio:'無線電',spk:'喇叭',wall:'牆上的字'},POR={su:'C3',ye:'C4',lei:'C7'};
+const SUP={f:['食物','P1_0'],w:['水','P1_1'],m:['急救包','P1_2'],b:['電池','P1_3']};
+const KEY=VER.key;
 class Fail extends Error{}
 
 /* ---------- 存檔 ---------- */
-const fresh=()=>({v:1,name:'',g:0,scene:'B1',cp:'B1',hp:3,sup:{f:0,w:0,m:0,b:0},fl:{},sr:{},w:{},log:'',fails:0,t:0,run:0,mis:0,easy:0,done:null,best:0});
+const fresh=()=>({v:1,name:'',g:0,scene:'B1',cp:'B1',hp:3,sup:{f:0,w:0,m:0,b:0},fl:{},sr:{},w:{},log:'',fails:0,t:0,run:0,mis:0,easy:0,done:null,best:0,ep:1,res:{},base:null,ch:{}});
 let S=fresh();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function load(){try{const x=JSON.parse(localStorage.getItem(KEY));return x&&x.v===1&&x.name?x:null}catch(e){return null}}
-const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify({...o,w:WORDS.map(w=>o.w[w.id]||0)}))));
-function dec(s){const o=JSON.parse(decodeURIComponent(escape(atob(s.replace(/\s/g,'')))));if(o.v!==1||!o.name||!SCN[o.scene])throw 0;const w={};o.w.forEach((x,i)=>{if(x)w[WORDS[i].id]=x});return{...fresh(),...o,w}}
 
 /* ---------- 場景 ---------- */
 const lin=(y0,h0,k)=>y=>h0+(y-y0)*k;
@@ -36,9 +34,9 @@ const SCN={
  B2:{n:'體育館避難所',h:y=>.58*(y-242),in:[672,690],poly:[[505,388],[860,388],[955,470],[1070,590],[1150,740],[195,740],[285,590],[390,470]],ex:[],
   sp:[{k:'night',x:672,y:450,img:'D1_7',s:.5,ax:672,ay:490,t:'守夜的提燈',kind:'night'},{k:'card',x:1190,y:560,ax:1040,ay:580,t:'隊長的登記桌',kind:'card'}]}
 };
-
+Object.assign(SCN,EPSCN);
 /* ---------- 圖片 ---------- */
-const IMG={},FILES=[...Object.keys(SCN),'Z1','Z2','Z3',...['C1','C2','C3','C4','C7','W1','W2','W3','W4'].flatMap(n=>[0,1,2,3].map(i=>n+'_'+i)),...[2,3,4,7].map(i=>'D1_'+i),...[0,1,2,3].map(i=>'P1_'+i)];
+const IMG={},FILES=[...new Set(Object.keys(SCN).map(k=>SCN[k].bg||k)),'Z1','Z2','Z3',...['C1','C2','C3','C4','C7','W1','W2','W3','W4','W5'].flatMap(n=>[0,1,2,3].map(i=>n+'_'+i)),...[2,3,4,7].map(i=>'D1_'+i),...[0,1,2,3].map(i=>'P1_'+i)];
 function loadAll(){let n=0;return Promise.all(FILES.map(f=>new Promise(r=>{const im=new Image;im.onload=im.onerror=()=>{IMG[f]=im;$('ldi').style.width=100*++n/FILES.length+'%';r()};im.src='art/'+f+'.webp'})))}
 
 /* ---------- 畫布與主迴圈 ---------- */
@@ -56,6 +54,7 @@ function step(dt){
  if(Q&&!Q.over&&Q.T){Q.t-=dt;if(Q.bar)Q.bar.style.width=Math.max(0,100*Q.t/Q.T)+'%';if(Q.t<=0)Q.timeout()}
  if(BT){const g=Q&&!Q.over&&Q.T?1-Q.t/Q.T:BT.p*.6;BT.p+=(g-BT.p)*Math.min(1,dt*4);if(BT.p>.45&&Q&&!Q.over&&(BT.hb=(BT.hb||0)-dt)<0){AU.play('heart');BT.hb=1.15-.75*BT.p}BT.hit=Math.max(0,BT.hit-dt);BT.hurt=Math.max(0,BT.hurt-dt);if(BT.die)BT.die+=dt;return}
  if(busy)return P.mv=0;
+ if(S.ep>1&&sn.enter&&!S.fl['e_'+S.scene]){const id=S.scene;return run(async()=>{hud();await sn.enter();S.fl['e_'+id]=1})}
  let dx=(keys.r?1:0)-(keys.l?1:0),dy=(keys.d?1:0)-(keys.u?1:0);if(J.x||J.y){dx=J.x;dy=J.y}const h=sn.h(P.y),sp=h*1.35;
  if(dx||dy){P.tx=null;P.auto=null}
  else if(P.tx!=null){const a=P.tx-P.x,b=P.ty-P.y,l=Math.hypot(a,b);if(l<sp*dt+2){P.x=P.tx;P.y=P.ty;P.tx=null;const s=P.auto;P.auto=null;if(s){P.mv=0;return use(s)}}else{dx=a/l;dy=b/l}}
@@ -71,38 +70,41 @@ function step(dt){
  let bn=null,bd=sn.h(P.y)*.55;for(const s of spots()){const d=Math.hypot(P.x-s.ax,P.y-s.ay);if(d<bd){bd=d;bn=s}}
  if(bn!==near){near=bn;const b=$('act');b.classList.toggle('hide',!near);if(near)b.textContent='調查'+near.t}
 }
-const spots=()=>cur().sp.filter(s=>!S.sr[s.k]&&(s.k!=='gen'||!S.fl.gen)&&(s.k!=='ware'||S.fl.gen)&&(!['night','card'].includes(s.k)||S.done)&&(s.k!=='camp'||S.fl.b4)&&(s.kind!=='clue'||!S.fl[s.k]&&(s.k==='c1'?S.fl.gen:S.fl.s2)));
+const spots=()=>S.ep>1?cur().sp.filter(s=>!S.sr[s.k]&&(s.nd||[]).every(k=>S.fl[k])&&!(s.no&&S.fl[s.no])):cur().sp.filter(s=>!S.sr[s.k]&&(s.k!=='gen'||!S.fl.gen)&&(s.k!=='ware'||S.fl.gen)&&(!['night','card'].includes(s.k)||S.done)&&(s.k!=='camp'||S.fl.b4)&&(s.kind!=='clue'||!S.fl[s.k]&&(s.k==='c1'?S.fl.gen:S.fl.s2)));
 function spr(im,x,y,h,o={}){if(!im||!im.width)return;const w=h*im.width/im.height;cx.save();cx.translate(x,y-(o.dy||0));if(o.rot)cx.rotate(o.rot);if(o.flip)cx.scale(-1,1);if(o.a!=null)cx.globalAlpha=o.a;cx.drawImage(im,-w/2,-h,w,h);cx.restore()}
 function shad(x,y,r){if(!(r>0))return;cx.fillStyle='rgba(4,8,11,.42)';cx.beginPath();cx.ellipse(x,y,r,r*.27,0,0,TAU);cx.fill()}
-function man(id,x,y,d,mv,ph){const h=cur().h(y),st=(ph|0)%2;shad(x,y,h*.2);const f=d==='u'?1:d==='d'?0:mv&&st===0?2:3;spr(IMG[id+'_'+f],x,y,h,{flip:d==='l',dy:mv&&st?h*.018:0,rot:mv&&(d==='u'||d==='d')?(st?.022:-.022):0})}
+function man(id,x,y,d,mv,ph){const h=cur().h(y)*(id==='W5'?(d==='u'||d==='d'?.62:.55):1),st=(ph|0)%2;shad(x,y,h*.2);const f=d==='u'?1:d==='d'?0:mv&&st===0?2:3;spr(IMG[id+'_'+f],x,y,h,{flip:d==='l',dy:mv&&st?h*.018:0,rot:mv&&(d==='u'||d==='d')?(st?.022:-.022):0})}
 function draw(){
- cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#05090b';cx.fillRect(0,0,cw,ch);if(!IMG[S.scene])return;
+ cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#05090b';cx.fillRect(0,0,cw,ch);if(!IMG[cur().bg||S.scene])return;
  if(BT)return drawBT();
  const sn=cur(),vw=cw/sc,vh=ch/sc,tx=Math.max(0,Math.min(W-vw,P.x-vw/2)),ty=Math.max(0,Math.min(H-vh,P.y-vh*.62));camx+=(tx-camx)*.12;camy+=(ty-camy)*.12;
- cx.save();cx.scale(sc,sc);cx.translate(-camx,-camy);cx.drawImage(IMG[S.scene],0,0,W,H);
+ cx.save();cx.scale(sc,sc);cx.translate(-camx,-camy);cx.drawImage(IMG[cur().bg||S.scene],0,0,W,H);
  const A=[];
- for(const s of sn.sp){if(s.kind==='clue'&&spots().includes(s)){A.push([s.y,()=>paper(s.x,s.y)]);continue}if(!s.img)continue;if((s.k==='night')&&!S.done)continue;if(s.k==='camp'&&!S.fl.b4)continue;const used=S.sr[s.k]||(s.k==='gen'&&S.fl.gen);A.push([s.y,()=>{const h=sn.h(s.y)*s.s;shad(s.x,s.y-2,h*.5);spr(IMG[s.img],s.x,s.y,h,{a:used&&!s.kind?.55:1});if(s.img==='D1_7')glow(s.x,s.y-h*.45,h*2.6,'255,170,80',.5)}])}
- const hs=sn.h(P.y),gap=Math.max(7,hs*.075|0);[S.fl.su&&'W3',S.fl.ye&&'W4'].filter(Boolean).forEach((id,i)=>{const q=trail[Math.min(trail.length-1,(i+1)*gap)];if(q){const[a,b]=clampP(sn.poly,q.x+(i?1:-1)*hs*.3,q.y);A.push([b-.5-i,()=>man(id,a,b,q.d,P.mv,P.ph+i+1)])}});
+ for(const s of sn.sp){if(s.kind==='clue'&&spots().includes(s)){A.push([s.y,()=>paper(s.x,s.y)]);continue}if(s.paw&&spots().includes(s)){A.push([s.y,()=>pawp(s.x,s.y)]);continue}if(!s.img)continue;if(s.nohide&&S.sr[s.k])continue;if((s.k==='night')&&!S.done)continue;if(s.k==='camp'&&!S.fl.b4)continue;const used=S.sr[s.k]||(s.k==='gen'&&S.fl.gen);A.push([s.y,()=>{const h=sn.h(s.y)*s.s;shad(s.x,s.y-2,h*.5);spr(IMG[s.img],s.x,s.y,h,{a:used&&!s.kind?.55:1});if(s.img==='D1_7')glow(s.x,s.y-h*.45,h*2.6,'255,170,80',.5)}])}
+ const hs=sn.h(P.y),gap=Math.max(7,hs*.075|0);[S.fl.su&&'W3',S.fl.ye&&'W4',S.fl.dog&&'W5'].filter(Boolean).forEach((id,i)=>{const q=trail[Math.min(trail.length-1,(i+1)*gap)];if(q){const[a,b]=clampP(sn.poly,q.x+[-1,1,2.1][i]*hs*.3,q.y);A.push([b-.5-i,()=>man(id,a,b,q.d,P.mv,P.ph+i+1)])}});
  A.push([P.y,()=>man(S.g?'W2':'W1',P.x,P.y,P.d,P.mv,P.ph)]);
  for(const z of Zs)A.push([z.y,()=>{const h=sn.h(z.y)*1.02;shad(z.x,z.y,h*.2);spr(IMG[z.im],z.x,z.y,h,{rot:Math.sin(z.ph)*.05,flip:Math.sin(z.ph*.5)>0});glow(z.x,z.y-h*.9,h*.35,z.im==='Z2'?'255,110,40':'230,245,255',.4)}]);
  A.sort((a,b)=>a[0]-b[0]).forEach(a=>a[1]());
  if(sn.dark&&!S.fl.gen){cx.fillStyle='rgba(2,6,10,.55)';const g=cx.createRadialGradient(P.x,P.y-hs*.5,hs*.5,P.x,P.y-hs*.5,hs*2.6);g.addColorStop(0,'rgba(2,6,10,.05)');g.addColorStop(1,'rgba(2,6,10,.72)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
  if(S.scene==='S2'&&Math.sin(now*2.3)+Math.sin(now*7.1)>1.55){cx.fillStyle='rgba(2,6,10,.35)';cx.fillRect(0,0,W,H)}
  if(S.scene==='B4'){for(let i=0;i<4;i++){const x=((now*14*(i%2?1:-1)+i*420)%(W+700)+W+700)%(W+700)-350,g=cx.createRadialGradient(x,430+i*70,0,x,430+i*70,330);g.addColorStop(0,'rgba(190,175,180,.13)');g.addColorStop(1,'rgba(190,175,180,0)');cx.fillStyle=g;cx.fillRect(0,0,W,H)}}
+ if(sn.night){cx.fillStyle=`rgba(6,12,34,${sn.night===1?.42:sn.night*.6})`;cx.fillRect(0,0,W,H);glow(P.x,P.y-hs*.4,hs*1.7,'150,170,190',.2)}
  if(!busy)for(const s of spots())mark(s.x,s.img?s.y-sn.h(s.y)*s.s*.5:s.y-20,s===near);
  cx.font='700 19px "Noto Sans TC",sans-serif';cx.textAlign='center';
- for(const e of sn.ex){const y=e.y-14+Math.sin(now*3)*3,t=e.gate&&clues()<2?'？？？':e.t,w=cx.measureText(t).width+24;cx.fillStyle='rgba(9,17,20,.86)';rr(e.x-w/2,y-15,w,30,8);cx.fill();cx.fillStyle=e.gate&&!(enough()&&clues()>1)?'#8fa3a8':'#ffc7ab';cx.fillText(t,e.x,y+7)}
+ for(const e of sn.ex){const y=e.y-14+Math.sin(now*3)*3,shut=S.ep>1?!open1(e):e.gate&&clues()<2,t=shut?'？？？':e.t,w=cx.measureText(t).width+24;cx.fillStyle='rgba(9,17,20,.86)';rr(e.x-w/2,y-15,w,30,8);cx.fill();cx.fillStyle=shut||(e.gate||e.full)&&!full()?'#8fa3a8':'#ffc7ab';cx.fillText(t,e.x,y+7)}
  if(P.tx!=null){cx.strokeStyle='#ffb48a';cx.lineWidth=2;cx.beginPath();cx.ellipse(P.tx,P.ty,14,6,0,0,TAU);cx.stroke()}
- cx.restore();vig();
+ cx.restore();if(sn.rain)rain();vig();
 }
 const rr=(x,y,w,h,r)=>{cx.beginPath();cx.roundRect?cx.roundRect(x,y,w,h,r):cx.rect(x,y,w,h)};
 function glow(x,y,r,c,a){const f=a*(.8+.2*Math.sin(now*6+x));const g=cx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,`rgba(${c},${f})`);g.addColorStop(1,`rgba(${c},0)`);cx.save();cx.globalCompositeOperation='lighter';cx.fillStyle=g;cx.fillRect(x-r,y-r,2*r,2*r);cx.restore()}
 function mark(x,y,on){const p=(now*1.1)%1;cx.save();cx.strokeStyle=`rgba(255,176,120,${1-p})`;cx.lineWidth=3;cx.beginPath();cx.arc(x,y,9+p*17,0,TAU);cx.stroke();cx.fillStyle=on?'#ff6a3d':'#ffd9c2';cx.beginPath();cx.arc(x,y,on?9:6,0,TAU);cx.fill();cx.restore()}
+function pawp(x,y){glow(x,y,46,'160,220,255',.45);cx.save();cx.translate(x,y);cx.fillStyle='#0d1518';[[0,3,8,6],[-9,-5,3.4,4.4],[-3,-9,3.4,4.6],[4,-9,3.4,4.6],[10,-5,3.4,4.4]].forEach(([a,b,c,d])=>{cx.beginPath();cx.ellipse(a,b*.7,c,d*.8,0,0,TAU);cx.fill()});cx.restore()}
+function rain(){cx.strokeStyle='rgba(190,215,230,.28)';cx.lineWidth=1.3;cx.beginPath();for(let i=0;i<90;i++){const s=600+i%7*70,x=(i*137.5+now*40)%(cw+80)-40,y=(i*89+now*s)%(ch+60)-30;cx.moveTo(x,y);cx.lineTo(x-5,y+19)}cx.stroke()}
 function paper(x,y){glow(x,y-6,70,'255,214,150',.5);cx.save();cx.translate(x,y);cx.rotate(-.18);cx.fillStyle='#efe2c4';cx.beginPath();[[-26,-14],[24,-16],[20,-6],[27,2],[21,12],[-24,14]].forEach((p,i)=>i?cx.lineTo(...p):cx.moveTo(...p));cx.fill();cx.strokeStyle='#8a6d4a';cx.lineWidth=2;cx.beginPath();cx.moveTo(-18,-6);cx.lineTo(8,-7);cx.moveTo(-18,2);cx.lineTo(12,1);cx.stroke();cx.restore()}
 function vig(){const g=cx.createRadialGradient(cw/2,ch*.55,Math.min(cw,ch)*.35,cw/2,ch*.55,Math.max(cw,ch)*.72);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.55)');cx.fillStyle=g;cx.fillRect(0,0,cw,ch);if(S.hp===1&&!BT){cx.fillStyle=`rgba(200,20,20,${.07+.05*Math.sin(now*5)})`;cx.fillRect(0,0,cw,ch)}}
 function drawBT(){
  const side=ch<560&&cw>ch,mx=side?cw*.23:cw/2,b=BT,av=side?ch-14:Math.min(ch,Math.max(170,($('qz').firstElementChild?$('qz').firstElementChild.getBoundingClientRect().top:ch)-$('stage').getBoundingClientRect().top)),im=IMG[b.im],sx=b.hurt>0?(Math.random()-.5)*20*b.hurt:0;
- const s2=Math.max(cw/W,ch/H)*1.12;cx.save();cx.translate(sx,0);cx.drawImage(IMG[S.scene],cw/2-W*s2/2,ch/2-H*s2*.55,W*s2,H*s2);cx.fillStyle='rgba(4,9,12,.5)';cx.fillRect(-20,0,cw+40,ch);
+ const s2=Math.max(cw/W,ch/H)*1.12;cx.save();cx.translate(sx,0);cx.drawImage(IMG[cur().bg||S.scene],cw/2-W*s2/2,ch/2-H*s2*.55,W*s2,H*s2);cx.fillStyle='rgba(4,9,12,.5)';cx.fillRect(-20,0,cw+40,ch);
  const top=Math.max(64,$('hud').getBoundingClientRect().bottom-$('stage').getBoundingClientRect().top+48),room=av-top,h=room*(.82+b.p*1.5),y=top+h+Math.sin(now*3)*3;
  glow(mx,top+room*.35,room*(.7+b.p*.5),b.im==='Z3'?'150,70,255':b.im==='Z2'?'255,80,30':'120,170,180',.33);
  const die=b.die?Math.max(0,1-b.die*1.6):1;spr(im,mx+Math.sin(now*1.7)*6,y+(b.hit?-6:0),h,{rot:Math.sin(now*2.1)*.03+(b.hit?.09:0)+(1-die)*.5,a:die});
@@ -114,20 +116,20 @@ function drawBT(){
 let lt=0;function loop(t){const dt=Math.min(.05,(t-lt)/1000||0);lt=t;now+=dt;requestAnimationFrame(loop);if(!paused)step(dt);draw()}
 
 /* ---------- 介面 ---------- */
-const clues=()=>(S.fl.c1?1:0)+(S.fl.c2?1:0);
+const clues=()=>(S.fl.c1?1:0)+(S.fl.c2?1:0)+(S.fl.c3?1:0),clueN=()=>S.ep>1?3:2;
 function pw(){if(!S.pw)S.pw=shuf(WORDS.filter(w=>!w.ph&&w.id.length<10).map(w=>w.id)).slice(0,2);return S.pw}
-const enough=()=>Object.keys(NEED).every(k=>S.sup[k]>=NEED[k]);
-function goal(){const f=S.fl;if(S.done)return'第 1 集完成。可以守夜練習，或到登記桌看成果卡。';switch(S.scene){case'B1':return'搜一搜教室，再從前門到走廊。';case'S1':return f.s1?'可以搜書包和櫃子，再從樓梯口離開學校。':'小心！樓梯口有東西靠近。';case'B4':return clues()<2?`避難所在哪裡？${!f.c1&&!f.c2?'到超商和藥局找線索和物資':f.c1?'藥局還有一條線索':'超商還有一條線索'}。`:enough()?'線索和物資都齊了！往前走到體育館。':'知道體育館在哪了。再去超商和藥局，把物資收集滿。';case'B3':return!f.gen?'太暗了，看不到線索。先啟動發電機。':!f.c1?'燈亮了！地上有一張撕破的紙。':'搜刮食物、水和電池。倉庫裡還有更多。';case'S2':return f.c2?'搜尋急救包。後門有密碼鎖。':'地上有一張撕破的紙。也別忘了找急救包。';default:return''}}
+const enough=()=>full();
+function goal(){if(S.ep>1)return S.done?`第 ${S.ep} 集完成。`:EPS[S.ep].goal();const f=S.fl;if(S.done)return'第 1 集完成。可以守夜練習，或到登記桌看成果卡。';switch(S.scene){case'B1':return'搜一搜教室，再從前門到走廊。';case'S1':return f.s1?'可以搜書包和櫃子，再從樓梯口離開學校。':'小心！樓梯口有東西靠近。';case'B4':return clues()<2?`避難所在哪裡？${!f.c1&&!f.c2?'到超商和藥局找線索和物資':f.c1?'藥局還有一條線索':'超商還有一條線索'}。`:enough()?'線索和物資都齊了！往前走到體育館。':'知道體育館在哪了。再去超商和藥局，把物資收集滿。';case'B3':return!f.gen?'太暗了，看不到線索。先啟動發電機。':!f.c1?'燈亮了！地上有一張撕破的紙。':'搜刮食物、水和電池。倉庫裡還有更多。';case'S2':return f.c2?'搜尋急救包。後門有密碼鎖。':'地上有一張撕破的紙。也別忘了找急救包。';default:return''}}
 function hud(){$('hp').innerHTML=[0,1,2].map(i=>`<i class="${i<S.hp?'':'x'}"></i>`).join('');$('hp').title='生命 '+S.hp;
- $('sup').innerHTML=Object.keys(SUP).map(k=>`<span title="${SUP[k][0]}"><img src="art/${SUP[k][1]}.webp" alt="${SUP[k][0]}">${S.done?S.sup[k]:`<b class="${S.sup[k]>=NEED[k]?'full':''}">${S.sup[k]}</b><i class="need" style="font-style:normal">/${NEED[k]}</i>`}</span>`).join('');
- $('clue').textContent=`線索 ${clues()}／2`;$('clue').classList.toggle('hide',!S.fl.b4||!!S.done);$('medB').classList.toggle('hide',!(S.hp<3&&S.sup.m>0&&!busy));$('goal').textContent=goal();$('goal').classList.toggle('hide',busy);$('pad').classList.toggle('mut',busy)}
+ const nd=need();$('sup').innerHTML=Object.keys(SUP).filter(k=>S.ep<2||nd[k]).map(k=>`<span title="${SUP[k][0]}"><img src="art/${SUP[k][1]}.webp" alt="${SUP[k][0]}">${S.done?S.sup[k]:`<b class="${S.sup[k]>=nd[k]?'full':''}">${S.sup[k]}</b><i class="need" style="font-style:normal">/${nd[k]}</i>`}</span>`).join('');
+ $('clue').textContent=`線索 ${clues()}／${clueN()}`;$('clue').classList.toggle('hide',S.ep<2&&!S.fl.b4||!!S.done);$('medB').classList.toggle('hide',!(S.hp<3&&S.sup.m>0&&!busy));$('goal').textContent=goal();$('goal').classList.toggle('hide',busy);$('pad').classList.toggle('mut',busy)}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 let tt=0;function toast(h,ms=1500){const t=$('toast');t.innerHTML=h;t.classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>t.classList.add('hide'),ms);return wait(ms*.75)}
 async function gain(k,n=1){S.sup[k]=Math.min(9,S.sup[k]+n);AU.play('pick');hud();await toast(`<img src="art/${SUP[k][1]}.webp" alt="">獲得 ${SUP[k][0]} ×${n}`)}
 async function run(fn){if(busy)return;busy=true;P.tx=null;near=null;$('act').classList.add('hide');hud();try{await fn()}catch(e){if(e instanceof Fail)await fail();else console.error(e)}BT=null;closeQ();closeD();busy=false;save();hud();mood()}
-function clueCard(){const f=S.fl,p=pw(),w=i=>f['c'+(i+1)]?`<b style="font-size:22px">${esc(p[i])}</b>　${esc(BY[p[i]].zh)}`:'還沒找到';
+function clueCard(){if(S.ep>1)return modal(`<h2>找到的線索 ${clues()}／3</h2>${CLU[S.ep].map((t,i)=>`<p>${i+1}. ${S.fl['c'+(i+1)]?esc(t):'還沒找到'}</p>`).join('')}<div class="st"><button class="btn" data-x>${clues()>2?'知道了':'繼續找'}</button></div>`);const f=S.fl,p=pw(),w=i=>f['c'+(i+1)]?`<b style="font-size:22px">${esc(p[i])}</b>　${esc(BY[p[i]].zh)}`:'還沒找到';
  return modal(`<h2>找到的線索 ${clues()}／2</h2><svg viewBox="0 0 300 170" role="img" aria-label="避難地圖" style="width:100%;max-height:34vh;display:block;margin:6px 0 10px"><rect x="1" y="1" width="298" height="168" rx="8" fill="none" stroke="#5d7279" stroke-dasharray="6 6"/><clipPath id="hl"><path d="M0 0H152L143 30L158 62L144 96L157 130L148 170H0Z"/></clipPath><clipPath id="hr"><path d="M156 0H300V170H152L161 130L148 96L162 62L147 30Z"/></clipPath>${[f.c1&&'hl',f.c2&&'hr'].filter(Boolean).map(c=>`<g clip-path="url(#${c})"><rect width="300" height="170" rx="8" fill="#efe2c4"/><path d="M0 128H215V60" fill="none" stroke="#c9b48c" stroke-width="22"/><path d="M20 128H215V84" fill="none" stroke="#b8402a" stroke-width="4" stroke-dasharray="9 7"/><g font-size="15" font-weight="700" fill="#4b3a26" text-anchor="middle"><rect x="38" y="72" width="60" height="36" rx="4" fill="#d6c39b"/><text x="68" y="95">超商</text><rect x="238" y="110" width="52" height="36" rx="4" fill="#d6c39b"/><text x="264" y="133">藥局</text><circle cx="215" cy="46" r="32" fill="none" stroke="#b8402a" stroke-width="5"/><text x="215" y="51">體育館</text></g></g>`).join('')}</svg><p>大門密碼的第 1 個字：${w(0)}</p><p>大門密碼的第 2 個字：${w(1)}</p><p>把密碼記起來，開門時要自己拼出來。</p><div class="st"><button class="btn" data-x>${clues()>1?'記住了':'繼續找'}</button></div>`)}
-function mood(){AU.bgm(BT?BT.bg||'fight':{B2:'safe',B4:'street'}[S.scene]||'suspense')}
+function mood(){AU.rain&&AU.rain(!!cur().rain&&!S.done);AU.bgm(BT?BT.bg||'fight':cur().mus||{B2:'safe',B4:'street'}[S.scene]||'suspense')}
 
 /* ---------- 對話 ---------- */
 function face(w,e=0){const im=w==='me'?(S.g?'C2':'C1'):POR[w],p=$('por');if(!im){p.style.visibility='hidden';return}const s='art/'+im+'_'+e+'.webp';p.style.visibility='';if(p.dataset.w!==w){p.classList.remove('in');void p.offsetWidth;p.classList.add('in')}p.dataset.w=w;p.src=s}
@@ -188,9 +190,9 @@ const askOne=async(kind,pool,head)=>{const ok=await sheet({...make(kind,pick(poo
 async function battle(im,n,nmz,pool){BT={im,mx:n,hp:n,p:0,hit:0,hurt:0,nm:nmz,bg:im==='Z3'||n>=5?'boss':'fight'};AU.play('groan');AU.bgm(BT.bg);closeD();hud();await wait(700);while(BT.hp>0){await askOne('sen',pool,`再答對 ${BT.hp} 題擊退`);if(BT.hp>0&&Math.random()<.4)AU.play('groan')}BT.die=.01;AU.play('win');await wait(650);BT=null;mood()}
 
 /* ---------- 場景流程 ---------- */
-function place(id,x,y,d='u'){S.scene=id;P.x=x;P.y=y;P.d=d;P.tx=null;P.mv=0;armed=false;const h=SCN[id].h(y),dy=d==='u'?1:-1;trail=[];for(let i=0;i<60;i++){const[a,b]=clampP(SCN[id].poly,x-i*3.1,y+i*dy*1.2);trail.push({x:a,y:b,d})}Zs=[];camx=Math.max(0,Math.min(W-cw/sc,x-cw/sc/2));camy=Math.max(0,Math.min(H-ch/sc,y-ch/sc*.62));mood()}
+function place(id,x,y,d='u'){S.scene=id;P.x=x;P.y=y;P.d=d;P.tx=null;P.auto=null;P.mv=0;armed=false;const h=SCN[id].h(y),dy=d==='u'?1:-1;trail=[];for(let i=0;i<60;i++){const[a,b]=clampP(SCN[id].poly,x-i*3.1,y+i*dy*1.2);trail.push({x:a,y:b,d})}Zs=[];camx=Math.max(0,Math.min(W-cw/sc,x-cw/sc/2));camy=Math.max(0,Math.min(H-ch/sc,y-ch/sc*.62));mood()}
 async function fade(fn){const v=$('app');v.style.transition='opacity .25s';v.style.opacity=0;await wait(260);await fn();v.style.opacity=1;await wait(200)}
-async function leave(e){
+async function leave(e){if(S.ep>1)return epLeave(e);
  if(S.scene==='B1'&&!(S.sr.b1a&&S.sr.b1b)){await talk([['su',0,'急什麼？教室裡還有東西沒搜。發亮的地方都去看看。']]);[P.x,P.y]=[730,440];return}
  if(S.scene==='S1'&&e.to==='B4'&&!S.fl.s1)return;
  if(e.gate)return gate();
@@ -207,6 +209,9 @@ async function enter(from){hud();const f=S.fl;
  if(S.scene==='S2'&&!f.s2){await talk([['ye',1,'這裡是我的主場。不過藥不能亂拿。'],['q','d6'],['ye',1,'沒過期！紙箱和藥櫃都搜一搜吧。']]);f.s2=1}
  save()}
 async function use(s){return run(async()=>{
+ if(s.full&&!full()){return talk([['su',0,`還不行。物資不夠撐到天亮：${Object.keys(need()).filter(k=>S.sup[k]<need()[k]).map(k=>`${SUP[k][0]}還差 ${need()[k]-S.sup[k]}`).join('、')}。`]])}
+ if(s.fn)return s.fn();
+ if(S.ep>1&&s.kind==='clue')return epClue(s);
  if(s.kind==='gen'){await talk([['ye',0,'把電線接對，燈就會亮。英文和中文要配成一對。']]);const ids=[];while(ids.length<5){const i=pick(WORDS.map(w=>w.id).filter(x=>!ids.includes(x)&&!ids.some(y=>same(x,y))));ids.push(i)}const ok=await match(ids);if(S.hp<=0)throw new Fail;if(ok){S.fl.gen=1;AU.play('win');await gain('b')}else await toast('線接錯了，再試一次。');return}
  if(s.kind==='ware'){const c=await choose('su',0,'倉庫裡物資最多，但裡面有聲音，是跑得很快的那種。要進去嗎？',['進去拼一把','先不要']);closeD();if(c)return;AU.play('door');await battle('Z2',3,'奔跑者');S.sr.ware=1;await gain('f',2);await gain('w',2);return}
  if(s.kind==='iron'){await talk([['ye',0,'後門用密碼鎖住了。裡面應該有更多急救包。拼對單字就能打開。']]);if(await askOne('spell',WORDS.filter(w=>!w.ph).map(w=>w.id),'密碼鎖')){S.sr.iron=1;AU.play('door');await gain('m',2)}else await toast('密碼錯誤，換一題再試試。');return}
@@ -215,11 +220,11 @@ async function use(s){return run(async()=>{
  if(s.kind==='camp'){const c=await choose(null,0,'提燈旁很安全。複習 3 題，就能把生命補滿。',['開始複習','離開']);closeD();if(c)return;const bad=WORDS.filter(w=>S.w[w.id]&&!S.w[w.id][2]).map(w=>w.id);S.hp=Math.max(S.hp,1)+3;for(let i=0;i<3;i++)await sheet({...make(KS[ki++%4],pick(bad.length>2?bad:null)),head:`複習 ${i+1}／3`});S.hp=3;await toast('休息好了，生命補滿！');return}
  if(s.kind==='card')return showEnd();
  if(s.kind==='night')return night();
- S.sr[s.k]=1;const ok=await askOne(KS[ki++%4],null,s.t);if(ok){const n=S.run>0&&S.run%3===0?2:1;if(n>1)await toast(`連續答對 ${S.run} 題，物資加倍！`,1100);await gain(s.g,n)}else await toast('手滑了，什麼都沒拿到。')})}
+ S.sr[s.k]=1;const ok=await askOne(KS[ki++%4],null,s.t);if(ok){const n=S.run>0&&S.run%3===0?2:1;if(n>1)await toast(`連續答對 ${S.run} 題，物資加倍！`,1100);await gain(s.g,n)}else await toast('手滑了，什麼都沒拿到。');if(S.ep>1&&!full())refill()})}
 async function gate(){
  [P.x,P.y]=[677,455];P.d='u';
  if(clues()<2)return talk([['su',0,'霧太濃了，看不到路。不知道避難所在哪裡就往前衝，等於送死。'],['ye',0,`${!S.fl.c1&&!S.fl.c2?'先去超商和藥局':S.fl.c1?'藥局還沒找過，先去那裡':'超商還沒找過，先去那裡'}找線索吧。`]]);
- if(!enough()){const m=Object.keys(NEED).filter(k=>S.sup[k]<NEED[k]).map(k=>`${SUP[k][0]}還差 ${NEED[k]-S.sup[k]}`).join('、');return talk([['su',0,`物資不夠，體育館不會讓我們進去。${m}。`]])}
+ if(!enough()){const m=Object.keys(need()).filter(k=>S.sup[k]<need()[k]).map(k=>`${SUP[k][0]}還差 ${need()[k]-S.sup[k]}`).join('、');return talk([['su',0,`物資不夠，體育館不會讓我們進去。${m}。`]])}
  const f=S.fl;const c=await choose('su',0,f.z2?'只差最後一段路了。再衝一次？':'體育館就在霧的後面。準備好了嗎？',['衝！','再準備一下']);closeD();if(c)return;S.hp=3;hud();
  if(!f.z2){await talk(['groan',['ye',2,'霧裡有東西……牠跑得好快！']]);await battle('Z2',5,'奔跑者');f.z2=1;save()}
  const bad=WORDS.filter(w=>S.w[w.id]&&S.w[w.id][1]<S.w[w.id][0]).map(w=>w.id);
@@ -229,13 +234,13 @@ async function gate(){
  AU.play('door');await fade(()=>place('B2',...SCN.B2.in,'u'));hud();save();await arrive()}
 async function arrive(){
  await talk([['lei',3,'站住！把手舉起來！'],['q','d7'],['lei',1,'……能說話，是活人。進來吧。'],['ye',1,'太好了，我們得救了！'],['me',1,'安全了……終於安全了。'],['q','d8'],['me',1,'疫苗？真的有疫苗！'],['su',0,'（小聲）他在說謊。你看，他的手在抖。'],[null,0,'半夜，大家都睡了。你脖子上的無線電，突然自己亮了。'],'noise',['radio',0,"Don't trust... the..."],'noise',[null,0,'是一個女人的聲音。最後一個字，被雜音蓋掉了。'],[null,0,'你抬起頭。雷隊長站在黑暗裡，正看著你的無線電。'],[null,0,'第 1 集　完']]);
- const a=S.log.length,o=[...S.log].filter(x=>x==='1').length;S.cp='B2';S.done={ok:o,all:a,fails:S.fails,t:Math.round(S.t),d:stamp(),bad:WORDS.map((w,i)=>S.w[w.id]&&!S.w[w.id][2]?i:-1).filter(i=>i>=0)};S.hp=3;save();AU.play('win');showEnd()}
+ S.cp='B2';finish()}
 async function fail(){closeQ();closeD();const z=BT;BT=null;AU.play('groan');AU.bgm('');
  if(MODE==='night')return;
  S.fails++;if(S.fails%2===0)S.easy=1;const bad=WORDS.filter(w=>S.w[w.id]&&!S.w[w.id][2]).slice(0,6);for(const k in S.sup)S.sup[k]=Math.max(0,S.sup[k]-1);
  for(const s of Object.values(SCN).flatMap(x=>x.sp))if(s.g)delete S.sr[s.k];if(S.cp==='B1')S.sr={};
- await modal(`<h2>你被包圍了！</h2><p>夥伴拼命把你拖回${S.cp==='B1'?'教室':'騎樓的臨時據點'}。每種物資掉了 1 個，重新收集再出發吧。</p>${bad.length?`<p><b>先記住這些字：</b><br>${bad.map(w=>`${esc(w.id)}　${esc(w.zh)}`).join('<br>')}</p>`:''}<div class="st"><button class="btn" data-x>站起來</button></div>`);
- S.hp=3;const c=S.cp;await fade(()=>place(c,...(c==='B4'?[672,690]:SCN[c].in),'d'))}
+ await modal(`<h2>你被包圍了！</h2><p>夥伴拼命把你拖回${S.ep>1?'安全的地方':S.cp==='B1'?'教室':'騎樓的臨時據點'}。每種物資掉了 1 個，重新收集再出發吧。</p>${bad.length?`<p><b>先記住這些字：</b><br>${bad.map(w=>`${esc(w.id)}　${esc(w.zh)}`).join('<br>')}</p>`:''}<div class="st"><button class="btn" data-x>站起來</button></div>`);
+ S.hp=3;const c=S.cp;await fade(()=>S.ep>1?place(...EPS[S.ep].at,'d'):place(c,...(c==='B4'?[672,690]:SCN[c].in),'d'))}
 async function night(){MODE='night';const c=await choose(null,0,'守夜練習：10 題，喪屍會一直來。答錯 3 題就結束。不會影響成果卡的分數。',['開始守夜','離開']);closeD();if(c){MODE='';return}
  S.hp=3;hud();let n=0;try{for(let k=0;k<5;k++){const im=['Z1','Z2','Z1','Z3','Z2'][k];BT={im,mx:2,hp:2,p:0,hit:0,hurt:0,nm:{Z1:'遊蕩者',Z2:'奔跑者',Z3:'變異喪屍'}[im]};AU.bgm(k>2?'boss':'fight');AU.play('groan');await wait(500);while(BT.hp>0){if(await askOne(['sen','sen','spell'][(n+k)%3],null,`守夜 ${n}／10`))n++}BT.die=.01;await wait(500)}}catch(e){if(!(e instanceof Fail))throw e}
  BT=null;MODE='';S.hp=3;S.best=Math.max(S.best,n);closeQ();mood();await modal(`<h2>${n>=10?'天亮了，全員平安！':'防線被突破了'}</h2><p>這次守住 ${n} 題，最高紀錄 ${S.best} 題。</p><div class="st"><button class="btn" data-x>回到體育館</button></div>`)}
@@ -244,24 +249,33 @@ async function night(){MODE='night';const c=await choose(null,0,'守夜練習：
 const stamp=()=>{const d=new Date,p=n=>String(n).padStart(2,'0');return`${d.getFullYear()}/${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`};
 function vcode(...a){const s='零號·L5·'+a.join('|')+'·dawn';let h=2166136261,k=5381;for(const c of s){const n=c.codePointAt(0);h=Math.imul(h^n,16777619)>>>0;k=(Math.imul(k,33)^n)>>>0}const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let o='';for(let i=0;i<3;i++)o+=A[(h>>>(i*5+3))&31]+A[(k>>>(i*5+2))&31];return o}
 // QR code 內容：DAWN1|姓名|分數|答對|總題數|退回|完成時間|秒數|最後仍答錯的字|簽章
+// QR code 內容：DAWN2|版本|部|姓名|分數|答對|總題數|退回|完成時間|秒數|還不熟的字|簽章
 const sign=a=>vcode('qr',...a)+vcode(...a,'qr2');
-function qrSVG(d,p){const a=[S.name.replace(/\|/g,' '),p,d.ok,d.all,d.fails,d.d,d.t,(d.bad||[]).join('.')];qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];const q=qrcode(0,'M');q.addData(['DAWN1',...a,sign(a)].join('|'),'Byte');q.make();const n=q.getModuleCount();let s='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x)){let w=1;while(x+w<n&&q.isDark(y,x+w))w++;s+=`M${x} ${y}h${w}v1h-${w}z`;x+=w-1}return`<svg viewBox="-3 -3 ${n+6} ${n+6}" shape-rendering="crispEdges" role="img" aria-label="成績 QR code"><rect x="-3" y="-3" width="${n+6}" height="${n+6}" fill="#fff"/><path d="${s}" fill="#000"/></svg>`}
+function qrSVG(d,p){const a=[VER.id,VER.part,S.name.replace(/\|/g,' '),p,d.ok,d.all,d.fails,d.d,d.t,d.bad.slice(0,40).join('.')];qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];const q=qrcode(0,'M');q.addData(['DAWN2',...a,sign(a)].join('|'),'Byte');q.make();const n=q.getModuleCount();let s='';for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(q.isDark(y,x)){let w=1;while(x+w<n&&q.isDark(y,x+w))w++;s+=`M${x} ${y}h${w}v1h-${w}z`;x+=w-1}return`<svg viewBox="-3 -3 ${n+6} ${n+6}" shape-rendering="crispEdges" role="img" aria-label="成績 QR code"><rect x="-3" y="-3" width="${n+6}" height="${n+6}" fill="#fff"/><path d="${s}" fill="#000"/></svg>`}
 const rank=p=>p>=90?'零號曙光':p>=75?'末日先鋒':p>=60?'暗夜行者':'倖存見習生';
-function showEnd(){const d=S.done,p=Math.round(100*d.ok/d.all),e=$('end');AU.bgm('safe');
- e.innerHTML=`<div id="card"><div class="wm">${Array(40).fill(`<span>${esc(S.name)} ${d.d}</span>`).join('')}</div><div style="font-weight:700">末日黎明　第 1 集：爆發</div><div class="qr"><div><div class="rk">${rank(p)}</div><div class="sc">${p}<small> 分</small></div></div>${qrSVG(d,p)}</div>
- <div class="kv"><span>姓名</span><b>${esc(S.name)}</b><span>答對／總題數</span><b>${d.ok}／${d.all}</b><span>退回據點</span><b>${d.fails} 次</b><span>遊玩時間</span><b>${Math.floor(d.t/60)} 分 ${d.t%60} 秒</b><span>完成時間</span><b>${d.d}</b></div>
- <div style="font-weight:700;font-size:14px">作答紀錄</div><div class="lg">${[...S.log.slice(0,d.all)].map(c=>`<i class="${c==='1'?'':'n'}"></i>`).join('')}</div>
- <div class="wd">${WORDS.map((w,i)=>`<span class="${(d.bad||[]).includes(i)?'n':''}">${esc(w.id)}</span>`).join('')}</div>
- <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><span style="font-size:14px;color:var(--mut)">成績驗證碼</span><span class="cd">${vcode(S.name,p,d.ok,d.all,d.fails,d.d)}</span></div></div>
- <div class="f" style="padding:0 16px 30px"><p style="margin:0;text-align:center">截圖上面整張卡片，就可以交作業。右上角的 QR code 一定要拍到。</p><button class="btn" id="e1">回體育館，守夜練習</button><button class="btn g" id="e2">重新挑戰第 1 集</button></div>`;
- e.style.padding='0 14px';e.classList.remove('hide');e.scrollTop=0;$('e1').onclick=()=>{e.classList.add('hide');mood()};$('e2').onclick=async()=>{const n=S.name,g=S.g,w=S.w,b=S.best;S=fresh();S.name=n;S.g=g;S.best=b;for(const k in w)S.w[k]=[0,0,1,w[k][3]];e.classList.add('hide');begin()}}
+const pct=r=>Math.round(100*r.ok/r.all),mmss=t=>`${Math.floor(t/60)} 分 ${t%60} 秒`;
+function showEnd(){const e=$('end'),n=doneN(),all=n>=4;AU.bgm('safe');if(AU.rain)AU.rain(false);
+ const rows=[1,2,3,4].map(i=>{const r=S.res[i],b=S.base&&i<=S.base.n;return`<span>第 ${i} 集　${EPS[i].t}</span><b>${r?`${pct(r)} 分（${r.ok}／${r.all}）`:b?'已完成':'還沒玩'}</b>`}).join('');
+ const re=[1,2,3,4].filter(i=>S.res[i]).map(i=>`<button class="btn g" data-re="${i}">重玩第 ${i} 集</button>`).join('');
+ if(all){const d=total(),p=pct(d),bad=d.bad.map(i=>WORDS[i].id);
+  e.innerHTML=`<div id="card"><div class="wm">${Array(40).fill(`<span>${esc(S.name)} ${d.d}</span>`).join('')}</div><div style="font-weight:700">末日黎明　${VER.pt}（${VER.name}）</div><div class="qr"><div><div class="rk">${rank(p)}</div><div class="sc">${p}<small> 分</small></div></div>${qrSVG(d,p)}</div>
+ <div class="kv"><span>姓名</span><b>${esc(S.name)}</b><span>答對／總題數</span><b>${d.ok}／${d.all}</b><span>退回據點</span><b>${d.fails} 次</b>${d.t?`<span>遊玩時間</span><b>${mmss(d.t)}</b>`:''}<span>完成時間</span><b>${d.d}</b>${rows}</div>
+ <div style="font-weight:700;font-size:14px;margin-top:8px">還不熟的字</div><div class="wd">${bad.length?bad.slice(0,18).map(w=>`<span class="n">${esc(w)}</span>`).join('')+(bad.length>18?`<span class="n">還有 ${bad.length-18} 個</span>`:''):'<span>全部都熟了！</span>'}</div>
+ <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><span style="font-size:14px;color:var(--mut)">存檔密碼</span><span class="cd">${shortCode()}</span></div></div>
+ <div class="f" style="padding:0 16px 30px"><p style="margin:0;text-align:center">截圖上面整張卡片，就可以交作業。右上角的 QR code 一定要拍到。</p><p style="margin:0;text-align:center;color:var(--mut)">重玩可以提高分數，每一集都保留最高分。</p><button class="btn" data-n="1">守夜練習（不影響分數）</button>${re}</div>`}
+ else{const r=S.done&&S.done.all?S.done:S.res[S.ep],x=n+1;
+  e.innerHTML=`<div id="card"><div style="font-weight:700">第 ${S.ep} 集　${EPS[S.ep].t}</div><div class="rk">本集小結</div>${r?`<div class="sc">${pct(r)}<small> 分</small></div>`:''}<div class="kv">${r?`<span>答對／總題數</span><b>${r.ok}／${r.all}</b><span>退回據點</span><b>${r.fails} 次</b>`:''}${rows}</div>
+ ${r&&r.bad.length?`<div style="font-weight:700;font-size:14px;margin-top:8px">還不熟的字，下一集會再出現</div><div class="wd">${r.bad.slice(0,18).map(i=>`<span class="n">${esc(WORDS[i].id)}</span>`).join('')}</div>`:''}
+ <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><span style="font-size:14px;color:var(--mut)">存檔密碼（換手機用）</span><span class="cd">${n?shortCode():''}</span></div></div>
+ <div class="f" style="padding:0 16px 30px"><p style="margin:0;text-align:center;font-weight:700;color:#ffd0b4">還不用截圖。玩完第 4 集，才會出現要交的成果卡。</p><button class="btn" data-re="${x}">前往第 ${x} 集：${EPS[x].t}</button>${re}</div>`}
+ e.style.padding='0 14px';e.classList.remove('hide');e.scrollTop=0;const nb=e.querySelector('[data-n]');if(nb)nb.onclick=async()=>{e.classList.add('hide');await run(night);showEnd()};e.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>startEp(+b.dataset.re))}
 
 /* ---------- 選單 ---------- */
 function modal(h){return new Promise(r=>{paused=true;const m=$('md');m.innerHTML=`<div class="md"><div class="c">${h}</div></div>`;const x=v=>{m.innerHTML='';paused=false;r(v)};m.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>x(b.dataset.x))})}
 async function menu(){const v=await modal(`<h2>選單</h2><div class="st"><button class="btn" data-x="">繼續遊戲</button><button class="btn g" data-x="s">聲音：${AU.on?'開':'關'}</button>${APP()?'':'<button class="btn g" data-x="f">全螢幕</button>'}<button class="btn g" data-x="h">怎麼玩</button><button class="btn g" data-x="c">存檔密碼（換裝置用）</button><button class="btn g" data-x="t">回到標題</button></div>`);
  if(v==='s'){AU.toggle();menu()}if(v==='h')help();if(v==='f')fsBtn();if(v==='t'){save();location.reload()}
- if(v==='c'){save();const p=modal(`<h2>存檔密碼</h2><p>把整段複製起來，傳給自己或貼在備忘錄。換手機或電腦時，在標題畫面按「我有存檔密碼」貼上。</p><textarea readonly id="cd1">${enc(S)}</textarea><div class="st"><button class="btn" id="cpy">複製</button><button class="btn g" data-x>關閉</button></div>`);$('cpy').onclick=()=>{const t=$('cd1');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>$('cpy').textContent='已複製',()=>{$('cpy').textContent=document.execCommand('copy')?'已複製':'請長按文字手動複製'})};await p}}
-const help=()=>modal(`<h2>怎麼玩</h2><p>推右下角的圓形搖桿走路，也可以直接點地板。用電腦的話，鍵盤方向鍵也能走。發亮的圓圈可以調查，答對就拿到物資。</p><p>遇到喪屍要在時間內答題。答對射出一箭，答錯扣一顆心。三顆心都沒了，會退回據點。</p><p>沒有人知道避難所在哪裡。到各個地方找齊線索，再集滿食物 4、水 4、急救包 3、電池 2，才能前進。急救包也可以用來補一顆心。</p><div class="st"><button class="btn" data-x>知道了</button></div>`);
+ if(v==='c'){save();await modal(doneN()?`<h2>存檔密碼</h2><p style="font-size:30px;font-weight:900;letter-spacing:.06em;text-align:center;margin:14px 0">${shortCode()}</p><p>截圖或抄下來。換手機時，在封面按「我有存檔密碼」，輸入<b>一樣的姓名</b>和這 10 碼，就會從第 ${Math.min(4,doneN()+1)} 集開始。</p><div class="st"><button class="btn" data-x>知道了</button></div>`:'<h2>存檔密碼</h2><p>玩完第 1 集，就會有 10 碼的存檔密碼。同一支手機的進度會自動保留，不用輸入。</p><div class="st"><button class="btn" data-x>知道了</button></div>')}}
+const help=()=>modal(`<h2>怎麼玩</h2><p>推右下角的圓形搖桿走路，也可以直接點地板。用電腦的話，鍵盤方向鍵也能走。發亮的圓圈可以調查，答對就拿到物資。</p><p>遇到喪屍要在時間內答題。答對射出一箭，答錯扣一顆心。三顆心都沒了，會退回據點。</p><p>沒有人知道避難所在哪裡。到各個地方找齊線索，再把畫面上方的物資集滿，才能前進。急救包也可以用來補一顆心。</p><div class="st"><button class="btn" data-x>知道了</button></div>`);
 
 /* ---------- 全螢幕 ---------- */
 const DE=document.documentElement,FS=DE.requestFullscreen||DE.webkitRequestFullscreen,IPH=/iPhone|iPod/.test(navigator.userAgent),APP=()=>navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches,isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
@@ -271,14 +285,15 @@ function fsBtn(){if(IPH||!FS)return modal('<h2>iPhone 全螢幕玩法</h2><p>iPh
 if(APP())$('fsB').classList.add('hide');$('fsB').onclick=fsBtn;
 
 /* ---------- 開始 ---------- */
-async function begin(){if(matchMedia('(pointer:coarse)').matches&&!APP())goFS();$('title').classList.add('hide');AU.init();size();place(S.scene,...SCN[S.scene].in,'d');hud();busy=false;
+async function begin(){if(matchMedia('(pointer:coarse)').matches&&!APP())goFS();$('title').classList.add('hide');AU.init();size();$('end').classList.add('hide');place(S.scene,...SCN[S.scene].in,'d');hud();busy=false;if(S.done||doneN()>=4&&!S.fl.in&&S.ep===4&&S.base)return showEnd();
+ if(S.ep>1)return run(async()=>{if(!S.fl.in){S.fl.in=1;await toast(`第 ${S.ep} 集　${EPS[S.ep].t}`,1700);await EPS[S.ep].intro()}});
  run(async()=>{if(!S.fl.in){await help();await talk([[null,0,'星期五，最後一節課。教室前面的廣播喇叭，突然發出刺耳的雜音。'],'noise',[null,0,'雜音停下來以後，全班都安靜了。太安靜了。'],['me',0,'欸，你們怎麼都不講話？'],[null,0,'隔壁的同學張開嘴巴，卻只發出「啊……啊……」的聲音。他的眼睛慢慢變成白色。'],'groan',['me',2,'不會吧……不要靠過來！'],[null,0,'桌椅翻倒，你躲到講桌後面。等你再探出頭，教室裡只剩你一個人。'],'noise',[null,0,'脖子上那台舊無線電，突然亮了。'],['q','d1'],['me',0,'避難所……是英文。我聽得懂，而且腦袋好像突然清醒了。'],['su',0,'喂。你躲在那裡，是打算等牠們來點名嗎？'],['me',2,'哇啊！'],['q','d2'],['su',0,'我是弓箭社的蘇曜。記住，牠們聽不懂人話。能用英文回答的，才是活人。'],['me',3,'所以……英文不好會死？'],['su',1,'會。恭喜你，單字終於派上用場了。'],['su',0,'避難所在哪，我也不知道。校內的出口都封死了，只能從樓梯口上街找。先搜一搜教室。']]);S.fl.in=1;S.fl.su=1}
   else await enter()})}
-function titleUI(){$('cast').innerHTML=['C3_0','C1_3','C2_3','C4_0'].map(f=>`<img src="art/${f}.webp" alt="">`).join('');const o=load();let g=0;if(o){$('cont').classList.remove('hide');$('cont').textContent=`繼續：${o.name}（${SCN[o.scene].n}）`;$('nm').value=o.name}
+function titleUI(){$('cast').innerHTML=['C3_0','C1_3','C2_3','C4_0'].map(f=>`<img src="art/${f}.webp" alt="">`).join('');const o=load();let g=0;if(o){$('cont').classList.remove('hide');$('cont').textContent=`繼續：${o.name}（第 ${o.ep||1} 集　${SCN[o.scene].n}）`;$('nm').value=o.name}
  document.querySelector('.gd').onclick=e=>{const b=e.target.closest('button');if(!b)return;g=+b.dataset.g;document.querySelectorAll('.gd button').forEach(x=>x.classList.toggle('on',x===b))};
  $('cont').onclick=()=>{S={...fresh(),...o};begin()};
  $('go').onclick=async()=>{const n=$('nm').value.trim();if(!n){$('nm').focus();$('nm').placeholder='請先填班級座號和姓名';return}if(o&&(await modal('<h2>要重新開始嗎？</h2><p>這台裝置上有一份進度，重新開始就會蓋掉它。</p><div class="st"><button class="btn" data-x="1">重新開始</button><button class="btn g" data-x="">取消</button></div>'))!=='1')return;S=fresh();S.name=n;S.g=g;save();begin()};
- $('ldB').onclick=()=>{modal('<h2>貼上存檔密碼</h2><textarea id="cd2" aria-label="存檔密碼"></textarea><p id="cde" style="color:var(--bad);margin:6px 0 0"></p><div class="st"><button class="btn" id="cgo">讀取進度</button><button class="btn g" data-x>取消</button></div>');$('cgo').onclick=()=>{try{S=dec($('cd2').value);save();$('md').innerHTML='';paused=false;begin()}catch(e){$('cde').textContent='密碼不完整，請把整段重新複製一次。'}}}}
+ $('ldB').onclick=()=>{modal('<h2>用存檔密碼繼續</h2><div class="f" style="width:100%"><input id="cn" maxlength="14" placeholder="班級座號＋姓名（要和之前一樣）" aria-label="班級座號和姓名"><input id="cd2" maxlength="12" placeholder="10 碼，例如 K7M2P-9XQ4T" autocapitalize="characters" autocomplete="off" aria-label="存檔密碼"></div><p id="cde" style="color:var(--bad);margin:6px 0 0"></p><div class="st"><button class="btn" id="cgo">讀取進度</button><button class="btn g" data-x>取消</button></div>');$('cn').value=$('nm').value;$('cgo').onclick=()=>{const n=$('cn').value.trim(),c=readCode(n,$('cd2').value);if(!c){$('cde').textContent='姓名和密碼對不起來。請檢查姓名是不是跟之前一樣，密碼有沒有打錯。';return}S={...fresh(),name:n,g:c.g,base:c.base,ch:c.ch,w:{}};$('md').innerHTML='';paused=false;startEp(Math.min(4,c.base.n+1))}}}
 $('menuB').onclick=()=>{if(!paused)menu()};
 $('clue').onclick=()=>{if(!busy&&!paused&&!BT)clueCard()};
 $('medB').onclick=()=>{if(busy||S.hp>=3||S.sup.m<1)return;S.sup.m--;S.hp++;AU.play('pick');hud();save();toast('用了 1 個急救包，恢復一顆心。',1200)};

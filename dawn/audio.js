@@ -14,7 +14,8 @@ const AU=(()=>{let c,m,bus,on=true,mode='';
  const decode=b=>new Promise((y,n)=>c.decodeAudioData(b,y,n));
  function voice(b,end){const x=c.createBufferSource(),g=c.createGain();x.buffer=b;g.gain.value=1.5;x.connect(g);g.connect(c.destination);x.onended=end;x.start();return x}
  function duck(q){if(!c)return;const t=c.currentTime;bus.gain.cancelScheduledValues(t);bus.gain.setTargetAtTime(q?.14:.62,t,.12)}
- return{init,decode,voice,duck,bgm(x){if(x!==mode){mode=x;swap()}},get now(){return cur&&cur.k},play(k){if(c&&on)try{S[k]()}catch(e){}},toggle(){on=!on;if(m)m.gain.value=on?.8:0;return on},get on(){return on}}})();
+ let rn=null;function rain(q){if(!c||!!rn===q)return;if(!q){const x=rn;rn=null;x.g.gain.setTargetAtTime(0,c.currentTime,.4);x.s.stop(c.currentTime+2);return}const n=c.sampleRate*3|0,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=c.createBufferSource(),l=c.createBiquadFilter(),g=c.createGain();s.buffer=b;s.loop=true;l.type='bandpass';l.frequency.value=1500;l.Q.value=.35;g.gain.value=0;g.gain.setTargetAtTime(.075,c.currentTime,.8);s.connect(l);l.connect(g);g.connect(bus);s.start();rn={s,g}}
+ return{init,rain,decode,voice,duck,bgm(x){if(x!==mode){mode=x;swap()}},get now(){return cur&&cur.k},play(k){if(c&&on)try{S[k]()}catch(e){}},toggle(){on=!on;if(m)m.gain.value=on?.8:0;return on},get on(){return on}}})();
 // 單字與例句發音：預先錄好的美式女聲（audio/voice.json），不靠瀏覽器念
 const VO=(()=>{let data=null,src=null,no=0;
  const load=()=>data||(data=fetch('audio/voice.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>{data=null;throw e}));
