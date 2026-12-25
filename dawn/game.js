@@ -258,13 +258,20 @@ function showEnd(){const d=S.done,p=Math.round(100*d.ok/d.all),e=$('end');AU.bgm
 
 /* ---------- 選單 ---------- */
 function modal(h){return new Promise(r=>{paused=true;const m=$('md');m.innerHTML=`<div class="md"><div class="c">${h}</div></div>`;const x=v=>{m.innerHTML='';paused=false;r(v)};m.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>x(b.dataset.x))})}
-async function menu(){const v=await modal(`<h2>選單</h2><div class="st"><button class="btn" data-x="">繼續遊戲</button><button class="btn g" data-x="s">聲音：${AU.on?'開':'關'}</button><button class="btn g" data-x="h">怎麼玩</button><button class="btn g" data-x="c">存檔密碼（換裝置用）</button><button class="btn g" data-x="t">回到標題</button></div>`);
- if(v==='s'){AU.toggle();menu()}if(v==='h')help();if(v==='t'){save();location.reload()}
+async function menu(){const v=await modal(`<h2>選單</h2><div class="st"><button class="btn" data-x="">繼續遊戲</button><button class="btn g" data-x="s">聲音：${AU.on?'開':'關'}</button>${APP()?'':'<button class="btn g" data-x="f">全螢幕</button>'}<button class="btn g" data-x="h">怎麼玩</button><button class="btn g" data-x="c">存檔密碼（換裝置用）</button><button class="btn g" data-x="t">回到標題</button></div>`);
+ if(v==='s'){AU.toggle();menu()}if(v==='h')help();if(v==='f')fsBtn();if(v==='t'){save();location.reload()}
  if(v==='c'){save();const p=modal(`<h2>存檔密碼</h2><p>把整段複製起來，傳給自己或貼在備忘錄。換手機或電腦時，在標題畫面按「我有存檔密碼」貼上。</p><textarea readonly id="cd1">${enc(S)}</textarea><div class="st"><button class="btn" id="cpy">複製</button><button class="btn g" data-x>關閉</button></div>`);$('cpy').onclick=()=>{const t=$('cd1');t.select();(navigator.clipboard?navigator.clipboard.writeText(t.value):Promise.reject()).then(()=>$('cpy').textContent='已複製',()=>{$('cpy').textContent=document.execCommand('copy')?'已複製':'請長按文字手動複製'})};await p}}
 const help=()=>modal(`<h2>怎麼玩</h2><p>推右下角的圓形搖桿走路，也可以直接點地板。用電腦的話，鍵盤方向鍵也能走。發亮的圓圈可以調查，答對就拿到物資。</p><p>遇到喪屍要在時間內答題。答對射出一箭，答錯扣一顆心。三顆心都沒了，會退回據點。</p><p>沒有人知道避難所在哪裡。到各個地方找齊線索，再集滿食物 4、水 4、急救包 3、電池 2，才能前進。急救包也可以用來補一顆心。</p><div class="st"><button class="btn" data-x>知道了</button></div>`);
 
+/* ---------- 全螢幕 ---------- */
+const DE=document.documentElement,FS=DE.requestFullscreen||DE.webkitRequestFullscreen,IPH=/iPhone|iPod/.test(navigator.userAgent),APP=()=>navigator.standalone||matchMedia('(display-mode:standalone),(display-mode:fullscreen)').matches,isFS=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+function goFS(){try{const p=!IPH&&FS&&!isFS()&&FS.call(DE,{navigationUI:'hide'});if(p&&p.then)p.then(()=>screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{}),()=>{})}catch(e){}}
+function fsBtn(){if(IPH||!FS)return modal('<h2>iPhone 全螢幕玩法</h2><p>iPhone 的瀏覽器不能直接切全螢幕，請改從主畫面打開：</p><p>1. 用 Safari 打開這個網頁。<br>2. 按「分享」（方框加向上箭頭，有時收在「⋯」裡）。<br>3. 往下滑，選「加入主畫面」。<br>4. 回到手機桌面，點「末日黎明」的圖示。</p><p><b>請在開始玩之前先加好。</b>從圖示打開是新的進度，已經玩到一半的話，請先到選單複製存檔密碼。</p><div class="st"><button class="btn" data-x>知道了</button></div>');
+ if(isFS()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else goFS()}
+if(APP())$('fsB').classList.add('hide');$('fsB').onclick=fsBtn;
+
 /* ---------- 開始 ---------- */
-async function begin(){$('title').classList.add('hide');AU.init();size();place(S.scene,...SCN[S.scene].in,'d');hud();busy=false;
+async function begin(){if(matchMedia('(pointer:coarse)').matches&&!APP())goFS();$('title').classList.add('hide');AU.init();size();place(S.scene,...SCN[S.scene].in,'d');hud();busy=false;
  run(async()=>{if(!S.fl.in){await help();await talk([[null,0,'星期五，最後一節課。教室前面的廣播喇叭，突然發出刺耳的雜音。'],'noise',[null,0,'雜音停下來以後，全班都安靜了。太安靜了。'],['me',0,'欸，你們怎麼都不講話？'],[null,0,'隔壁的同學張開嘴巴，卻只發出「啊……啊……」的聲音。他的眼睛慢慢變成白色。'],'groan',['me',2,'不會吧……不要靠過來！'],[null,0,'桌椅翻倒，你躲到講桌後面。等你再探出頭，教室裡只剩你一個人。'],'noise',[null,0,'脖子上那台舊無線電，突然亮了。'],['q','d1'],['me',0,'避難所……是英文。我聽得懂，而且腦袋好像突然清醒了。'],['su',0,'喂。你躲在那裡，是打算等牠們來點名嗎？'],['me',2,'哇啊！'],['q','d2'],['su',0,'我是弓箭社的蘇曜。記住，牠們聽不懂人話。能用英文回答的，才是活人。'],['me',3,'所以……英文不好會死？'],['su',1,'會。恭喜你，單字終於派上用場了。'],['su',0,'避難所在哪，我也不知道。校內的出口都封死了，只能從樓梯口上街找。先搜一搜教室。']]);S.fl.in=1;S.fl.su=1}
   else await enter()})}
 function titleUI(){$('cast').innerHTML=['C3_0','C1_3','C2_3','C4_0'].map(f=>`<img src="art/${f}.webp" alt="">`).join('');const o=load();let g=0;if(o){$('cont').classList.remove('hide');$('cont').textContent=`繼續：${o.name}（${SCN[o.scene].n}）`;$('nm').value=o.name}

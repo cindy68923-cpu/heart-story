@@ -3,6 +3,8 @@
 <title>末日黎明：零號感染區</title>
 <meta name="claude:search" content="喪屍末日求生英文單字遊戲。玩家操控高中生在教室、走廊、街道、超商、藥局和體育館走路、搜物資、答題擊退喪屍，練習高職 B1 L5 單字片語。暗青色動漫場景，像冒險解謎加視覺小說。">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="末日黎明"><meta name="theme-color" content="#0d1518">
+<link rel="manifest" href="app.json"><link rel="apple-touch-icon" href="art/icon.png"><link rel="icon" href="art/icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@900&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#0d1518;--pan:#16242a;--pan2:#20343c;--ln:#3b555f;--ink:#eef3f1;--mut:#a9bcc0;--hot:#ff6a3d;--ok:#7fd6a4;--bad:#ff5c5c;--vio:#c58bff}
@@ -17,7 +19,7 @@ input{user-select:text;-webkit-user-select:text}
 #app{position:fixed;inset:0;display:flex;flex-direction:column}
 #stage{position:relative;flex:1;overflow:hidden;background:#05090b}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
-#hud{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) 10px 0;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;pointer-events:none;z-index:3}
+#hud{position:absolute;left:0;right:0;top:0;padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 0 calc(10px + env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;pointer-events:none;z-index:3}
 #hud>*{pointer-events:auto}
 .chip{background:rgba(9,17,20,.82);border-radius:9px;padding:4px 9px;display:flex;gap:9px;align-items:center;min-height:38px;font-weight:700;font-size:15px}
 .chip img{height:24px;width:auto;vertical-align:middle;margin-right:3px}.chip span{display:flex;align-items:center}.chip .need{color:var(--mut);font-weight:500}.chip .full{color:var(--ok)}
@@ -89,8 +91,8 @@ h1{font:900 clamp(44px,12vw,82px)/1.05 "Noto Serif TC",serif;margin:0;letter-spa
 <div id="dlg" class="hide"><img id="por" alt=""><div class="box" id="dbox"></div></div>
 <div id="qz" class="hide"></div><div id="toast" class="hide"></div>
 <div id="title" class="fs"><div id="cast"></div><div class="in"><h1>末日黎明</h1><p class="sub">零號感染區　第 1 集：爆發</p>
- <div class="f"><button class="btn hide" id="cont">繼續上次的冒險</button><input id="nm" maxlength="14" placeholder="班級座號＋姓名" autocomplete="off" aria-label="班級座號和姓名"><div class="gd"><button data-g="0" class="on">男主角</button><button data-g="1">女主角</button></div><button class="btn" id="go">開始逃生</button><button class="lk" id="ldB">我有存檔密碼</button></div><div style="font-size:14px;color:#b9c9cc">by Cindy Tsai</div></div></div>
+ <div class="f"><button class="btn hide" id="cont">繼續上次的冒險</button><input id="nm" maxlength="14" placeholder="班級座號＋姓名" autocomplete="off" aria-label="班級座號和姓名"><div class="gd"><button data-g="0" class="on">男主角</button><button data-g="1">女主角</button></div><button class="btn" id="go">開始逃生</button><div style="display:flex;justify-content:center;gap:26px"><button class="lk" id="fsB">全螢幕</button><button class="lk" id="ldB">我有存檔密碼</button></div></div><div style="font-size:14px;color:#b9c9cc">by Cindy Tsai</div></div></div>
 <div id="end" class="fs hide"></div><div id="md"></div>
 <div id="ld">載入感染區…<div><i id="ldi"></i></div></div>
-<script src="data.js?v=6"></script><script src="qr.js?v=6"></script><script src="audio.js?v=6"></script><script src="game.js?v=6"></script>
+<script src="data.js?v=7"></script><script src="qr.js?v=7"></script><script src="audio.js?v=7"></script><script src="game.js?v=7"></script>
 </body></html>
