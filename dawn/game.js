@@ -53,7 +53,7 @@ const cur=()=>SCN[S.scene];
 function step(dt){
  const sn=cur();if(S.fl.in&&!S.done)S.t+=dt;
  if(Q&&!Q.over&&Q.T){Q.t-=dt;if(Q.bar)Q.bar.style.width=Math.max(0,100*Q.t/Q.T)+'%';if(Q.t<=0)Q.timeout()}
- if(BT){const g=Q&&!Q.over&&Q.T?1-Q.t/Q.T:BT.p*.6;BT.p+=(g-BT.p)*Math.min(1,dt*4);if(BT.p>.45&&Q&&!Q.over&&(BT.hb=(BT.hb||0)-dt)<0){AU.play('heart');BT.hb=1.15-.75*BT.p}BT.hit=Math.max(0,BT.hit-dt);BT.hurt=Math.max(0,BT.hurt-dt);if(BT.die)BT.die+=dt;return}
+ if(BT){const g=Q&&!Q.over&&Q.T?1-Q.t/Q.T:BT.p*.6;BT.p+=(g-BT.p)*Math.min(1,dt*4);if(BT.p>.45&&Q&&!Q.over&&(BT.hb=(BT.hb||0)-dt)<0){AU.play('heart');BT.hb=1.15-.75*BT.p}if(BT.pop>0)BT.pop=Math.max(0,BT.pop-dt/1.2);BT.hit=Math.max(0,BT.hit-dt);BT.hurt=Math.max(0,BT.hurt-dt);if(BT.die)BT.die+=dt;return}
  if(busy)return P.mv=0;
  if(S.ep>1&&sn.enter&&!S.fl['e_'+S.scene]){const id=S.scene;return run(async()=>{hud();await sn.enter();S.fl['e_'+id]=1})}
  let dx=(keys.r?1:0)-(keys.l?1:0),dy=(keys.d?1:0)-(keys.u?1:0);if(J.x||J.y){dx=J.x;dy=J.y}const h=sn.h(P.y),sp=h*1.35;
@@ -61,7 +61,7 @@ function step(dt){
  else if(P.tx!=null){const a=P.tx-P.x,b=P.ty-P.y,l=Math.hypot(a,b);if(l<sp*dt+2){P.x=P.tx;P.y=P.ty;P.tx=null;const s=P.auto;P.auto=null;if(s){P.mv=0;return use(s)}}else{dx=a/l;dy=b/l}}
  const l=Math.hypot(dx,dy);P.mv=l>0;
  if(l){dx/=l;dy/=l;const ox=P.x,oy=P.y,[a,b]=clampP(sn.poly,P.x+dx*sp*dt,P.y+dy*sp*.72*dt);P.x=a;P.y=b;P.d=Math.abs(dx)>=Math.abs(dy)*.8?(dx>0?'r':'l'):(dy>0?'d':'u');P.ph+=dt*6;if((P.ph%2)<dt*6)AU.play('step');
-  const mvd=Math.hypot(P.x-ox,P.y-oy);if(mvd<.15&&P.tx!=null){P.stk=(P.stk||0)+dt;if(P.stk>.35){const s=P.auto;P.tx=null;P.auto=null;P.stk=0;if(s&&Math.hypot(P.x-s.ax,P.y-s.ay)<90)return use(s)}}else P.stk=0;
+  const mvd=Math.hypot(P.x-ox,P.y-oy);if(P.amb!=null&&(P.amb-=mvd/h)<=0){P.amb=null;return run(()=>pounce(2))}if(mvd<.15&&P.tx!=null){P.stk=(P.stk||0)+dt;if(P.stk>.35){const s=P.auto;P.tx=null;P.auto=null;P.stk=0;if(s&&Math.hypot(P.x-s.ax,P.y-s.ay)<90)return use(s)}}else P.stk=0;
   if(mvd>.1&&(!trail.length||Math.hypot(trail[0].x-P.x,trail[0].y-P.y)>5)){trail.unshift({x:P.x,y:P.y,d:P.d});trail.length>90&&trail.pop()}}
  for(const z of Zs){const a=P.x-z.x,b=P.y-z.y,d=Math.hypot(a,b),v=sn.h(z.y)*z.v;z.ph+=dt*3;z.x+=a/d*v*dt;z.y+=b/d*v*dt*.75;if(d<sn.h(P.y)*.42){Zs=Zs.filter(q=>q!==z);return run(()=>z.go())}}
  // 出口
@@ -110,10 +110,15 @@ function drawBT(){
  const s2=Math.max(cw/W,ch/H)*1.12;cx.save();cx.translate(sx,0);cx.drawImage(IMG[cur().bg||S.scene],cw/2-W*s2/2,ch/2-H*s2*.55,W*s2,H*s2);cx.fillStyle='rgba(4,9,12,.5)';cx.fillRect(-20,0,cw+40,ch);
  const top=Math.max(64,$('hud').getBoundingClientRect().bottom-$('stage').getBoundingClientRect().top+48),room=av-top,h=room*(.82+b.p*1.5),y=top+h+Math.sin(now*3)*3;
  glow(mx,top+room*.35,room*(.7+b.p*.5),b.im==='Z4'?'255,190,60':b.im==='Z3'?'150,70,255':b.im==='Z2'?'255,80,30':'120,170,180',.33);
- const die=b.die?Math.max(0,1-b.die*1.6):1;spr(im,mx+Math.sin(now*1.7)*6,y+(b.hit?-6:0),h,{rot:Math.sin(now*2.1)*.03+(b.hit?.09:0)+(1-die)*.5,a:die});
+ let X=mx+Math.sin(now*1.7)*6,Y=y,H2=h;const PO=b.pop>0;if(PO){const e=1-b.pop,z=Math.max(h*2.3,ch*2),zy=ch*.42+z*.87,ez=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)},back=1-ez((e-.66)/.34);let k;
+  if(b.side===2){k=ez((e-.32)/.1)*back;const q=Math.min(1,e/.17);Y=y-(1-q*q)*ch*1.7;if(e>.17&&e<.32){for(let i=-4;i<5;i++)glow(mx+i*h*(.05+(e-.17)*.9),y-h*.02,h*(.13+(e-.17)*.5),'185,195,195',(.32-e)*3)}}
+  else{const q=1-(1-Math.min(1,e/.13))**3;k=back;Y+=b.side?0:(1-q)*ch*1.6;X+=b.side*(1-q)*cw*1.3}
+  H2=h+(z-h)*k;Y+=(zy-y)*k;if(k>.6||b.side===2&&e>.17&&e<.27){X+=(Math.random()-.5)*16;Y+=(Math.random()-.5)*12}}
+ const die=b.die?Math.max(0,1-b.die*1.6):1;spr(im,X,Y+(b.hit?-6:0),H2,{rot:Math.sin(now*2.1)*.03+(b.hit?.09:0)+(1-die)*.5,a:die});
  if(b.hit>0){cx.save();cx.globalAlpha=b.hit*2;cx.strokeStyle='#fff3e6';cx.lineWidth=5;const c=mx,d=top+room*.42;for(let i=0;i<7;i++){const a=i/7*TAU+.4,r=26+(.5-b.hit)*190;cx.beginPath();cx.moveTo(c+Math.cos(a)*r*.4,d+Math.sin(a)*r*.4);cx.lineTo(c+Math.cos(a)*r,d+Math.sin(a)*r);cx.stroke()}cx.restore()}
  if(b.hurt>0){cx.fillStyle=`rgba(210,20,20,${b.hurt*.7})`;cx.fillRect(-20,0,cw+40,ch)}
  cx.restore();
+ if(b.pop>.3)return vig();
  const bw=Math.min(300,cw*(side?.36:.7)),x=mx-bw/2,yy=top-26;cx.font='900 17px "Noto Sans TC",sans-serif';cx.textAlign='center';cx.fillStyle='#ffd0b4';cx.fillText(b.nm,mx,yy);for(let i=0;i<b.mx;i++){cx.fillStyle=i<b.hp?'#ff5c5c':'#33444b';cx.fillRect(x+i*bw/b.mx+2,yy+7,bw/b.mx-4,8)}
  vig()}
 let lt=0;function loop(t){const dt=Math.min(.05,(t-lt)/1000||0);lt=t;now+=dt;requestAnimationFrame(loop);if(!paused)step(dt);draw()}
@@ -195,10 +200,14 @@ function match(ids,T=100){return new Promise(res=>{const el=$('qz');el.classList
   if(!a)return;const ok=a.dataset.l===b.dataset.r;rec(a.dataset.l,ok);if(ok){a.className=b.className='done';a=null;if(!--left)fin(true)}else{lock=true;const c=a;c.classList.add('bad');b.classList.add('bad');if(S.hp<=0)return fin(false);setTimeout(()=>{c.classList.remove('bad');b.classList.remove('bad');lock=false},500)}}})}
 const KS=['zh','sen','en','sen'];let ki=0,MODE='';
 const askOne=async(kind,pool,head)=>{const ok=await sheet({...make(kind,pick(pool)),head});if(S.hp<=0)throw new Fail;return ok};
-async function battle(im,n,nmz,pool){BT={im,mx:n,hp:n,p:0,hit:0,hurt:0,nm:nmz,bg:im==='Z3'||im==='Z4'||n>=5?'boss':'fight'};AU.play('groan');AU.bgm(BT.bg);closeD();hud();await wait(700);while(BT.hp>0){await askOne('sen',pool,`再答對 ${BT.hp} 題擊退`);if(BT.hp>0&&Math.random()<.4)AU.play('groan')}BT.die=.01;AU.play('win');await wait(650);BT=null;mood()}
+// 突襲：喪屍從螢幕外直接撲到眼前
+async function pounce(n){const im=Math.random()<.45?'Z2':'Z1';await battle(im,n,im==='Z2'?'突然衝出來的奔跑者':'突然出現的遊蕩者',null,true)}
+// 翻找物資時的突襲：每集最多 2 次，安全的地方和最後一戰不會有
+const ambush=()=>{const m=cur().mus||{B2:'safe'}[S.scene];if(S.done||S.fl.fin||S.fails>2||m==='safe'||S.scene[0]==='H'||S.scene==='B1'||S.ep===1&&!S.fl.b4||(S.amb||0)>1||now-(ambush.t||-99)<25||Math.random()>.3)return false;S.amb=(S.amb||0)+1;ambush.t=now;return true};
+async function battle(im,n,nmz,pool,pop){if(pop==null)pop=im!=='Z4'&&Math.random()<.45;BT={pop:pop?1:0,side:rnd([-1,0,1,2,2]),im,mx:n,hp:n,p:0,hit:0,hurt:0,nm:nmz,bg:im==='Z3'||im==='Z4'||n>=5?'boss':'fight'};if(pop&&BT.side===2)setTimeout(()=>AU.play('scare'),330);AU.play(pop?BT.side===2?'land':'scare':'groan');if(pop)try{navigator.vibrate&&navigator.vibrate([90,40,160])}catch(e){}AU.bgm(BT.bg);closeD();hud();await wait(pop?1350:700);while(BT.hp>0){await askOne('sen',pool,`再答對 ${BT.hp} 題擊退`);if(BT.hp>0&&Math.random()<.4)AU.play('groan')}BT.die=.01;AU.play('win');await wait(650);BT=null;mood()}
 
 /* ---------- 場景流程 ---------- */
-function place(id,x,y,d='u'){S.scene=id;P.x=x;P.y=y;P.d=d;P.tx=null;P.auto=null;P.mv=0;armed=false;const h=SCN[id].h(y),dy=d==='u'?1:-1;trail=[];for(let i=0;i<60;i++){const[a,b]=clampP(SCN[id].poly,x-i*3.1,y+i*dy*1.2);trail.push({x:a,y:b,d})}Zs=[];camx=Math.max(0,Math.min(W-cw/sc,x-cw/sc/2));camy=Math.max(0,Math.min(H-ch/sc,y-ch/sc*.62));mood()}
+function place(id,x,y,d='u'){S.scene=id;P.x=x;P.y=y;P.d=d;P.tx=null;P.auto=null;P.mv=0;armed=false;const h=SCN[id].h(y),dy=d==='u'?1:-1;trail=[];for(let i=0;i<60;i++){const[a,b]=clampP(SCN[id].poly,x-i*3.1,y+i*dy*1.2);trail.push({x:a,y:b,d})}Zs=[];P.amb=null;camx=Math.max(0,Math.min(W-cw/sc,x-cw/sc/2));camy=Math.max(0,Math.min(H-ch/sc,y-ch/sc*.62));mood()}
 async function fade(fn){const v=$('app');v.style.transition='opacity .25s';v.style.opacity=0;await wait(260);await fn();v.style.opacity=1;await wait(200)}
 async function leave(e){if(S.ep>1)return epLeave(e);
  if(S.scene==='B1'&&!(S.sr.b1a&&S.sr.b1b)){await talk([['su',0,'急什麼？教室裡還有東西沒搜。發亮的地方都去看看。']]);[P.x,P.y]=[730,440];return}
@@ -208,10 +217,10 @@ async function leave(e){if(S.ep>1)return epLeave(e);
  const from=S.scene;await fade(()=>{const p=e.sp||SCN[e.to].in;place(e.to,p[0],p[1],e.sp&&e.to!=='B3'&&e.to!=='S2'?'d':'u')});await enter(from)}
 async function enter(from){hud();const f=S.fl;
  if(S.scene==='S1'&&!f.s1){if(!f.s1a){await talk([['su',2,'別出聲……樓梯口有一隻。'],['me',2,'牠看到我們了！'],['su',0,'答對，箭就會射出去。答錯或拖太久，牠就會咬過來。']]);f.s1a=1}
-  Zs=[{im:'Z1',x:800,y:350,v:.42,ph:0,go:async()=>{await battle('Z1',4,'遊蕩者');f.s1=1;await talk([['me',1,'等等，你剛剛是不是抖了一下？'],['q','d3'],['me',1,'好啦，我相信你。'],['su',0,'……閉嘴。牆邊的書包和櫃子搜一搜，樓梯口出去就是街上。']])}}]}
+  Zs=[{im:'Z1',x:800,y:350,v:.42,ph:0,go:async()=>{await battle('Z1',4,'遊蕩者',null,false);f.s1=1;await talk([['me',1,'等等，你剛剛是不是抖了一下？'],['q','d3'],['me',1,'好啦，我相信你。'],['su',0,'……閉嘴。牆邊的書包和櫃子搜一搜，樓梯口出去就是街上。']])}}]}
  if(S.scene==='B4'){if(!f.b4){await talk([[null,0,'街上起了濃霧。紅綠燈還在閃，卻一個人都沒有。'],'groan',['ye',2,'救命！誰來幫幫我！'],['su',3,'騎樓那邊！']]);await battle('Z1',3,'遊蕩者');f.ye=1;
    await talk([['ye',1,'謝謝你們！我是葉晴，護理科的。咦，你的手受傷了。'],['q','d4'],['ye',0,'我觀察牠們很久了。這個病毒不會讓人死掉，它是把「語言」吃掉。'],['q','d5'],['ye',0,'所以只要一直用英文思考，大腦就不會被病毒佔領。'],['me',1,'原來背單字，就是在打疫苗……'],['me',0,'所以避難所到底在哪裡？'],['su',0,'沒有人知道。我只聽說，他們不收空手的人。左邊有超商，右邊有藥局，先去找線索和物資。'],[null,0,'你們在騎樓下點起一盞提燈。這裡是你們的臨時據點，倒下時會回到這裡。']]);f.b4=1;S.cp='B4';S.hp=3}
-  else if(from==='B3'||from==='S2'){if(Math.random()<.75)Zs=[{im:Math.random()<.35?'Z2':'Z1',x:677,y:410,v:.3,ph:0,go(){return battle(this.im,2,this.im==='Z2'?'奔跑者':'遊蕩者')}}]}}
+  else if(from==='B3'||from==='S2'){const q=Math.random();if(q<.4)P.amb=.6+Math.random()*1.6;else if(q<.75)Zs=[{im:Math.random()<.35?'Z2':'Z1',x:677,y:410,v:.3,ph:0,go(){return battle(this.im,2,this.im==='Z2'?'奔跑者':'遊蕩者',null,false)}}]}}
  if(S.scene==='B2'&&!S.done)await arrive();
  if(S.scene==='B3'&&!f.b3){f.b3=1;await talk([['su',0,'停電了。腳步輕一點。'],['ye',0,'收銀台後面有一台發電機，先讓燈亮起來吧。']])}
  if(S.scene==='S2'&&!f.s2){await talk([['ye',1,'這裡是我的主場。不過藥不能亂拿。'],['q','d6'],['ye',1,'沒過期！紙箱和藥櫃都搜一搜吧。']]);f.s2=1}
@@ -228,6 +237,7 @@ async function use(s){return run(async()=>{
  if(s.kind==='camp'){const c=await choose(null,0,'提燈旁很安全。複習 3 題，就能把生命補滿。',['開始複習','離開']);closeD();if(c)return;const bad=WORDS.filter(w=>S.w[w.id]&&!S.w[w.id][2]).map(w=>w.id);S.hp=Math.max(S.hp,1)+3;for(let i=0;i<3;i++)await sheet({...make(KS[ki++%4],pick(bad.length>2?bad:null)),head:`複習 ${i+1}／3`});S.hp=3;await toast('休息好了，生命補滿！');return}
  if(s.kind==='card')return showEnd();
  if(s.kind==='night')return night();
+ if(s.g&&ambush()){AU.play('door');await wait(350);await pounce(2);await talk([['me',2,rnd(['嚇死我了……牠躲在裡面！','我的心臟差點停掉……','下次先敲一敲再打開。'])]])}
  S.sr[s.k]=1;const ok=await askOne(KS[ki++%4],null,s.t);if(ok){const n=S.run>0&&S.run%3===0?2:1;if(n>1)await toast(`連續答對 ${S.run} 題，物資加倍！`,1100);await gain(s.g,n)}else await toast('手滑了，什麼都沒拿到。');if(S.ep>1&&!full())refill()})}
 async function gate(){
  [P.x,P.y]=[677,455];P.d='u';

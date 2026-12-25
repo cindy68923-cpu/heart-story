@@ -99,7 +99,7 @@ async function epLeave(e){const back=()=>{const p=clampP(cur().poly,P.x+(cur().i
  if(e.full&&!full()){await talk([['ye',0,`裡面一定有很多喪屍。物資還不夠：${Object.keys(need()).filter(k=>S.sup[k]<need()[k]).map(k=>`${SUP[k][0]}還差 ${need()[k]-S.sup[k]}`).join('、')}。`]]);return back()}
  if(e.fn){await e.fn();if(!S.done)back();return}
  AU.play('door');if(!full())refill();const T=SCN[e.to],p=e.sp||T.in;await fade(()=>place(e.to,p[0],p[1],p[1]<480?'d':'u'));
- if(T.roam&&S.fl['e_'+e.to]&&Math.random()<T.roam){const im=Math.random()<.4?'Z2':'Z1',q=clampP(T.poly,...(p[1]>520?T.poly[0]:T.in));Zs=[{im,x:q[0],y:q[1],v:.28,ph:0,go(){return battle(this.im,2,this.im==='Z2'?'奔跑者':'遊蕩者')}}]}
+ if(T.roam&&S.fl['e_'+e.to]&&Math.random()<T.roam*(S.fails>2?.3:1)){if(S.fails<3&&Math.random()<.55)P.amb=.5+Math.random()*1.8;else{const im=Math.random()<.4?'Z2':'Z1',q=clampP(T.poly,...(p[1]>520?T.poly[0]:T.in));Zs=[{im,x:q[0],y:q[1],v:.28,ph:0,go(){return battle(this.im,2,this.im==='Z2'?'奔跑者':'遊蕩者',null,false)}}]}}
  save()}
 // 物資點全部搜完還不夠，就讓它們重新出現
 const epOf=(id,s)=>s.p===3?+id.replace(/\D/g,''):+(id.match(/(\d)T?$/)||[])[1];
