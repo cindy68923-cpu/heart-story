@@ -84,6 +84,7 @@ h1{font:900 clamp(44px,12vw,82px)/1.05 "Noto Serif TC",serif;margin:0;letter-spa
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .od{min-height:54px;border:2px dashed var(--ln);border-radius:11px;padding:10px 12px;font-size:18px;font-weight:700;margin-bottom:10px}.ks.os button{padding:0 14px;width:auto;font-size:18px}
 @media(max-width:380px){#title .sub{font-size:14px}}
+@media(orientation:landscape) and (max-height:560px){.box .ch{display:flex;flex-direction:row;gap:10px}.box .ch .btn{flex:1;min-width:0;padding-left:8px;padding-right:8px}}
 </style></head><body>
 <div id="app"><div id="stage"><canvas id="cv" aria-label="遊戲畫面"></canvas>
  <div id="hud"><div class="chip hp" id="hp"></div><div class="chip" id="sup"></div><button class="chip hide" id="clue">線索 0／2</button><button class="chip" id="medB">使用急救包</button><button class="chip" id="menuB" aria-label="選單">選單</button><div class="chip" id="goal"></div></div>
@@ -92,8 +93,8 @@ h1{font:900 clamp(44px,12vw,82px)/1.05 "Noto Serif TC",serif;margin:0;letter-spa
 <div id="dlg" class="hide"><img id="por" alt=""><div class="box" id="dbox"></div></div>
 <div id="qz" class="hide"></div><div id="toast" class="hide"></div>
 <div id="title" class="fs"><div id="cast"></div><div class="in"><h1>末日黎明</h1><p class="sub">零號感染區　<span id="pt">第一部　逃出校園</span>（<span id="vn">高職版</span>）</p>
- <div class="f"><div class="gd hide" id="parts" style="margin-bottom:2px"></div><button class="btn hide" id="cont">繼續上次的冒險</button><input id="nm" maxlength="14" placeholder="班級座號＋姓名" autocomplete="off" aria-label="班級座號和姓名"><div class="gd" id="hero"><button data-g="0" class="on">男主角</button><button data-g="1">女主角</button></div><button class="btn" id="go">開始逃生</button><div style="display:flex;justify-content:center;gap:26px"><button class="lk" id="fsB">全螢幕</button><button class="lk" id="ldB">我有存檔密碼</button></div></div><div style="font-size:14px;color:#b9c9cc">by Cindy Tsai</div></div></div>
+ <div class="f hide" id="gate"></div><div class="f" id="playf"><button class="btn hide" id="cont">繼續上次的冒險</button><input id="nm" maxlength="14" placeholder="班級座號＋姓名" autocomplete="off" aria-label="班級座號和姓名"><div class="gd" id="hero"><button data-g="0" class="on">男主角</button><button data-g="1">女主角</button></div><button class="btn" id="go">開始逃生</button><div style="display:flex;justify-content:center;gap:26px"><button class="lk" id="fsB">全螢幕</button><button class="lk" id="ldB">我有存檔密碼</button></div></div><div style="font-size:14px;color:#b9c9cc">by Cindy Tsai</div></div></div>
 <div id="end" class="fs hide"></div><div id="md"></div>
 <div id="ld">載入感染區…<div><i id="ldi"></i></div></div>
-<script src="data.js?v=10"></script><script src="qr.js?v=10"></script><script src="audio.js?v=10"></script><script src="ep.js?v=10"></script><script src="ep2.js?v=10"></script><script src="game.js?v=10"></script>
+<script src="data.js?v=11"></script><script src="qr.js?v=11"></script><script src="audio.js?v=11"></script><script src="ep.js?v=11"></script><script src="ep2.js?v=11"></script><script src="ep3.js?v=11"></script><script src="game.js?v=11"></script>
 </body></html>

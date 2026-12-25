@@ -91,7 +91,7 @@ const EPS={
 const need=()=>EPS[S.ep].need,full=()=>Object.keys(need()).every(k=>S.sup[k]>=need()[k]);
 async function ask(n,head){for(let i=0;i<n;)if(await askOne(KS[ki++%4],null,`${head} ${i+1}／${n}`))i++;else if(S.hp<=0)throw new Fail}
 async function wire(){const ids=[];while(ids.length<5){const i=pick(WORDS.map(w=>w.id).filter(x=>!ids.includes(x)&&!ids.some(y=>same(x,y))));ids.push(i)}const ok=await match(ids);if(S.hp<=0)throw new Fail;return ok}
-async function epClue(s){if(s.pre)await talk(s.pre);else await talk([['me',0,'上面有英文。答對了，應該就看得懂。']]);await ask(s.ask,s.t);S.fl[s.c]=1;S.sr[s.k]=1;AU.play('win');save();hud();await toast(`找到線索 ${clues()}／3`,1200);if(s.bird)await clueCard();await talk(s.got);if(s.after)await s.after()}
+async function epClue(s){if(s.pre)await talk(s.pre);else await talk([['me',0,'上面有英文。答對了，應該就看得懂。']]);await(s.old?askOld(s.old,s.t):ask(s.ask,s.t));S.fl[s.c]=1;S.sr[s.k]=1;AU.play('win');save();hud();await toast(`找到線索 ${clues()}／3`,1200);if(s.bird)await clueCard();await talk(s.got);if(s.after)await s.after()}
 const open1=e=>(e.nd||[]).every(k=>S.fl[k]);
 async function epLeave(e){const back=()=>{const p=clampP(cur().poly,P.x+(cur().in[0]-P.x)*.22,P.y+(cur().in[1]-P.y)*.22);[P.x,P.y]=p;armed=true};
  if(e.shut&&S.fl[e.shut]){back();return}
@@ -102,7 +102,8 @@ async function epLeave(e){const back=()=>{const p=clampP(cur().poly,P.x+(cur().i
  if(T.roam&&S.fl['e_'+e.to]&&Math.random()<T.roam){const im=Math.random()<.4?'Z2':'Z1',q=clampP(T.poly,...(p[1]>520?T.poly[0]:T.in));Zs=[{im,x:q[0],y:q[1],v:.28,ph:0,go(){return battle(this.im,2,this.im==='Z2'?'奔跑者':'遊蕩者')}}]}
  save()}
 // 物資點全部搜完還不夠，就讓它們重新出現
-function refill(){const L=Object.entries(SCN).filter(([id])=>EPSCN[id]&&id.endsWith(S.ep)).flatMap(([,s])=>s.sp).filter(s=>s.g&&S.sup[s.g]<need()[s.g]);for(const k of new Set(L.map(s=>s.g))){const M=L.filter(s=>s.g===k);if(M.every(s=>S.sr[s.k]))M.forEach(s=>delete S.sr[s.k])}}
+const epOf=(id,s)=>s.p===3?+id.replace(/\D/g,''):+(id.match(/(\d)T?$/)||[])[1];
+function refill(){const L=Object.entries(SCN).filter(([id,s])=>EPSCN[id]&&(s.p||1)===VER.part&&epOf(id,s)===S.ep).flatMap(([,s])=>s.sp).filter(s=>s.g&&S.sup[s.g]<need()[s.g]);for(const k of new Set(L.map(s=>s.g))){const M=L.filter(s=>s.g===k);if(M.every(s=>S.sr[s.k]))M.forEach(s=>delete S.sr[s.k])}}
 
 /* ---- 每集結算、成果卡、存檔密碼 ---- */
 function finish(){const L=[...S.log],ok=L.filter(x=>x==='1').length,r={ok,all:L.length,fails:S.fails,t:Math.round(S.t),d:stamp(),bad:ITEMS.map((w,i)=>S.w[w.id]&&!S.w[w.id][2]?i:-1).filter(i=>i>=0)},L0=S.ep-OFF,o=S.res[L0];
