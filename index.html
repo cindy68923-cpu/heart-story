@@ -91,7 +91,7 @@ h2{font-size:20px;margin:18px 0 8px}
     <h2>選擇你的攻略對象</h2>
     <p class="note">不限性別，選你心動的那一位。攻略完可以從頭再來，換人追。</p>
     <div class="cast" id="cast"></div>
-    <div class="field" style="margin-top:14px"><label for="cname"><b>想幫攻略對象改名字嗎？（可不填）</b></label><input type="text" id="cname" maxlength="6" autocomplete="off" placeholder="先選一位攻略對象"></div>
+    <div class="field" style="margin-top:14px"><label for="cname"><b>想幫攻略對象改名字嗎？（可不填）</b></label><input type="text" id="cname" autocomplete="off" placeholder="先選一位攻略對象"></div>
     <p class="note" style="margin-top:4px">填了之後，劇情和結局都會用你取的名字；不填就用原本的名字。</p>
     <button class="big" id="start">開始心動之旅</button>
     <button class="ghost hide" id="resume" style="width:100%;margin-top:10px;min-height:50px"></button>
@@ -147,6 +147,8 @@ h2{font-size:20px;margin:18px 0 8px}
 .box{margin:12px;background:#fffffff0;color:#2a1838;border-radius:18px;border:3px solid var(--pink);padding:14px 16px 12px;min-height:128px;position:relative}
 .spk{position:absolute;top:-16px;left:14px;background:var(--pink);color:#fff;font-weight:900;border-radius:10px;padding:2px 12px;font-size:15px}
 .spk:empty{display:none}
+.spk{top:auto;bottom:calc(100% - 14px);max-width:calc(100% - 28px);overflow-wrap:anywhere;line-height:1.3}
+.rc .row b,#rWho,#eTitle,#txt{overflow-wrap:anywhere}
 .txt{font-size:17px;line-height:1.65;margin:6px 0 0}
 .tap{text-align:right;margin-top:6px;line-height:1.4;font-size:13px;color:#c73866;animation:blink 1s infinite}
 @keyframes blink{50%{opacity:.3}}
@@ -1408,7 +1410,7 @@ function start(o){
   SND.init();
   o=o&&o.id?o:null; /* 同一位再挑戰：沿用這一輪的名字、角色、攻略對象 */
   const name=o?o.p:$('#pname').value.trim(),cid=o?o.id:pickedId;
-  const cn=(o?o.cn:$('#cname').value.trim()).replace(/[<>&"'{}]/g,'').slice(0,6);
+  const cn=(o?o.cn:$('#cname').value.trim()).replace(/[<>&"'{}]/g,'');
   const lessons=['L7','L8','L9','R3','M8','M9'];
   if(!name){$('#err').textContent='請先輸入你的名字。';$('#pname').focus();return}
   if(!cid){$('#err').textContent='請選一位攻略對象。';return}
