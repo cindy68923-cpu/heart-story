@@ -55,7 +55,7 @@ function place(i) {
   const walks = mix(s.walk).map(w => ({ k:'walk', pts:pair(w) }));
   const cover = mix([
     ...s.hide.map((h, n) => ({ k:'hide', edge:h[2], front:n, sink:.12, pts:s.range[n].map(x => [x, h[1]]) })),
-    ...s.ridge.map(e => { const p = pair(e), a = p[0], b = p.at(-1), m = Math.min((b[0] - a[0]) * .32, widthAt('', a[1]) * .5); return { k:'ridge', edge:e, sink:.42 + r() * .16, pts:[[a[0] + m, yOn(e, a[0] + m)], ...p.slice(1, -1), [b[0] - m, yOn(e, b[0] - m)]] }; })]);
+    ...s.ridge.map(e => { const p = pair(e), a = p[0], b = p.at(-1), m = Math.min((b[0] - a[0]) * .32, widthAt('', a[1]) * .5); return { k:'ridge', edge:e, sink:.03, pts:[[a[0] + m, yOn(e, a[0] + m)], ...p.slice(1, -1), [b[0] - m, yOn(e, b[0] - m)]] }; })]);
   // 狗和烏龜走在地面，貓大多走在東西後面，只有兩隻走在路上
   const slow = mix(['turtledark','turtlesand','turtleleo']), cats = mix(IDS.slice(0, 20));
   const list = ['dog', ...slow].map(t => [t, walks.shift()]), slots = mix([...cover.slice(0, 18), ...walks, ...cover.slice(18)].slice(0, 20));
@@ -135,10 +135,10 @@ function draw() {
     if (e.k == 'gem') { if (e.found && !e.hop) continue; const s = 20 + (e.y - 250) * .013, u = e.found ? 1 - e.hop : 0; cx.save(); cx.globalAlpha = 1 - u; cx.translate(e.x, e.y - s / 2 - u * 34); cx.rotate(e.rot); cx.scale(1 + u, 1 + u); cx.drawImage(GEMS[e.t].img, -s/2, -s/2, s, s); cx.restore(); continue; }
     const b = body(e), m = e.m;
     if (e.k == 'walk') { cx.globalAlpha = .16 * e.alpha; cx.fillStyle = '#3d2c3a'; cx.beginPath(); cx.ellipse(e.x, e.y - 1, b.w * .36, b.w * .075, 0, 0, 7); cx.fill(); cx.globalAlpha = 1; }
-    cx.save(); cx.globalAlpha = e.alpha; cx.translate(e.x, b.y); cx.scale(e.face, 1);
+    let tilt = 0; if (e.k == 'ridge') { const a = yOn(e.edge, e.x - b.w * .3), c = yOn(e.edge, e.x + b.w * .3); if (a != null && c != null) tilt = Math.max(-.6, Math.min(.6, Math.atan2(c - a, b.w * .6))); }   // 站在屋頂上，身體跟著屋頂傾斜
+    cx.save(); cx.globalAlpha = e.alpha; cx.translate(e.x, b.y); cx.rotate(tilt); cx.scale(e.face, 1);
     cx.drawImage(m.n ? IMG[e.id][e.fr] : IMG['m-' + e.id], -b.w / 2, -b.h, b.w, b.h); cx.restore();
     if (e.k == 'hide') { const [x, y, w, h] = FRONT[cur.id][e.front]; cx.drawImage(FG[cur.id][e.front], x, y, w, h); }
-    if (e.k == 'ridge') { const n = e.edge.length, d = Math.max(e.edge[1], e.edge[n-1]) + 46; patch([e.edge[0] - 45, e.edge[1], ...e.edge, e.edge[n-2] + 45, e.edge[n-1], e.edge[n-2] + 45, d, e.edge[0] - 45, d]); }
     if (e.found && !(m.lock && e.alpha < .5)) heart(e.x, b.y - b.h - 5 + (RM ? 0 : Math.sin(clock * 3 + e.ph) * 1.5), 7 + b.w * .03);
   }
   for (const n of [2, 3]) if (fog[n]) cx.drawImage(fog[n], RM ? 0 : Math.sin(clock * .35 + n) * 5, RM ? 0 : Math.cos(clock * .28 + n) * 3);
