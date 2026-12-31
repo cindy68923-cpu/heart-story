@@ -53,10 +53,11 @@ function place(i) {
   const s = SCENES[i], r = Math.random, mix = a => { a = a.slice(); for (let k = a.length; k > 1;) { const j = Math.floor(r() * k--); [a[k], a[j]] = [a[j], a[k]]; } return a; };
   const p = prog(s.id), pair = a => { const o = []; for (let k = 0; k < a.length; k += 2) o.push([a[k], a[k+1]]); return o; };
   const walks = mix(s.walk).map(w => ({ k:'walk', pts:pair(w) }));
-  const cover = mix([
-    ...s.hide.map((h, n) => ({ k:'hide', edge:h[2], front:n, sink:.12, pts:s.range[n].map(x => [x, h[1]]) })),
+  const hides = mix(
+    s.hide.map((h, n) => ({ k:'hide', edge:h[2], front:n, sink:.12, pts:s.range[n].map(x => [x, h[1]]) })).filter((_, n) => !s.hide[n][3])), tops = mix([
     ...s.ridge.map(e => { const p = pair(e), a = p[0], b = p.at(-1), m = Math.min((b[0] - a[0]) * .32, widthAt('', a[1]) * .5); return { k:'ridge', edge:e, sink:.03, pts:[[a[0] + m, yOn(e, a[0] + m)], ...p.slice(1, -1), [b[0] - m, yOn(e, b[0] - m)]] }; })]);
   // 狗和烏龜走在地面，貓大多走在東西後面，只有兩隻走在路上
+  const cover = [...hides.slice(0, 15), ...tops, ...hides.slice(15)];   // 先躲在煙囪、花叢後面，不夠才上屋頂
   const slow = mix(['turtledark','turtlesand','turtleleo']), cats = mix(IDS.slice(0, 20));
   const list = ['dog', ...slow].map(t => [t, walks.shift()]), slots = mix([...cover.slice(0, 18), ...walks, ...cover.slice(18)].slice(0, 20));
   for (const slot of slots) list.push([cats.shift(), slot]);
