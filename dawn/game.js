@@ -174,7 +174,7 @@ const LAB={sen:'選出最適合的答案',en:'選出中文意思',zh:'選出英�
 function sheet(q){return new Promise(res=>{const w=BY[q.id],el=$('qz');el.classList.remove('hide');
  const body=q.show?`<div class="qs">${esc(q.show)}</div>`:q.big?`<div class="qs big">${esc(q.big)}</div>`:`<div class="qs">${esc(q.en).replace(/___/g,'<u>&nbsp;</u>')}</div>`;
  el.innerHTML=`<div class="sh"><div class="tm"><i></i></div><div class="ty"><span>${LAB[q.kind]}</span><span>${esc(q.head||'')}</span></div>${body}<div id="qb"></div><div id="qx"></div></div>`;
- const bx=$('qb');Q={T:q.T,t:q.T,bar:el.querySelector('.tm i'),over:false,timeout:()=>end(false,'時間到！')};
+ const bx=$('qb');const qT=q.T*(VER.easy?1.5:1);Q={T:qT,t:qT,bar:el.querySelector('.tm i'),over:false,timeout:()=>end(false,'時間到！')};
  function end(ok,m){if(Q.over)return;Q.over=true;KQ=null;rec(q.id,ok);
   const full=q.big||(q.show?q.a:fillS(q.en,q.a)),x=$('qx');if(q.en){const p=q.a.split(' ... ');el.querySelectorAll('.qs u').forEach((u,i)=>u.textContent=p.length>1?p[i]:q.a)}
   x.className='ex';x.innerHTML=`<p><b class="${ok?'ok':'no'}">${ok?rnd(['答對了！','漂亮！','命中！','清醒度 100%！']):(m||'答錯了')}</b>　<b>${esc(w.id)}</b>${w.pat?'':`　${esc(w.pos)} ${esc(w.zh)}`}</p>${q.show?`<p>${esc(q.a)}</p>`:''}${q.zh?`<p>${esc(q.zh)}</p>`:''}${w.pat?`<p style="color:var(--mut)">${esc(w.exp)}</p>`:''}<div class="rw">${w.pat?'':'<button class="btn g" id="qs">聽單字</button>'}${q.big?'':'<button class="btn g" id="qf">聽整句</button>'}<button class="btn" id="qn">繼續</button></div>`;
@@ -199,7 +199,7 @@ function order(q,bx,end){let L=shuf(q.ch);if(L.join()===q.ch.join())L=[...L.slic
  bx.onclick=e=>{const b=e.target.closest('button');if(!b||Q.over)return;if(b.dataset.b)used.pop();else{if(used.includes(+b.dataset.i))return;used.push(+b.dataset.i);AU.play('tap')}upd()};KQ=e=>{if(e.key==='Backspace'){used.pop();upd()}}}
 function match(ids,T=100){return new Promise(res=>{const el=$('qz');el.classList.remove('hide');const L=shuf(ids),R=shuf(ids);let a=null,left=ids.length,lock=false;
  el.innerHTML=`<div class="sh"><div class="tm"><i></i></div><div class="ty"><span>配對：先點英文，再點中文</span><span>發電機</span></div><div class="mt" id="qb">${L.map((x,i)=>`<button data-l="${esc(x)}">${esc(x)}</button><button data-r="${esc(R[i])}">${esc(BY[R[i]].zh)}</button>`).join('')}</div></div>`;
- const bx=$('qb'),fin=ok=>{Q.over=true;setTimeout(()=>{closeQ();res(ok)},600)};Q={T,t:T,bar:el.querySelector('.tm i'),over:false,timeout:()=>{S.hp--;S.log+='0';AU.play('no');hud();fin(false)}};
+ const bx=$('qb'),fin=ok=>{Q.over=true;setTimeout(()=>{closeQ();res(ok)},600)};if(VER.easy)T=Math.round(T*1.4);Q={T,t:T,bar:el.querySelector('.tm i'),over:false,timeout:()=>{S.hp--;S.log+='0';AU.play('no');hud();fin(false)}};
  bx.onclick=e=>{const b=e.target.closest('button');if(!b||Q.over||lock||b.classList.contains('done'))return;if(b.dataset.l){bx.querySelectorAll('.sel').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');a=b;AU.play('tap');return}
   if(!a)return;const ok=a.dataset.l===b.dataset.r;rec(a.dataset.l,ok);if(ok){a.className=b.className='done';a=null;if(!--left)fin(true)}else{lock=true;const c=a;c.classList.add('bad');b.classList.add('bad');if(S.hp<=0)return fin(false);setTimeout(()=>{c.classList.remove('bad');b.classList.remove('bad');lock=false},500)}}})}
 const KS=['zh','sen','en','sen'];let ki=0,MODE='';
@@ -211,7 +211,7 @@ const ambush=()=>{const m=cur().mus||{B2:'safe'}[S.scene];if(S.done||S.fl.fin||S
 async function battle(im,n,nmz,pool,pop){if(pop==null)pop=im!=='Z4'&&Math.random()<.45;BT={pop:pop?1:0,side:rnd([-1,0,1,2,2]),im,mx:n,hp:n,p:0,hit:0,hurt:0,nm:nmz,bg:im==='Z3'||im==='Z4'||n>=5?'boss':'fight'};if(pop&&BT.side===2)setTimeout(()=>AU.play('scare'),330);AU.play(pop?BT.side===2?'land':'scare':'groan');if(pop)try{navigator.vibrate&&navigator.vibrate([90,40,160])}catch(e){}AU.bgm(BT.bg);closeD();hud();await wait(pop?1350:700);while(BT.hp>0){await askOne('sen',pool,`再答對 ${BT.hp} 題擊退`);if(BT.hp>0&&Math.random()<.4)AU.play('groan')}BT.die=.01;AU.play('win');await wait(650);BT=null;mood()}
 
 /* ---------- 場景流程 ---------- */
-function place(id,x,y,d='u'){S.scene=id;P.x=x;P.y=y;P.d=d;P.tx=null;P.auto=null;P.mv=0;armed=false;const h=SCN[id].h(y),dy=d==='u'?1:-1;trail=[];for(let i=0;i<60;i++){const[a,b]=clampP(SCN[id].poly,x-i*3.1,y+i*dy*1.2);trail.push({x:a,y:b,d})}Zs=[];P.amb=null;camx=Math.max(0,Math.min(W-cw/sc,x-cw/sc/2));camy=Math.max(0,Math.min(H-ch/sc,y-ch/sc*.62));mood()}
+function place(id,x,y,d='u'){if(S.ep>1&&S.ep<13&&!S.done&&!full())refill();S.scene=id;P.x=x;P.y=y;P.d=d;P.tx=null;P.auto=null;P.mv=0;armed=false;const h=SCN[id].h(y),dy=d==='u'?1:-1;trail=[];for(let i=0;i<60;i++){const[a,b]=clampP(SCN[id].poly,x-i*3.1,y+i*dy*1.2);trail.push({x:a,y:b,d})}Zs=[];P.amb=null;camx=Math.max(0,Math.min(W-cw/sc,x-cw/sc/2));camy=Math.max(0,Math.min(H-ch/sc,y-ch/sc*.62));mood()}
 async function fade(fn){const v=$('app');v.style.transition='opacity .25s';v.style.opacity=0;await wait(260);await fn();v.style.opacity=1;await wait(200)}
 async function leave(e){if(S.ep>1)return epLeave(e);
  if(S.scene==='B1'&&!(S.sr.b1a&&S.sr.b1b)){await talk([['su',0,'急什麼？教室裡還有東西沒搜。發亮的地方都去看看。']]);[P.x,P.y]=[730,440];return}

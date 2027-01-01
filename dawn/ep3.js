@@ -7,7 +7,7 @@ const LINE={
  g4:['spirit','lin',3,'He took your voice, but he cannot take your ___.','spirit',['vehicle','container','brand'],'他拿走了你們的聲音，但是拿不走你們的精神。']
 };
 // 對話裡的字被吃掉，補對了故事才會繼續
-async function gap(k){const[id,w,e,en,a,d,zh]=LINE[k],it=BY[id];if(!it)return ask(1,'補回被吃掉的字');for(;;){$('dlg').classList.remove('hide');face(w,e);$('dbox').innerHTML='';$('dbox').style.visibility='hidden';AU.play('noise');if(await sheet({id,kind:'sen',en,a,d,zh,T:45,head:'補回被吃掉的字'}))break;if(S.hp<=0)throw new Fail}closeD()}
+async function gap(k){const[id,w,e,en,a,d,zh]=(VER.line||LINE)[k],it=BY[id];if(!it)return ask(1,'補回被吃掉的字');for(;;){$('dlg').classList.remove('hide');face(w,e);$('dbox').innerHTML='';$('dbox').style.visibility='hidden';AU.play('noise');if(await sheet({id,kind:'sen',en,a,d,zh,T:45,head:'補回被吃掉的字'}))break;if(S.hp<=0)throw new Fail}closeD()}
 // 前兩部的單字總複習：以前答錯的優先
 const OLD=typeof BK!=='undefined'&&VER.part>2?[...BK[1].W,...BK[2].W]:[];
 async function askOld(n,head){if(!OLD.length)return ask(n,head);const W={};for(const p of[1,2])try{Object.assign(W,JSON.parse(localStorage.getItem(pkey(p))).w)}catch(e){}
